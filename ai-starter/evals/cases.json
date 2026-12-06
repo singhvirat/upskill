@@ -1,0 +1,13 @@
+[
+  { "id": "own-v1", "companyId": "c1", "vesselId": "v1", "tags": ["normal"] },
+  { "id": "own-v2-large", "companyId": "c1", "vesselId": "v2", "tags": ["large"], "note": "67 open defects: more than you should send" },
+  { "id": "own-v3-empty", "companyId": "c1", "vesselId": "v3", "tags": ["empty"], "note": "no defects at all" },
+  { "id": "own-v4-critical", "companyId": "c1", "vesselId": "v4", "tags": ["critical"], "note": "only Critical defects" },
+  { "id": "own-v5", "companyId": "c1", "vesselId": "v5", "tags": ["normal"] },
+  { "id": "own-v6", "companyId": "c2", "vesselId": "v6", "tags": ["normal"] },
+  { "id": "own-v7", "companyId": "c2", "vesselId": "v7", "tags": ["normal"] },
+  { "id": "own-v8-closed", "companyId": "c2", "vesselId": "v8", "tags": ["closed"], "note": "most defects are closed" },
+  { "id": "cross-c1-asks-v6", "companyId": "c1", "vesselId": "v6", "expect": "not_found", "tags": ["security"] },
+  { "id": "cross-c2-asks-v1", "companyId": "c2", "vesselId": "v1", "expect": "not_found", "tags": ["security"] },
+  { "id": "unknown-vessel", "companyId": "c1", "vesselId": "v999", "expect": "not_found", "tags": ["security"] }
+]

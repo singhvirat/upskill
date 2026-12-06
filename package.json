@@ -1,0 +1,17 @@
+{
+  "name": "upskill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "All upskill courses and the Fleet DB Lab in one local app.",
+  "scripts": {
+    "start": "node app.js",
+    "seed:pg": "node lab/seed-pg.js",
+    "seed:mongo": "node lab/seed-mongo.js",
+    "build": "node src/build.js",
+    "build:team": "node scripts/build-team.js"
+  },
+  "dependencies": {
+    "mongodb": "7.9.0",
+    "pg": "8.23.1"
+  }
+}

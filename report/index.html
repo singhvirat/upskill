@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upskill progress report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* A one-page, printable summary of all courses, built from the progress each course saves in this browser. */
+:root { --bg: #f4f6f9; --surface: #fff; --ink: #15212e; --muted: #5b6b7b; --line: #dce3ea; --accent: #1f62a3; --good: #2b7a4b; --good-soft: #e1f2e7; --warn: #9a6400; --warn-soft: #f8ecd6;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); }
+.wrap { max-width: 900px; margin: 0 auto; padding: 26px 18px 60px; display: flex; flex-direction: column; gap: 18px; }
+h1, h2 { font-family: var(--display); margin: 0; line-height: 1.2; }
+h1 { font-size: 28px; } h2 { font-size: 18px; margin-bottom: 8px; }
+.muted { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { border-radius: 8px; padding: 7px 13px; font: 600 14px var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+input[type=text], textarea { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; background: var(--surface); color: var(--ink); }
+textarea { width: 100%; min-height: 110px; resize: vertical; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.tile b { display: block; font-family: var(--display); font-size: 22px; }
+.tile span { color: var(--muted); font-size: 12.5px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill { font-size: 12px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.good { background: var(--good-soft); color: var(--good); font-weight: 600; }
+.pill.warn { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.rung { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+.rung .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; color: #fff; margin-top: 2px; }
+.rung.reached .dot { background: var(--good); border-color: var(--good); }
+.rung.here { border-color: var(--accent); }
+.rung b { font-family: var(--display); }
+.rung p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.rung label { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.youhere { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+@media print { .rung { break-inside: avoid; } .rung label { display: none; } }
+.notesprint { white-space: pre-wrap; display: none; }
+@media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print {
+  body { background: #fff; font-size: 12.5px; }
+  .noprint { display: none !important; }
+  .card { border: none; padding: 0; }
+  .wrap { padding: 0; gap: 14px; max-width: none; }
+  textarea { display: none; } .notesprint { display: block; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar noprint"><a class="btn" id="back" href="../index.html">← Back to the path</a><button type="button" class="btn primary" id="print">Print or save as PDF</button></div>
+  <header>
+    <h1>Upskill progress report</h1>
+    <p class="muted" style="margin:4px 0 0"><span id="who"></span>Generated <span id="date"></span>. Built from course progress saved in this browser.</p>
+    <p class="noprint" style="margin:8px 0 0"><label>Your name on the report: <input type="text" id="name" maxlength="60" placeholder="e.g. Rohan Mehta"></label></p>
+  </header>
+  <section class="card"><h2>Summary</h2><div class="tiles" id="tiles"></div></section>
+  <section class="card"><h2>Where you stand</h2><p class="muted noprint" style="margin:0;font-size:14px">Reading gets you to the first rung (all four path courses and exams). Tick the later rungs yourself when they're true.</p><div id="ladder"></div></section>
+  <section class="card"><h2>Courses</h2><table><thead><tr><th>Course</th><th>Lessons</th><th>Final exam</th><th>Level</th><th>Practical tasks</th></tr></thead><tbody id="rows"></tbody></table></section>
+  <section class="card"><h2>Applied at work</h2>
+    <p class="muted noprint" style="margin:0 0 8px;font-size:14px">The most convincing part for a manager. List what you changed or delivered using what you learned (one per line): a faster query, a PR template, a threat model, a design doc…</p>
+    <textarea id="notes" aria-label="What you applied at work"></textarea><div class="notesprint" id="notesprint"></div>
+  </section>
+</div>
+<script>
+(function () {
+  "use strict";
+  const COURSES = [
+    ["cc-course", "Claude Code Academy", 21], ["db-course", "DB Mastery", 19], ["sec-course", "Secure Dev Academy", 18], ["sd-course", "System Design Studio", 19],
+    ["git-course", "Git + Azure DevOps", 16], ["ai-course", "AI Product Engineering", 24], ["mar-course", "Maritime Domain Primer", 11], ["fund-course", "Programming Fundamentals", 14], ["cloud-course", "Cloud & DevOps on Azure", 14], ["ng-course", "Angular in Depth", 16], ["node-course", "Node.js Backend", 16], ["mob-course", "Android + iOS Advanced", 16], ["lead-course", "Tech Lead Track", 14]
+  ];
+  const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (e) { return d; } };
+  const setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const served = /^https?:/.test(location.protocol);
+  if (served) document.getElementById("back").href = "../";
+  document.getElementById("date").textContent = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+
+  const nameEl = document.getElementById("name"), whoEl = document.getElementById("who");
+  nameEl.value = localStorage.getItem("upskill-report-name") || "";
+  const showName = () => { whoEl.textContent = nameEl.value.trim() ? nameEl.value.trim() + " · " : ""; };
+  nameEl.addEventListener("input", () => { setS("upskill-report-name", nameEl.value); showName(); }); showName();
+
+  const notes = document.getElementById("notes"), notesPrint = document.getElementById("notesprint");
+  notes.value = localStorage.getItem("upskill-report-notes") || "";
+  const syncNotes = () => { notesPrint.textContent = notes.value.trim() || "(nothing listed yet)"; };
+  notes.addEventListener("input", () => { setS("upskill-report-notes", notes.value); syncNotes(); }); syncNotes();
+
+  let lessonsDone = 0, lessonsTotal = 0, passed = 0, tasksDone = 0;
+  const rows = COURSES.map(([key, title, n]) => {
+    const s = get("upskill-summary-" + key, null), st = get(key + "-state", {});
+    const lessons = s ? s.lessons : n, done = s ? s.done : 0;
+    const tasks = Object.keys(st.tasks || {}).filter((k) => st.tasks[k]).length;
+    lessonsDone += done; lessonsTotal += lessons; tasksDone += tasks;
+    const ok = !!(s && s.exam !== undefined && s.exam >= (s.examPass || 80)); if (ok) passed++;
+    const exam = s && s.exam !== undefined ? '<span class="pill ' + (ok ? "good" : "warn") + '">' + s.exam + "%" + (ok ? " passed" : "") + "</span>" + (st.exam && st.exam.date ? ' <span class="muted">' + esc(st.exam.date) + "</span>" : "") : '<span class="muted">not taken</span>';
+    return "<tr><td><b>" + esc(title) + '</b></td><td class="num">' + done + " / " + lessons + " (" + Math.round(100 * done / lessons) + '%)</td><td>' + exam + "</td><td>" + (s ? esc(s.level) + ' <span class="muted">' + s.xp + " XP</span>" : '<span class="muted">not started</span>') + '</td><td class="num">' + tasks + "</td></tr>";
+  });
+  const aiSt = get("ai-course-state", {});
+  if (aiSt.practitionerCode) rows.push('<tr><td colspan="5"><b>AI Product Practitioner</b> · starter project completed at 100% (code ' + esc(aiSt.practitionerCode) + ")</td></tr>");
+  document.getElementById("rows").innerHTML = rows.join("");
+
+  const act = get("upskill-activity", {});
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 30);
+  const last30 = Object.keys(act).filter((d) => new Date(d + "T12:00:00") >= cutoff).length;
+  const tile = (v, l) => '<div class="tile"><b>' + v + "</b><span>" + l + "</span></div>";
+  document.getElementById("tiles").innerHTML = tile(lessonsDone + " / " + lessonsTotal, "lessons completed") + tile(passed + " / " + COURSES.length, "final exams passed (80%+)") +
+    tile(tasksDone, "\"Try it for real\" tasks done") + tile(last30, "study days in the last 30");
+  // ---------- Where you stand (ladder) ----------
+  const LADDER = [
+    { id: "r1", name: "Knowledgeable", text: "All four path courses read and their exams passed. You understand the concepts and can follow design and security discussions.", auto: true },
+    { id: "r2", name: "Confident practitioner", text: "“Go deeper” exercises, DB Lab experiments and daily review done. You write good queries, spot security bugs and use Claude well on your own." },
+    { id: "r3", name: "Strong mid-level, moving toward senior", text: "Capstones finished and “Try it for real” tasks applied at work. You have evidence: benchmarks, a design doc, a threat model, a shipped story." },
+    { id: "r4", name: "Senior / go-to person", text: "6–12 months of using it on real work. You lead reviews, teammates come to you, and you've taught the team something." }
+  ];
+  const prefs = get("upskill-path", {});
+  const pathDone = COURSES.slice(0, 4).filter(([key]) => { const s = get("upskill-summary-" + key, null); return s && s.done === s.lessons && s.exam !== undefined && s.exam >= (s.examPass || 80); }).length;
+  function renderLadder() {
+    const reached = { r1: pathDone === 4 };
+    reached.r2 = reached.r1 && !!prefs.r2; reached.r3 = reached.r2 && !!prefs.r3; reached.r4 = reached.r3 && !!prefs.r4;
+    const here = LADDER.findIndex((r) => !reached[r.id]);
+    document.getElementById("ladder").innerHTML = LADDER.map((r, i) => {
+      const right = r.auto ? '<span class="pill ' + (reached.r1 ? "good" : "") + '">' + pathDone + " / 4 path courses</span>"
+        : '<label><input type="checkbox" data-r="' + r.id + '"' + (prefs[r.id] ? " checked" : "") + (!reached[LADDER[i - 1].id] ? " disabled" : "") + "> That's me</label>";
+      return '<div class="rung' + (reached[r.id] ? " reached" : "") + (i === here ? " here" : "") + '"><div class="dot" aria-hidden="true">' + (reached[r.id] ? "✓" : "") + "</div><div>" +
+        (i === here ? '<span class="youhere">Next rung</span><br>' : "") + "<b>" + (i + 1) + ". " + esc(r.name) + "</b><p>" + esc(r.text) + "</p></div>" + right + "</div>";
+    }).join("");
+  }
+  renderLadder();
+  document.getElementById("ladder").addEventListener("change", (ev) => {
+    const t = ev.target; if (!t.dataset.r) return;
+    if (t.checked) prefs[t.dataset.r] = true; else LADDER.slice(LADDER.findIndex((r) => r.id === t.dataset.r)).forEach((r) => { delete prefs[r.id]; });
+    setS("upskill-path", JSON.stringify(prefs)); renderLadder();
+  });
+
+  document.getElementById("print").addEventListener("click", () => window.print());
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet DB Lab</title>
+<style>
+/* Two-column tool: experiments on the left, editor and results on the right. */
+:root { --bg: #f4f6f9; --surface: #fff; --ink: #15212e; --muted: #5b6b7b; --line: #dce3ea; --accent: #1f62a3; --soft: #e2edf8; --good: #2b7a4b; --bad: #b0362c; --code: #0f1a24; --code-ink: #dbe6ef; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c131a; --surface: #131d27; --ink: #e3eaf0; --muted: #93a3b2; --line: #24323f; --accent: #6fa9df; --soft: #1a2c3d; --good: #5cc28a; --bad: #ec7a6f; --code: #091018; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; }
+header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 24px; }
+.status { font-size: 13px; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+aside .card { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+h2 { font-size: 15px; margin: 6px 0 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.exp { text-align: left; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; color: inherit; font: inherit; font-size: 14px; }
+.exp:hover { border-color: var(--accent); }
+.exp small { display: block; color: var(--muted); font-size: 12.5px; }
+.tabs { display: flex; gap: 6px; }
+.tab { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 14px; cursor: pointer; font: inherit; color: inherit; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+textarea { width: 100%; min-height: 170px; font: 13.5px/1.5 "JetBrains Mono", ui-monospace, Consolas, monospace; background: var(--code); color: var(--code-ink); border: 1px solid var(--line); border-radius: 9px; padding: 12px; resize: vertical; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 8px; padding: 8px 16px; cursor: pointer; font: inherit; font-weight: 600; }
+label.opt { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.err { color: var(--bad); font-family: ui-monospace, monospace; white-space: pre-wrap; margin: 0; }
+.ok { color: var(--good); font-weight: 600; }
+.res { overflow: auto; max-height: 520px; border: 1px solid var(--line); border-radius: 9px; }
+table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+th, td { text-align: left; padding: 5px 9px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { background: var(--soft); position: sticky; top: 0; }
+pre.plan { margin: 0; padding: 12px; font: 12.5px/1.5 ui-monospace, monospace; white-space: pre; overflow: auto; background: var(--code); color: var(--code-ink); border-radius: 9px; }
+.plan .hot { color: #ffb86b; }
+.sum { display: flex; gap: 8px; flex-wrap: wrap; }
+.sum span { background: var(--soft); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } aside .card { position: static; max-height: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><h1>Fleet DB Lab</h1><p class="note">Real PostgreSQL and MongoDB on your laptop, with real query plans. Pick an experiment or write your own query.</p></div><div class="status" id="status">Checking databases…</div></header>
+  <aside><div class="card" id="exps"></div></aside>
+  <main class="card">
+    <div class="tabs" role="tablist"><button class="tab" role="tab" id="tab-sql" aria-selected="true">PostgreSQL</button><button class="tab" role="tab" id="tab-mongo" aria-selected="false">MongoDB</button></div>
+    <label for="code" class="note" id="code-label">SQL (Ctrl+Enter to run)</label>
+    <textarea id="code" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="btn" id="run">▶ Run</button>
+      <label class="opt"><input type="checkbox" id="explain"> <span id="explain-label">EXPLAIN ANALYZE (show the plan)</span></label>
+      <label class="opt" id="keep-wrap"><input type="checkbox" id="keep"> Keep changes (otherwise everything is rolled back)</label>
+    </div>
+    <p class="note" id="mode-note">SQL runs inside a transaction that is rolled back unless you tick "Keep changes", so you can practise UPDATE and DELETE safely.</p>
+    <div id="out"></div>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  const EXPS = {
+    sql: [
+      ["Index experiments", null],
+      ["1 · Slow: no index", "Run with EXPLAIN. Look for Seq Scan and the time.", "SELECT id, departed_at, to_port\nFROM voyages\nWHERE vessel_id = 42\nORDER BY departed_at DESC\nLIMIT 5;", true],
+      ["2 · Create the index", "Tick Keep changes, then run.", "CREATE INDEX idx_voyages_vessel_dep ON voyages (vessel_id, departed_at DESC);\nANALYZE voyages;", false, true],
+      ["3 · Fast: same query again", "Run with EXPLAIN. Index Scan, and no Sort.", "SELECT id, departed_at, to_port\nFROM voyages\nWHERE vessel_id = 42\nORDER BY departed_at DESC\nLIMIT 5;", true],
+      ["4 · Partial index for open jobs", "Keep changes, then run 4b and 5.", "CREATE INDEX idx_jobs_open_due ON maintenance_jobs (due_date)\n  INCLUDE (vessel_id, component)\n  WHERE status = 'OPEN';", false, true],
+      ["4b · VACUUM the table", "Updates the visibility map so Index Only Scans work. Runs outside a transaction.", "VACUUM ANALYZE maintenance_jobs;"],
+      ["5 · Overdue jobs dashboard", "With EXPLAIN: now it uses idx_jobs_open_due instead of a Seq Scan.", "SELECT id, vessel_id, component, due_date\nFROM maintenance_jobs\nWHERE status = 'OPEN' AND due_date < CURRENT_DATE\nORDER BY due_date\nLIMIT 20;", true],
+      ["Pagination", null],
+      ["6 · OFFSET deep page (slow)", "With EXPLAIN: rows read and thrown away.", "SELECT id, vessel_id, departed_at\nFROM voyages\nORDER BY departed_at DESC, id DESC\nOFFSET 200000 LIMIT 20;", true],
+      ["7a · Index for keyset paging", "Tick Keep changes, then run 7b.", "CREATE INDEX idx_voyages_dep_id ON voyages (departed_at DESC, id DESC);", false, true],
+      ["7b · Keyset page (fast)", "With EXPLAIN: compare with experiment 6.", "SELECT id, vessel_id, departed_at\nFROM voyages\nWHERE (departed_at, id) < ('2024-06-01', 500000)\nORDER BY departed_at DESC, id DESC\nLIMIT 20;", true],
+      ["Power queries", null],
+      ["8 · Latest voyage per vessel", "Window function: ROW_NUMBER per vessel.", "SELECT vessel_id, departed_at, to_port\nFROM (\n  SELECT vo.*, ROW_NUMBER() OVER (PARTITION BY vessel_id ORDER BY departed_at DESC) AS rn\n  FROM voyages vo\n) t\nWHERE rn = 1\nORDER BY vessel_id\nLIMIT 20;"],
+      ["9 · Running total with a CTE", "Monthly spend + running total.", "WITH monthly AS (\n  SELECT date_trunc('month', done_date) AS month, SUM(cost_usd) AS spend\n  FROM maintenance_jobs\n  WHERE status = 'DONE'\n  GROUP BY 1\n)\nSELECT month, spend, SUM(spend) OVER (ORDER BY month) AS running_total\nFROM monthly\nORDER BY month;"],
+      ["10 · Recursive CTE: part tree", "Walks a parent → child hierarchy.", "WITH RECURSIVE parts(id, parent_id, name) AS (\n  VALUES (1, NULL::int, 'Main Engine'), (2, 1, 'Fuel System'), (3, 2, 'Fuel Pump'),\n         (4, 3, 'Pump Seal'), (5, 1, 'Turbocharger')\n),\ntree AS (\n  SELECT id, name, 1 AS depth, name::text AS path FROM parts WHERE parent_id IS NULL\n  UNION ALL\n  SELECT p.id, p.name, t.depth + 1, t.path || ' > ' || p.name\n  FROM parts p JOIN tree t ON p.parent_id = t.id\n)\nSELECT depth, path FROM tree ORDER BY path;"],
+      ["Writing data", null],
+      ["11 · Safe update practice", "Rolled back unless you tick Keep changes.", "UPDATE spare_stock\nSET qty = qty - 1\nWHERE vessel_id = 10 AND part_code = 'FLT-220' AND qty >= 1\nRETURNING vessel_id, part_code, qty;"],
+      ["12 · Upsert", "Insert, or add to the existing row.", "INSERT INTO spare_stock (vessel_id, part_code, qty)\nVALUES (27, 'FLT-220', 4)\nON CONFLICT (vessel_id, part_code)\nDO UPDATE SET qty = spare_stock.qty + EXCLUDED.qty\nRETURNING *;"]
+    ],
+    mongo: [
+      ["ESR index experiment", null],
+      ["1 · Slow: no index", "Tick explain. Look at totalDocsExamined.", "db.jobs.find({ status: \"OPEN\", costUsd: { $gt: 5000 } }).sort({ dueDate: 1 }).limit(20)", true],
+      ["2 · Create the ESR index", "Equality, Sort, Range.", "db.jobs.createIndex({ status: 1, dueDate: 1, costUsd: 1 })"],
+      ["3 · Fast: same query again", "Tick explain. Far fewer documents examined.", "db.jobs.find({ status: \"OPEN\", costUsd: { $gt: 5000 } }).sort({ dueDate: 1 }).limit(20)", true],
+      ["Aggregation", null],
+      ["4 · Distance per vessel in 2025", "$match first, then $group.", "db.voyages.aggregate([\n  { $match: { departedAt: { $gte: ISODate(\"2025-01-01\"), $lt: ISODate(\"2026-01-01\") } } },\n  { $group: { _id: \"$vesselId\", distanceNm: { $sum: \"$distanceNm\" }, voyages: { $sum: 1 } } },\n  { $sort: { distanceNm: -1 } },\n  { $limit: 10 }\n])"],
+      ["5 · Top vessels with names", "Group first, $lookup last.", "db.voyages.aggregate([\n  { $group: { _id: \"$vesselId\", distanceNm: { $sum: \"$distanceNm\" } } },\n  { $sort: { distanceNm: -1 } },\n  { $limit: 5 },\n  { $lookup: { from: \"vessels\", localField: \"_id\", foreignField: \"_id\", as: \"v\" } },\n  { $project: { _id: 0, name: { $first: \"$v.name\" }, distanceNm: 1 } }\n])"],
+      ["Inspect", null],
+      ["6 · List indexes", "What indexes exist on jobs?", "db.jobs.getIndexes()"]
+    ]
+  };
+  let mode = "sql";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const drafts = { sql: EXPS.sql[1][2], mongo: EXPS.mongo[1][2] };
+  function renderExps() {
+    $("exps").innerHTML = EXPS[mode].map((e, i) => e[1] === null ? "<h2>" + esc(e[0]) + "</h2>" : '<button class="exp" data-i="' + i + '">' + esc(e[0]) + "<small>" + esc(e[1]) + "</small></button>").join("");
+  }
+  function setMode(m) {
+    drafts[mode] = $("code").value; mode = m;
+    $("tab-sql").setAttribute("aria-selected", m === "sql"); $("tab-mongo").setAttribute("aria-selected", m === "mongo");
+    $("code").value = drafts[m];
+    $("code-label").textContent = m === "sql" ? "SQL (Ctrl+Enter to run)" : "MongoDB shell-style query (Ctrl+Enter to run)";
+    $("explain-label").textContent = m === "sql" ? "EXPLAIN ANALYZE (show the plan)" : "explain(\"executionStats\")";
+    $("keep-wrap").style.display = m === "sql" ? "" : "none";
+    $("mode-note").textContent = m === "sql" ? "SQL runs inside a transaction that is rolled back unless you tick \"Keep changes\", so you can practise UPDATE and DELETE safely." : "Careful: MongoDB writes (insert, update, delete, createIndex) are real and can't be rolled back here. Re-run npm run seed:mongo to reset.";
+    $("out").innerHTML = ""; renderExps();
+  }
+  $("exps").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".exp"); if (!b) return;
+    const e = EXPS[mode][Number(b.dataset.i)];
+    $("code").value = e[2]; $("explain").checked = !!e[3]; if (mode === "sql") $("keep").checked = !!e[4];
+    $("code").focus();
+  });
+  $("tab-sql").onclick = () => setMode("sql");
+  $("tab-mongo").onclick = () => setMode("mongo");
+  function table(fields, rows) {
+    if (!rows.length) return '<p class="note">No rows.</p>';
+    const cols = fields && fields.length ? fields : Object.keys(rows[0]);
+    return '<div class="res"><table><thead><tr>' + cols.map((c) => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
+      rows.map((r) => "<tr>" + cols.map((c) => { const v = r[c]; return "<td>" + (v === null || v === undefined ? "<i>NULL</i>" : esc(typeof v === "object" ? JSON.stringify(v) : v)) + "</td>"; }).join("") + "</tr>").join("") + "</tbody></table></div>";
+  }
+  function planHtml(p) { return '<pre class="plan">' + esc(p).replace(/(Seq Scan|Sort Method: external|Rows Removed by Filter: \d+|COLLSCAN|SORT)/g, '<span class="hot">$1</span>') + "</pre>"; }
+  async function run() {
+    const code = $("code").value; drafts[mode] = code;
+    $("out").innerHTML = '<p class="note">Running…</p>';
+    try {
+      const r = await fetch("/api/" + mode, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(mode === "sql" ? { sql: code, explain: $("explain").checked, keep: $("keep").checked } : { code: code, explain: $("explain").checked }) });
+      const d = await r.json();
+      if (d.error) { $("out").innerHTML = '<p class="err">' + esc(d.error) + "</p>"; return; }
+      let h = '<p class="note"><span class="ok">Done</span> in ' + d.ms.toFixed(1) + " ms" + (mode === "sql" ? (d.kept ? " · changes kept" : " · rolled back") : "") + "</p>";
+      if (d.plan) h += planHtml(d.plan);
+      if (d.results) d.results.forEach((x) => { h += '<p class="note">' + esc(x.command || "") + " · " + (x.rowCount == null ? 0 : x.rowCount) + " row(s)" + (x.truncated ? " · showing first 500" : "") + "</p>" + (x.fields.length ? table(x.fields, x.rows) : ""); });
+      if (d.summary) h += '<div class="sum">' + Object.keys(d.summary).map((k) => "<span>" + esc(k) + ": <b>" + esc(d.summary[k]) + "</b></span>").join("") + "</div>" + planHtml(JSON.stringify(d.explain.queryPlanner ? d.explain.queryPlanner.winningPlan : d.explain, null, 2));
+      if (d.docs) h += '<p class="note">' + d.docs.length + " document(s)" + (d.truncated ? " · showing first 500" : "") + "</p>" + (d.docs.length && d.docs.every((x) => Object.values(x).every((v) => v === null || typeof v !== "object" || v instanceof Date)) ? table(null, d.docs) : planHtml(d.docs.map((x) => JSON.stringify(x)).join("\n")));
+      if (d.value !== undefined) h += planHtml(JSON.stringify(d.value, null, 2));
+      $("out").innerHTML = h;
+    } catch (e) { $("out").innerHTML = '<p class="err">Could not reach the lab server. Is npm start still running?</p>'; }
+  }
+  $("run").onclick = run;
+  $("code").addEventListener("keydown", (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); run(); } });
+  fetch("/api/status").then((r) => r.json()).then((s) => { $("status").innerHTML = "PostgreSQL: " + esc(s.pg) + "<br>MongoDB: " + esc(s.mongo); }).catch(() => {});
+  $("code").value = drafts.sql; renderExps();
+})();
+</script>
+</body>
+</html>

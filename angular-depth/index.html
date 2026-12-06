@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angular in Depth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style id="css">/* Layout: XP header strip, lesson rail on the left, lesson stage on the right. Friendly but tidy: rounded cards, one accent, playful game colors. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #15212e;
+  --muted: #5b6b7b;
+  --line: #dce3ea;
+  --accent: var(--course-accent, #1f62a3);
+  --accent-soft: var(--course-accent-soft, #e2edf8);
+  --code-bg: #0f1a24;
+  --code-ink: #dbe6ef;
+  --good: #2b7a4b; --good-soft: #e1f2e7;
+  --warn: #9a6400; --warn-soft: #f8ecd6;
+  --bad: #b0362c; --bad-soft: #f8e1de;
+  --gold: #b7791f;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c131a; --surface: #131d27; --ink: #e3eaf0; --muted: #93a3b2; --line: #24323f;
+    --accent: var(--course-accent-dark, #6fa9df); --accent-soft: var(--course-accent-soft-dark, #1a2c3d);
+    --code-bg: #091018; --code-ink: #d6e2ec;
+    --good: #5cc28a; --good-soft: #15291e; --warn: #e0a948; --warn-soft: #2c2312; --bad: #ec7a6f; --bad-soft: #301a18; --gold: #e3b257;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c131a; --surface: #131d27; --ink: #e3eaf0; --muted: #93a3b2; --line: #24323f;
+  --accent: var(--course-accent-dark, #6fa9df); --accent-soft: var(--course-accent-soft-dark, #1a2c3d);
+  --code-bg: #091018; --code-ink: #d6e2ec;
+  --good: #5cc28a; --good-soft: #15291e; --warn: #e0a948; --warn-soft: #2c2312; --bad: #ec7a6f; --bad-soft: #301a18; --gold: #e3b257;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15.5px/1.65 var(--font-body); }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+a { color: var(--accent); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+.wrap { max-width: 1220px; margin: 0 auto; padding: 20px 18px 72px; display: flex; flex-direction: column; gap: 18px; }
+.muted { color: var(--muted); }
+
+/* Header */
+header.top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.brand h1 { font-size: 28px; }
+.brand p { margin: 2px 0 0; color: var(--muted); }
+.xpbox { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 300px; }
+.lvl { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 18px; flex: none; }
+.xpinfo { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.xpinfo b { font-family: var(--font-display); font-size: 15px; }
+.xpinfo small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 7px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.save { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.save .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.save.ok .dot { background: var(--good); } .save.busy .dot { background: var(--warn); }
+
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 9px 14px; cursor: pointer; color: var(--muted); font-weight: 500; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+aside.rail { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.unit-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 10px 8px 4px; display: flex; justify-content: space-between; }
+.lk { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: center; text-align: left; background: none; border: 0; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
+.lk:hover { background: var(--accent-soft); }
+.lk[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.lk .st { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; color: #fff; }
+.lk.done .st { background: var(--good); border-color: var(--good); }
+.lk .t { font-size: 14px; line-height: 1.3; }
+.lk .t small { display: block; color: var(--muted); font-size: 12px; }
+.home-link { font-weight: 600; }
+
+main.stage { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.card > p, .prose p { margin: 0; max-width: 72ch; }
+.prose { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); font-weight: 600; }
+.lesson-head h2 { font-size: 28px; margin-top: 4px; }
+.lesson-head .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.pill.gold { background: var(--warn-soft); color: var(--gold); }
+.pill.good { background: var(--good-soft); color: var(--good); }
+
+.story { border-left: 4px solid var(--gold); background: linear-gradient(0deg, var(--surface), var(--surface)); }
+.story .tag { font-size: 12px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .07em; }
+.story h3 { font-size: 19px; }
+.points { border-left: 4px solid var(--accent); }
+.points ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.tip { background: var(--accent-soft); border: 0; }
+.tip p { margin: 0; }
+
+.code { position: relative; background: var(--code-bg); color: var(--code-ink); border-radius: 9px; }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 13px/1.55 var(--font-mono); }
+.code pre code { background: none; padding: 0; color: inherit; font: inherit; }
+.code .lang { position: absolute; top: 8px; right: 70px; font-size: 11px; color: #7f93a6; font-family: var(--font-mono); }
+.code .copy { position: absolute; top: 6px; right: 8px; font-size: 12px; background: #1e2d3b; color: #cfdbe6; border: 1px solid #2c3e50; border-radius: 5px; padding: 2px 8px; cursor: pointer; }
+.code .cm { color: #7f93a6; }
+
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 13px; cursor: pointer; font-size: 14px; font-weight: 500; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.big { padding: 10px 18px; font-size: 15px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Game cards */
+.game { border-top: 4px solid var(--accent); }
+.game .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.game .gh .kind { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+.game.solved { border-top-color: var(--good); }
+.fb { border-radius: 8px; padding: 10px 12px; }
+.fb.good { background: var(--good-soft); color: var(--ink); border-left: 4px solid var(--good); }
+.fb.bad { background: var(--bad-soft); color: var(--ink); border-left: 4px solid var(--bad); }
+.fb.info { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+.fb p { margin: 0; }
+
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 9px; padding: 10px 12px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-size: 12px; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; margin-top: 1px; }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+
+.sortboard { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; }
+.bucket { border: 1.5px dashed var(--line); border-radius: 10px; padding: 10px; min-height: 80px; display: flex; flex-direction: column; gap: 6px; }
+.bucket h4 { font-size: 14px; }
+.chipitem { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 10px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.chipitem.right { border-color: var(--good); background: var(--good-soft); }
+.chipitem.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.pool { display: flex; flex-direction: column; gap: 8px; }
+.pool .chipitem { flex-wrap: wrap; }
+.pool .chipitem .row { gap: 6px; }
+.mini { font-size: 12.5px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.mini:hover { border-color: var(--accent); }
+
+.orderlist { display: flex; flex-direction: column; gap: 6px; counter-reset: ord; }
+.orderlist .chipitem::before { counter-increment: ord; content: counter(ord); font-family: var(--font-mono); font-size: 12px; color: var(--accent); margin-right: 8px; }
+.orderlist .chipitem span.txt { flex: 1; }
+
+.matchgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.matchgrid .col { display: flex; flex-direction: column; gap: 8px; }
+.mbtn { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 14px; }
+.mbtn.sel { border-color: var(--accent); background: var(--accent-soft); }
+.mbtn.paired { border-color: var(--good); background: var(--good-soft); cursor: default; }
+.mbtn.shake { border-color: var(--bad); background: var(--bad-soft); }
+
+.term { background: #0b1118; color: #d5e2ec; border-radius: 10px; padding: 14px 16px; font: 13px/1.6 var(--font-mono); display: flex; flex-direction: column; gap: 10px; }
+.term .ln { white-space: pre-wrap; }
+.term .you { color: #8fd3ff; }
+.term .you::before { content: "you › "; color: #5f8fb3; }
+.term .cl { color: #e8eef3; }
+.term .cl::before { content: "claude › "; color: #c9a86a; }
+.term .tool { color: #9db08f; }
+.term .tool::before { content: "  ⎿ "; color: #6f8062; }
+.term .note { font-family: var(--font-body); font-size: 13.5px; background: #182635; color: #d5e2ec; border-left: 3px solid #c9a86a; padding: 8px 10px; border-radius: 6px; }
+
+.meter { height: 22px; border-radius: 11px; background: var(--line); overflow: hidden; position: relative; }
+.meter > i { display: block; height: 100%; transition: width .4s ease; }
+.meter > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink); mix-blend-mode: normal; }
+
+/* Playground */
+.pg textarea { width: 100%; min-height: 110px; font: 13.5px/1.5 var(--font-mono); background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 9px; padding: 12px; resize: vertical; tab-size: 2; }
+.result { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; max-height: 320px; overflow-y: auto; }
+table.rt { border-collapse: collapse; font-size: 13.5px; min-width: 100%; }
+table.rt th, table.rt td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.rt th { background: var(--accent-soft); font-size: 12.5px; position: sticky; top: 0; }
+pre.json { margin: 0; padding: 10px 12px; font: 12.5px/1.5 var(--font-mono); white-space: pre-wrap; }
+.err { color: var(--bad); font-family: var(--font-mono); font-size: 13px; }
+
+table.tt { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+table.tt th, table.tt td { text-align: left; padding: 7px 10px; border: 1px solid var(--line); vertical-align: top; }
+table.tt th { background: var(--accent-soft); font-size: 13px; }
+.scroll-x { overflow-x: auto; }
+
+.task { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.task input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); flex: none; }
+
+.finish { align-items: center; text-align: center; background: var(--accent-soft); border: 0; }
+.finish h3 { font-size: 20px; }
+.lnav { display: flex; justify-content: space-between; gap: 10px; }
+
+/* Home */
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: center; }
+.hero h2 { font-size: 30px; }
+.hero p { margin: 8px 0 0; color: var(--muted); max-width: 60ch; }
+.units { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.unit { cursor: pointer; text-align: left; }
+.unit:hover { border-color: var(--accent); }
+.unit h3 { font-size: 17px; }
+.unit p { margin: 0; color: var(--muted); font-size: 14px; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; }
+.badge { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 6px; font-size: 13.5px; background: var(--surface); }
+.badge i { width: 24px; height: 24px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-style: normal; font-size: 12px; color: #fff; font-weight: 700; }
+.badge.on i { background: var(--gold); }
+.badge:not(.on) { color: var(--muted); }
+
+/* Celebration */
+.celebrate { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(10, 18, 26, .45); z-index: 50; }
+.celebrate .box { background: var(--surface); border-radius: 16px; padding: 26px 30px; text-align: center; max-width: 380px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.celebrate div.big { font-family: var(--font-display); font-size: 40px; color: var(--gold); }
+.confetti { position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; z-index: 51; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } .meter > i { transition: none; } }
+
+/* Log (DB) */
+form.log { display: grid; grid-template-columns: 150px 110px 1fr; gap: 10px; align-items: end; }
+form.log label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+form.log input, form.log select { border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; background: var(--bg); }
+form.log .full { grid-column: 1 / -1; }
+.heat { display: grid; grid-template-columns: repeat(28, 1fr); gap: 3px; }
+.heat i { aspect-ratio: 1; border-radius: 3px; background: var(--line); }
+.heat i.l1 { background: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.heat i.l2 { background: color-mix(in srgb, var(--accent) 65%, var(--line)); }
+.heat i.l3 { background: var(--accent); }
+details.deep { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+details.deep > summary { cursor: pointer; padding: 14px 18px; font-family: var(--font-display); font-size: 17px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+details.deep > summary::after { content: "Show ▾"; font-family: var(--font-body); font-size: 13px; color: var(--accent); font-weight: 500; }
+details.deep[open] > summary::after { content: "Hide ▴"; }
+details.deep > .deep-body { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+.ex { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.ex[data-level="easy"] { border-left: 4px solid var(--good); }
+.ex[data-level="medium"] { border-left: 4px solid var(--warn); }
+.ex[data-level="hard"] { border-left: 4px solid var(--bad); }
+.ex-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px 0; }
+.ex-body { padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+.ex-body p { margin: 0; }
+.chip { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 3px 8px; border-radius: 999px; }
+.chip.easy { background: var(--good-soft); color: var(--good); } .chip.medium { background: var(--warn-soft); color: var(--warn); } .chip.hard { background: var(--bad-soft); color: var(--bad); }
+.chip.eng { background: var(--accent-soft); color: var(--accent); }
+.why { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.why p { margin: 0; }
+textarea.notes { width: 100%; min-height: 80px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--bg); resize: vertical; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  aside.rail { position: static; max-height: none; }
+  .hero { grid-template-columns: 1fr; }
+  .sortboard { grid-template-columns: 1fr; }
+  .matchgrid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) { form.log { grid-template-columns: 1fr 1fr; } .xpbox { min-width: 0; width: 100%; } }
+
+@media print {
+  header.top, nav.tabs, aside.rail, .celebrate, .confetti { display: none !important; }
+  .layout { display: block; }
+  main.stage > .card:not(.cert) { display: none; }
+  body { background: #fff; }
+  .cert input { border: 0 !important; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script id="state" type="application/json">{"v":2}</script>
+<script id="app">
+(function () {
+"use strict";
+/* ================= Angular in Depth: course content ================= */
+const COURSE = {
+  key: "ng-course",
+  title: "Angular in Depth",
+  tagline: "Signals, RxJS, change detection, performance and testing",
+  accent: ["#b4235a", "#fbe3ec", "#ec7aa4", "#3a1424"],
+  head: '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Angular in Depth</title>',
+  heroEyebrow: "Modern Angular, properly",
+  heroTitle: "Understand Angular, don't just use it",
+  heroText: "16 lessons on standalone components, signals, dependency injection, RxJS, change detection, forms, architecture and testing, with real fleet-app examples. Finish by refactoring a slow screen.",
+  cheers: ["Fewer re-renders, happier users.", "That's how seniors read Angular code.", "No more mystery subscriptions.", "Change detection: understood."],
+  levels: [{ name: "Template Writer", xp: 0 }, { name: "Component Builder", xp: 120 }, { name: "Signal Wrangler", xp: 280 }, { name: "Stream Tamer", xp: 450 }, { name: "Performance Hunter", xp: 650 }, { name: "Angular Lead", xp: 850 }],
+  shuffleQuizzes: true,
+  widgets: {},
+  acts: {},
+  units: [
+{ id: "u1", title: "Unit 1 · Modern building blocks", name: "Components and state", blurb: "Standalone components, control flow, signals and DI.", badge: "Modern Angular",
+  lessons: [
+  { id: "ng1", title: "Standalone components and control flow", sub: "The modern Angular baseline", minutes: 12, goal: "Write components the way current Angular expects: standalone, with @if/@for and input()/output().",
+    blocks: [
+      { t: "story", title: "Less ceremony, same power", text: [
+        "Older Angular needed an NgModule for everything. Modern Angular uses <b>standalone components</b>: each component imports exactly what it uses. Less boilerplate, easier lazy loading, clearer dependencies.",
+        "Templates got <b>built-in control flow</b> (<code>@if</code>, <code>@for</code>, <code>@switch</code>, <code>@defer</code>) and components got function-based <code>input()</code>, <code>output()</code> and <code>model()</code>, which work naturally with signals." ] },
+      { t: "code", title: "A modern component", code: `@Component({
+  selector: 'app-vessel-list',
+  imports: [VesselCard],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: \`
+    @if (vessels().length === 0) {
+      <p>No vessels match.</p>
+    } @else {
+      @for (v of vessels(); track v.id) {
+        <app-vessel-card [vessel]="v" (select)="picked.emit(v.id)" />
+      }
+    }
+  \`
+})
+export class VesselList {
+  vessels = input.required<Vessel[]>();
+  picked = output<string>();
+}`, lang: "ts", note: "In recent Angular versions <code>standalone: true</code> is the default, so you don't need to write it." },
+      { t: "quiz", id: "ng1-x1", q: "Why is <code>track v.id</code> required in <code>@for</code>?", options: ["Style rule only", "So Angular can reuse DOM elements for the same item instead of recreating them when the list changes", "It sorts the list", "It's for SSR"], answer: 1, explain: "Tracking by a stable id keeps DOM work (and component state) minimal. Tracking by index or object identity after refetching recreates everything." },
+      { t: "match", id: "ng1-m1", title: "Old → new", prompt: "Match each old pattern to its modern form.", pairs: [["*ngIf", "@if"], ["*ngFor + trackBy", "@for (...; track id)"], ["@Input() vessel", "vessel = input<Vessel>()"], ["@Output() select = new EventEmitter()", "select = output<string>()"], ["NgModule declarations", "imports: [...] on a standalone component"]], explain: "Angular ships migrations (ng generate @angular/core:...) for most of these." },
+      { t: "points", items: ["Standalone components import what they use.", "@if/@for/@switch/@defer in templates; always track by a stable id.", "input()/output()/model() are signal-friendly."] },
+      { t: "task", id: "ng1-t", text: "Pick one component in your app and list what it would need to become standalone with the new control flow." }
+    ] },
+  { id: "ng2", title: "Signals", sub: "signal, computed, effect, linkedSignal", minutes: 14, goal: "Model component state with signals and know when (not) to use effect.",
+    blocks: [
+      { t: "story", title: "A spreadsheet in your component", text: [
+        "A <b>signal</b> is a value that tells Angular when it changes. A <b>computed</b> is like a spreadsheet formula: it recalculates only when the cells it reads change, and only when someone reads it.",
+        "An <b>effect</b> runs side effects (logging, saving to localStorage, calling a non-Angular library) when signals change. It's the most misused piece: don't use it to copy one signal into another. That's what computed is for." ] },
+      { t: "code", title: "State with signals", code: `export class VesselFilter {
+  vessels = input.required<Vessel[]>();
+  flag = signal<string | null>(null);
+  search = signal('');
+
+  visible = computed(() => {
+    const f = this.flag(), q = this.search().toLowerCase();
+    return this.vessels().filter(v =>
+      (!f || v.flag === f) && v.name.toLowerCase().includes(q));
+  });
+  count = computed(() => this.visible().length);
+
+  // A writable value that resets when its source changes
+  selectedId = linkedSignal(() => this.visible()[0]?.id ?? null);
+
+  constructor() {
+    effect(() => localStorage.setItem('flag', this.flag() ?? ''));   // side effect: OK
+  }
+}`, lang: "ts" },
+      { t: "spot", id: "ng2-sp", title: "Spot the signal mistakes", prompt: "Click every line that misuses signals.", hint: "Look for mutation, effects that copy state, and reading signals without calling them.", lines: [
+        ["items = signal<Item[]>([]);", false, ""],
+        ["total = computed(() => this.items().reduce((s, i) => s + i.qty, 0));", false, ""],
+        ["add(i: Item) { this.items().push(i); }", true, "Mutating the array in place doesn't notify anyone. Use this.items.update(list => [...list, i])."],
+        ["effect(() => { this.count.set(this.items().length); });", true, "Copying state with an effect. Use count = computed(() => this.items().length)."],
+        ["clear() { this.items.set([]); }", false, ""],
+        ["@if (items.length > 0) { ... }", true, "items is a signal: call it, items().length."]] },
+      { t: "quiz", id: "ng2-x1", q: "When does a <code>computed</code> recalculate?", options: ["Every change detection cycle", "Only when a signal it read last time changed, and only when it's read again", "Every second", "Only once"], answer: 1, explain: "It's lazy and memoized, which is why computed is cheap." },
+      { t: "quiz", id: "ng2-x2", q: "Which is a good use of <code>effect</code>?", options: ["Setting another signal from this one", "Syncing a value to localStorage or a third-party chart library", "Calculating a total", "Filtering a list"], answer: 1, explain: "Effects are for leaving the signal world, not for deriving state." },
+      { t: "points", items: ["signal = state; computed = derived; effect = side effects only.", "Never mutate signal values in place: set/update with new objects.", "linkedSignal for writable state that resets with its source."] },
+      { t: "task", id: "ng2-t", text: "Find one component with a BehaviorSubject or a manual 'recalculate' method and sketch it with signal + computed." }
+    ] },
+  { id: "ng3", title: "Dependency injection that scales", sub: "inject(), providers, scopes, tokens", minutes: 12, goal: "Control where services live and how many copies exist.",
+    blocks: [
+      { t: "story", title: "Who gets which copy?", text: [
+        "Angular's DI is a tree of injectors. A service <code>providedIn: 'root'</code> has one copy for the whole app. A service in a component's <code>providers</code> gets a fresh copy for that component and its children, which is perfect for per-screen state like a wizard or an edit form.",
+        "<code>inject()</code> works in constructors, field initializers and factory functions, which makes functional guards, interceptors and resolvers simple." ] },
+      { t: "code", title: "Scopes and tokens", code: `@Injectable({ providedIn: 'root' })
+export class VesselApi { private http = inject(HttpClient); /* one per app */ }
+
+@Injectable()
+export class InspectionDraft { answers = signal<Record<string, string>>({}); }
+
+@Component({ providers: [InspectionDraft], /* new draft per screen */ ... })
+export class InspectionPage { draft = inject(InspectionDraft); }
+
+// Config without a class
+export const API_BASE = new InjectionToken<string>('API_BASE');
+bootstrapApplication(App, { providers: [
+  { provide: API_BASE, useValue: environment.apiBase },
+  provideHttpClient(withInterceptors([authInterceptor])),
+]});
+
+// Functional interceptor
+export const authInterceptor: HttpInterceptorFn = (req, next) =>
+  next(req.clone({ setHeaders: { Authorization: 'Bearer ' + inject(Auth).token() } }));`, lang: "ts" },
+      { t: "scenario", id: "ng3-c1", title: "The leaking wizard", prompt: "Users open the inspection wizard for vessel A, leave, open it for vessel B, and see A's answers. The draft service is <code>providedIn: 'root'</code>. Best fix?", choices: [
+        ["Manually reset the service in ngOnInit", false, "Works until someone forgets. It's still shared state."],
+        ["Provide the draft service in the wizard component's providers, so each wizard gets a fresh instance destroyed with it", true, "Scope state to the screen that owns it."],
+        ["Store answers in localStorage", false, "Same sharing problem, plus stale data."]] },
+      { t: "quiz", id: "ng3-x1", q: "What is an InjectionToken for?", options: ["Auth tokens", "Injecting things that aren't classes, like config values or functions", "Lazy loading", "Testing only"], answer: 1, explain: "It gives a typed key for non-class dependencies." },
+      { t: "points", items: ["root = one per app; component providers = one per component subtree.", "inject() enables functional guards/interceptors.", "InjectionToken for config and non-class deps."] },
+      { t: "task", id: "ng3-t", text: "Find a root service that holds per-screen state. Should it be component-scoped?" }
+    ] }
+  ] },
+{ id: "u2", title: "Unit 2 · Streams", name: "RxJS without fear", blurb: "Operators that matter, and signals + RxJS together.", badge: "Stream Tamer",
+  lessons: [
+  { id: "ng4", title: "RxJS essentials", sub: "The operators you actually need", minutes: 15, goal: "Pick the right flattening operator and never leak subscriptions.",
+    blocks: [
+      { t: "story", title: "Signals for state, RxJS for events over time", text: [
+        "Signals are great for \"what is the value now\". RxJS shines for \"things happening over time\": typing, websockets, retries, polling, cancelling old requests.",
+        "Most bugs come from picking the wrong <b>flattening operator</b>: what should happen when a new request starts while the old one is still running?" ] },
+      { t: "table", title: "The four flattening operators", head: ["Operator", "When a new value arrives…", "Use for"], rows: [
+        ["<code>switchMap</code>", "Cancels the previous inner request", "Search-as-you-type, route params"],
+        ["<code>concatMap</code>", "Queues it until the previous finishes", "Saves that must happen in order"],
+        ["<code>mergeMap</code>", "Runs all in parallel", "Independent uploads"],
+        ["<code>exhaustMap</code>", "Ignores it while one is running", "Submit/login button double-clicks"]] },
+      { t: "match", id: "ng4-m1", title: "Pick the operator", prompt: "Match each situation.", pairs: [["Vessel search box: only the latest query matters", "switchMap"], ["Offline queue of noon-report saves, order matters", "concatMap"], ["\"Save\" button users double-click", "exhaustMap"], ["Upload 10 photos at once", "mergeMap"]], explain: "Ask: cancel, queue, parallel, or ignore?" },
+      { t: "code", title: "Search done right", code: `results = toSignal(
+  this.searchControl.valueChanges.pipe(
+    debounceTime(300),
+    map(q => q.trim()),
+    distinctUntilChanged(),
+    switchMap(q => this.api.search(q).pipe(
+      catchError(() => of([]))          // keep the stream alive after an error
+    )),
+  ),
+  { initialValue: [] }
+);
+// Manual subscriptions: clean up automatically
+this.socket.events$.pipe(takeUntilDestroyed()).subscribe(e => this.onEvent(e));`, lang: "ts", note: "catchError inside switchMap: an error in one search doesn't kill the whole stream." },
+      { t: "quiz", id: "ng4-x1", q: "Where should catchError go in a search stream?", options: ["At the very end, after switchMap", "Inside the switchMap, on the inner request", "Before debounceTime", "Nowhere"], answer: 1, explain: "Outside, the first error completes the outer stream and search stops working." },
+      { t: "points", items: ["switchMap cancel, concatMap queue, mergeMap parallel, exhaustMap ignore.", "catchError on the inner observable.", "takeUntilDestroyed or toSignal/async pipe: no manual unsubscribe."] },
+      { t: "task", id: "ng4-t", text: "Search your code for <code>.subscribe(</code> in components. Is every one cleaned up?" }
+    ] },
+  { id: "ng5", title: "Signals + RxJS together", sub: "toSignal, toObservable, resource, httpResource", minutes: 12, goal: "Bridge the two worlds cleanly.",
+    blocks: [
+      { t: "story", title: "Two tools, one bridge", text: [
+        "<code>toSignal()</code> turns an observable into a signal (subscribes and unsubscribes for you). <code>toObservable()</code> goes the other way, so you can use RxJS operators on signal changes.",
+        "Newer Angular versions add <b>resource</b> APIs (<code>resource</code>, <code>rxResource</code>, <code>httpResource</code>) that load async data from signals with loading/error state built in. Check your Angular version: some of these were still experimental or developer preview for a while." ] },
+      { t: "code", title: "Load data when a signal changes", code: `vesselId = input.required<string>();
+
+// Option A: RxJS bridge (stable everywhere)
+vessel = toSignal(
+  toObservable(this.vesselId).pipe(switchMap(id => this.api.getVessel(id))),
+  { initialValue: undefined }
+);
+
+// Option B: resource API (newer Angular)
+vesselRes = httpResource<Vessel>(() => \`/api/vessels/\${this.vesselId()}\`);
+// template: @if (vesselRes.isLoading()) {...} @else if (vesselRes.error()) {...}
+//           @else { {{ vesselRes.value()?.name }} }`, lang: "ts" },
+      { t: "quiz", id: "ng5-x1", q: "What does <code>toSignal(obs$)</code> handle for you?", options: ["Retries", "Subscribing and unsubscribing tied to the component's lifetime", "Caching on disk", "Error toasts"], answer: 1, explain: "No manual subscription to forget." },
+      { t: "points", items: ["toSignal / toObservable bridge the worlds.", "Resource APIs give loading/error/value from signals (check your version).", "Signals for state, RxJS for complex timing."] },
+      { t: "task", id: "ng5-t", text: "Check your project's Angular version and which resource APIs are stable in it." }
+    ] }
+  ] },
+{ id: "u3", title: "Unit 3 · Fast and solid", name: "Performance, forms, architecture", blurb: "Change detection, forms, app structure.", badge: "Performance Hunter",
+  lessons: [
+  { id: "ng6", title: "Change detection and performance", sub: "OnPush, zoneless, @defer, bundles", minutes: 15, goal: "Know why a screen is slow and fix it.",
+    blocks: [
+      { t: "story", title: "Who checks what, and when", text: [
+        "Classic Angular uses <b>zone.js</b> to notice any async event (click, timer, HTTP) and then checks the component tree for changes. With the default strategy it checks everything; big trees get slow.",
+        "<b>OnPush</b> components are only checked when an input changes (by reference), an event fires inside them, an async pipe emits, or a signal they read changes. <b>Zoneless</b> Angular drops zone.js and relies on signals and explicit notifications. That's the direction Angular is heading." ] },
+      { t: "sort", id: "ng6-s1", title: "Speeds up or slows down?", prompt: "Sort these.", buckets: ["Faster", "Slower"], short: ["Faster", "Slower"], items: [
+        ["Calling a method in the template: <code>{{ formatDate(v.lastPort) }}</code> on 2,000 rows", 1, "Runs on every check. Use a pure pipe or computed."],
+        ["OnPush + signals in leaf components", 0, "Only checked when their data really changes."],
+        ["<code>@for</code> with <code>track $index</code> on a list that is refetched", 1, "Index tracking still rebuilds items when positions shift. Track ids."],
+        ["<code>@defer (on viewport)</code> for a heavy chart below the fold", 0, "Code and rendering load only when needed."],
+        ["Mutating an array input in place under OnPush", 1, "Same reference: the child never updates (a bug, not just slow)."],
+        ["Virtual scrolling (CDK) for 10,000 rows", 0, "Only visible rows exist in the DOM."],
+        ["Importing all of a big library for one function", 1, "Bigger bundle, slower start."]],
+        explain: "Measure first with Angular DevTools' profiler, then fix the biggest cost." },
+      { t: "code", title: "Defer heavy UI", code: `@defer (on viewport; prefetch on idle) {
+  <app-fuel-chart [data]="fuel()" />
+} @placeholder (minimum 200ms) {
+  <div class="chart-skeleton"></div>
+} @loading {
+  <app-spinner />
+}`, lang: "html" },
+      { t: "quiz", id: "ng6-x1", q: "Under OnPush, a parent does <code>this.vessels.push(v)</code> on an array passed to a child. What happens?", options: ["Child updates", "Child doesn't update: same reference, so no input change", "Error thrown", "App reloads"], answer: 1, explain: "Create a new array (or use signals) so the change is visible." },
+      { t: "points", items: ["OnPush everywhere you can; signals make it easy.", "No method calls in hot templates: pure pipes or computed.", "@defer and virtual scroll for heavy UI.", "Profile with Angular DevTools before optimising."] },
+      { t: "task", id: "ng6-t", text: "Profile your slowest screen with Angular DevTools and note the component that takes the most time." }
+    ] },
+  { id: "ng7", title: "Forms that don't fight you", sub: "Typed reactive forms, validators", minutes: 12, goal: "Build typed, validated forms with clean error handling.",
+    blocks: [
+      { t: "story", title: "Typed forms catch bugs early", text: [
+        "Reactive forms are typed: <code>form.value.eta</code> has a real type, and typos fail at compile time. Use <code>NonNullableFormBuilder</code> so reset returns to defaults, not null.",
+        "Put rules in validators (sync and async), show errors only after the user touched a field, and always validate again on the server." ] },
+      { t: "code", title: "A typed form with a cross-field rule", code: `private fb = inject(NonNullableFormBuilder);
+
+form = this.fb.group({
+  port: ['', [Validators.required, Validators.pattern(/^[A-Z]{5}$/)]],   // UN/LOCODE
+  eta: ['', Validators.required],
+  etd: ['', Validators.required],
+}, { validators: etdAfterEta });
+
+function etdAfterEta(g: AbstractControl): ValidationErrors | null {
+  const { eta, etd } = g.value;
+  return eta && etd && etd < eta ? { etdBeforeEta: true } : null;
+}
+
+save() {
+  if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+  this.api.saveCall(this.form.getRawValue());
+}`, lang: "ts", note: "Recent Angular versions also have experimental signal-based forms. Fine to explore; check its status in your version before using in production." },
+      { t: "quiz", id: "ng7-x1", q: "Where does a rule like \"ETD must be after ETA\" belong?", options: ["In each field's validator", "A group-level validator (and again on the server)", "In the submit button's disabled condition only", "In CSS"], answer: 1, explain: "Cross-field rules live on the group; the server is the final check." },
+      { t: "points", items: ["Typed reactive forms + NonNullableFormBuilder.", "Cross-field rules as group validators.", "markAllAsTouched on submit; validate on the server too."] },
+      { t: "task", id: "ng7-t", text: "Find one form using untyped FormGroup or <code>any</code> and type it." }
+    ] },
+  { id: "ng8", title: "State and architecture", sub: "Folders, smart/dumb, lazy routes, stores", minutes: 13, goal: "Structure a growing app so features stay independent.",
+    blocks: [
+      { t: "story", title: "Features, not file types", text: [
+        "Group code by <b>feature</b> (vessels, crew, inspections), not by type (all components in one folder). Each feature has its routes, pages, components and services, and is <b>lazy loaded</b>.",
+        "Pages (\"smart\") fetch data and hold state; UI components (\"presentational\") take inputs and emit outputs. For state, start with signals in services. Reach for a store (NgRx SignalStore or NgRx Store) when many features share complex state." ] },
+      { t: "code", title: "Lazy feature routes", code: `export const routes: Routes = [
+  { path: 'vessels', loadChildren: () => import('./vessels/vessels.routes') },
+  { path: 'crew', loadChildren: () => import('./crew/crew.routes'),
+    canMatch: [() => inject(Auth).hasRole('crewing')] },
+];
+
+// src/app/
+//   core/        auth, http interceptors, layout (once per app)
+//   shared/ui/   buttons, tables, pipes (no business logic)
+//   vessels/     vessels.routes.ts, pages/, components/, data/vessel.store.ts
+//   crew/        ...`, lang: "ts" },
+      { t: "sort", id: "ng8-s1", title: "Where does it belong?", prompt: "Sort each piece.", buckets: ["shared/ui (no business logic)", "Feature folder"], short: ["shared", "feature"], items: [
+        ["A generic data-table component", 0, "Used by many features, knows nothing about vessels."],
+        ["VesselDetailsPage that loads a vessel", 1, "Feature-specific and smart."],
+        ["A date-format pipe", 0, "Pure, generic."],
+        ["CertificateExpiryBadge with company rules for \"expiring soon\"", 1, "Contains business rules: belongs to its feature."]],
+        explain: "Shared code must not depend on features; features may depend on shared." },
+      { t: "quiz", id: "ng8-x1", q: "When should you add a global store?", options: ["Always, from day one", "When several features share complex state and signal services get hard to follow", "Never", "Only for forms"], answer: 1, explain: "Start simple; add structure when pain appears." },
+      { t: "points", items: ["Folders by feature; lazy load each.", "Smart pages, presentational components.", "Signal services first, a store when needed."] },
+      { t: "task", id: "ng8-t", text: "Draw your app's top-level folders. Is any feature importing another feature's internals?" }
+    ] }
+  ] },
+{ id: "u4", title: "Unit 4 · Test and ship", name: "Confidence", blurb: "Testing and the capstone.", badge: "Angular Lead",
+  lessons: [
+  { id: "ng9", title: "Testing Angular", sub: "Components, services, HTTP, E2E", minutes: 14, goal: "Write tests that catch real bugs and survive refactors.",
+    blocks: [
+      { t: "story", title: "Test behaviour, not implementation", text: [
+        "Good tests act like a user: render the component, click, check what's on screen. They don't poke private fields. That way, refactoring internals doesn't break them.",
+        "Use TestBed with <code>provideHttpClientTesting()</code> for HTTP, component harnesses or Testing Library for interaction, and a small number of E2E tests (Playwright or Cypress) for critical flows." ] },
+      { t: "code", title: "A component test with mocked HTTP", code: `beforeEach(() => TestBed.configureTestingModule({
+  imports: [VesselSearch],
+  providers: [provideHttpClient(), provideHttpClientTesting()],
+}));
+
+it('shows results for a search', async () => {
+  const fixture = TestBed.createComponent(VesselSearch);
+  const http = TestBed.inject(HttpTestingController);
+  fixture.componentInstance.query.set('ever');
+  await fixture.whenStable();          // let debounce/effects settle (or use fakeAsync + tick)
+
+  http.expectOne(r => r.url.includes('/api/vessels')).flush([{ id: '1', name: 'Ever Given' }]);
+  await fixture.whenStable();
+  expect(fixture.nativeElement.textContent).toContain('Ever Given');
+  http.verify();                       // no unexpected requests
+});`, lang: "ts", note: "Angular's default test runner has been moving (Karma → Jest/Vitest options). Use whatever your project's CLI version sets up; the TestBed ideas are the same." },
+      { t: "sort", id: "ng9-s1", title: "Good test or brittle test?", prompt: "Sort these.", buckets: ["Good", "Brittle"], short: ["Good", "Brittle"], items: [
+        ["Asserts the visible text after a click", 0, "Matches what users see."],
+        ["Asserts a private method was called", 1, "Breaks on refactor without any behaviour change."],
+        ["Mocks HTTP and checks the request URL and params", 0, "Verifies the contract with the API."],
+        ["Uses setTimeout(…, 2000) to wait", 1, "Slow and flaky. Use whenStable or fakeAsync."],
+        ["One E2E test for login → vessel list → open vessel", 0, "Covers the critical path end to end."]],
+        explain: "Many fast unit/component tests, a few E2E tests." },
+      { t: "quiz", id: "ng9-x1", q: "What does <code>http.verify()</code> check?", options: ["The server is up", "There are no unexpected, unhandled requests", "Response time", "Auth headers"], answer: 1, explain: "Catches accidental extra calls." },
+      { t: "points", items: ["Test behaviour through the DOM.", "provideHttpClientTesting + verify().", "No real timeouts in tests; a few E2E for critical flows."] },
+      { t: "task", id: "ng9-t", text: "Write (or ask Claude to draft) one behaviour-style test for a component you changed recently." }
+    ] },
+  { id: "ng10", title: "Capstone: fix a slow screen", sub: "Everything, together", minutes: 20, goal: "Refactor one real screen with what you learned.",
+    blocks: [
+      { t: "story", title: "Your refactor", text: ["Pick your team's slowest or messiest screen. Profile it, then modernise it step by step, with tests guarding each step. Measure before and after." ] },
+      { t: "order", id: "ng10-o1", title: "A safe refactor order", prompt: "Put the steps in a sensible order.", steps: ["Profile with Angular DevTools and write down the numbers", "Add behaviour tests for what the screen does today", "Switch to OnPush and fix any missed updates", "Replace manual state with signals/computed; template method calls with computed or pure pipes", "Fix @for tracking; add @defer / virtual scroll for heavy parts", "Clean up subscriptions (toSignal / takeUntilDestroyed)", "Profile again and compare; open a small PR per step"], hint: "Measure, protect with tests, change, measure.", explain: "Tests first, so each change is safe; measure to prove it helped." },
+      { t: "task", id: "ng10-t1", text: "Do the refactor on a real screen (in small PRs)." },
+      { t: "task", id: "ng10-t2", text: "Share before/after numbers with your team." },
+      { t: "quiz", id: "ng10-x1", q: "Why add tests before switching to OnPush?", options: ["Required by Angular", "OnPush can hide updates; tests reveal anything that stops refreshing", "Tests make it faster", "No reason"], answer: 1, explain: "Mutations that used to work by accident show up immediately." },
+      { t: "points", items: ["Measure → test → change → measure.", "Then continue to Unit 5 (advanced), or take the Final exam tab."] }
+    ] }
+  ] },
+{ id: "u5", title: "Unit 5 · Advanced", name: "Enterprise Angular", blurb: "SSR and hydration, accessibility, i18n, signal stores, micro-frontends, security and upgrades.", badge: "Angular Architect",
+  lessons: [
+  { id: "ng11", title: "SSR, hydration and loading speed", sub: "Fast first paint", minutes: 13, goal: "Know when server-side rendering helps and how hydration works.",
+    blocks: [
+      { t: "story", title: "Show something, then make it interactive", text: [
+        "A client-only Angular app shows a blank page until the JavaScript downloads and runs. With <b>SSR</b>, the server sends ready HTML, so users see content immediately; then <b>hydration</b> attaches Angular to that HTML without rebuilding it.",
+        "<b>Incremental hydration</b> with <code>@defer (hydrate on …)</code> lets parts of the page stay as plain HTML until needed. For internal dashboards behind a login, SSR helps less; for public pages and slow devices on ship connections, it can help a lot." ] },
+      { t: "code", title: "Hydration and deferred hydration", code: `// app.config.ts
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideClientHydration(withEventReplay()),   // replay clicks made before hydration finished
+    provideRouter(routes),
+  ],
+};
+
+// template: heavy panel stays static HTML until it's scrolled into view
+@defer (hydrate on viewport) {
+  <app-voyage-history [vesselId]="id()" />
+}
+
+// SSR-safe code: no window/localStorage on the server
+private platformId = inject(PLATFORM_ID);
+ngOnInit() { if (isPlatformBrowser(this.platformId)) this.restoreFilters(); }`, lang: "ts" },
+      { t: "sort", id: "ng11-s1", title: "Does SSR help much here?", prompt: "Sort each app.", buckets: ["SSR helps a lot", "SSR helps little"], short: ["A lot", "Little"], items: [
+        ["Public marketing / careers pages that must rank in search", 0, "Crawlers and first paint both benefit."],
+        ["Internal admin screen used on office desktops behind login", 1, "Fast networks, no SEO; added complexity may not pay off."],
+        ["Crew portal opened over slow satellite links on old laptops", 0, "Seeing content before JS finishes matters."],
+        ["A highly interactive drag-and-drop planner", 1, "Users need the JS anyway before doing anything."]],
+        explain: "SSR is a tool for first-load speed and SEO, not a default for every app." },
+      { t: "quiz", id: "ng11-x1", q: "Why does <code>localStorage</code> in ngOnInit break SSR?", options: ["It's slow", "It doesn't exist on the server; guard browser-only code", "It's deprecated", "Hydration clears it"], answer: 1, explain: "Use isPlatformBrowser or afterNextRender for browser-only work." },
+      { t: "points", items: ["SSR = fast first paint + SEO; hydration reuses the HTML.", "Incremental hydration with @defer (hydrate on …).", "Guard browser-only APIs.", "Measure LCP before and after."] },
+      { t: "task", id: "ng11-t", text: "Measure your app's Largest Contentful Paint in Chrome DevTools on a throttled 'Slow 4G' profile." }
+    ] },
+  { id: "ng12", title: "Accessibility", sub: "Usable by everyone, keyboard first", minutes: 12, goal: "Build components that work with keyboards and screen readers.",
+    blocks: [
+      { t: "story", title: "Not optional anymore", text: [
+        "Accessibility means people using keyboards, screen readers, zoom or high contrast can use your app. Many enterprise customers now require it (and in the EU, the European Accessibility Act applies to many digital services).",
+        "Most wins are simple: real <code>&lt;button&gt;</code>s instead of clickable divs, labels on inputs, visible focus, enough contrast, and announcing changes. Angular CDK's a11y tools (FocusTrap, LiveAnnouncer, ListKeyManager) handle the hard parts." ] },
+      { t: "spot", id: "ng12-sp", title: "Spot the accessibility bugs", prompt: "Click every line that breaks accessibility.", hint: "Think keyboard users and screen readers.", lines: [
+        ["<div class=\"btn\" (click)=\"save()\">Save</div>", true, "Not focusable or keyboard-operable. Use <button type=\"button\">."],
+        ["<label for=\"port\">Port</label> <input id=\"port\" formControlName=\"port\">", false, ""],
+        ["<input placeholder=\"Search vessels\">", true, "A placeholder isn't a label. Add a visible label or aria-label."],
+        ["<img src=\"flag.png\">", true, "No alt text. Use alt=\"Panama flag\" (or alt=\"\" if decorative)."],
+        ["<button type=\"button\" aria-expanded=\"false\" aria-controls=\"filters\">Filters</button>", false, ""],
+        [":focus { outline: none; }", true, "Removes the only cue keyboard users have. Style :focus-visible instead."]] },
+      { t: "code", title: "Announce changes and trap focus", code: `private announcer = inject(LiveAnnouncer);
+
+async save() {
+  await this.api.save(this.form.getRawValue());
+  this.announcer.announce('Noon report saved', 'polite');   // screen readers hear it
+}
+
+// dialog: keep keyboard focus inside while open
+<div role="dialog" aria-modal="true" aria-labelledby="dlg-title" cdkTrapFocus cdkTrapFocusAutoCapture>
+  <h2 id="dlg-title">Close certificate</h2> ...
+</div>`, lang: "ts" },
+      { t: "quiz", id: "ng12-x1", q: "Quickest test of basic accessibility?", options: ["Ask a designer", "Unplug the mouse and use the screen with Tab, Enter, Space and Esc", "Check colours only", "Run unit tests"], answer: 1, explain: "Keyboard testing finds most issues in minutes. Add axe checks to automated tests too." },
+      { t: "points", items: ["Native elements first: button, label, alt.", "Visible focus; enough contrast.", "CDK a11y: LiveAnnouncer, FocusTrap, key managers.", "Test with the keyboard and an axe scan."] },
+      { t: "task", id: "ng12-t", text: "Use one of your screens with only the keyboard. Write down everything you couldn't do." }
+    ] },
+  { id: "ng13", title: "Internationalisation", sub: "Languages, dates, numbers, time zones", minutes: 11, goal: "Prepare an app for multiple languages and formats.",
+    blocks: [
+      { t: "story", title: "Crews from everywhere", text: [
+        "Shipping is global: users may need other languages, and everyone needs correct dates, numbers and time zones. A vessel in Singapore and an office in Mumbai see the same ETA very differently.",
+        "Angular's built-in i18n marks text in templates and builds one bundle per language. Runtime libraries (Transloco, ngx-translate) switch language without reloading. Either way: never concatenate translated strings, and store times in UTC." ] },
+      { t: "code", title: "Marking text and formatting values", code: `<!-- built-in i18n -->
+<h1 i18n="@@vesselListTitle">Vessels</h1>
+<p i18n>{count, plural, =0 {No vessels} =1 {1 vessel} other {{{count}} vessels}}</p>
+
+<!-- formatting with the active locale -->
+{{ report.reportedAt | date:'medium':'UTC' }}
+{{ fuel | number:'1.1-1' }} MT
+
+// store and send times as ISO-8601 UTC; convert only for display
+eta: '2026-12-04T06:30:00Z'`, lang: "html" },
+      { t: "sort", id: "ng13-s1", title: "i18n-safe or not?", prompt: "Sort these.", buckets: ["Safe", "Breaks in other languages"], short: ["Safe", "Breaks"], items: [
+        ["<code>'Vessel ' + name + ' arrived at ' + port</code>", 1, "Word order differs across languages. Use one message with placeholders."],
+        ["ICU plural messages", 0, "Languages have different plural rules."],
+        ["Dates formatted with the date pipe and locale", 0, "Correct order and month names."],
+        ["Storing local times without a zone", 1, "Ambiguous across time zones and DST."],
+        ["Fixed-width buttons sized for English text", 1, "German text can be ~30% longer."]],
+        explain: "Design for longer text and different grammar." },
+      { t: "quiz", id: "ng13-x1", q: "How should an ETA be stored?", options: ["Local time string", "UTC (ISO-8601), converted for display", "Unix seconds in the user's zone", "As text"], answer: 1, explain: "One unambiguous value; display is a separate concern." },
+      { t: "points", items: ["Mark text; one message per sentence, with placeholders.", "ICU plurals.", "Locale-aware pipes; UTC storage.", "Leave room for longer text."] },
+      { t: "task", id: "ng13-t", text: "Search your templates for string concatenation in user-facing text." }
+    ] },
+  { id: "ng14", title: "Signal stores and complex state", sub: "NgRx SignalStore patterns", minutes: 13, goal: "Structure feature state with a signal store when services get messy.",
+    blocks: [
+      { t: "story", title: "When a service grows up", text: [
+        "A signal service works well until it has ten signals, five methods that update several of them, loading flags, and caching. A <b>signal store</b> (NgRx SignalStore) gives that a standard shape: state, computed values, methods, and lifecycle hooks, plus reusable features like entity collections.",
+        "Keep the store per feature, keep components dumb, and keep side effects (HTTP) inside store methods." ] },
+      { t: "code", title: "A feature store", code: `export const VesselStore = signalStore(
+  withState({ vessels: [] as Vessel[], flag: null as string | null, loading: false }),
+  withComputed(({ vessels, flag }) => ({
+    visible: computed(() => vessels().filter(v => !flag() || v.flag === flag())),
+  })),
+  withMethods((store, api = inject(VesselApi)) => ({
+    setFlag(flag: string | null) { patchState(store, { flag }); },
+    async load() {
+      patchState(store, { loading: true });
+      try { patchState(store, { vessels: await firstValueFrom(api.list()) }); }
+      finally { patchState(store, { loading: false }); }
+    },
+  })),
+  withHooks({ onInit: (store) => store.load() }),
+);
+
+@Component({ providers: [VesselStore], ... })      // scoped to the feature page
+export class VesselsPage { store = inject(VesselStore); }`, lang: "ts" },
+      { t: "match", id: "ng14-m1", title: "Store piece → job", prompt: "Match each.", pairs: [["withState", "The raw data"], ["withComputed", "Derived values like the filtered list"], ["withMethods", "Actions that change state or call APIs"], ["withHooks", "Run code on create/destroy, e.g. initial load"], ["patchState", "Immutable update of part of the state"]], explain: "Same signal ideas, with a consistent structure." },
+      { t: "quiz", id: "ng14-x1", q: "Where should the HTTP call for loading vessels live?", options: ["In the template", "In a store method (or a service the store calls)", "In a pipe", "In the dumb component"], answer: 1, explain: "Components display and emit; the store handles effects." },
+      { t: "points", items: ["Signal services first; a signal store when state gets complex.", "State, computed, methods, hooks.", "Scope stores to features."] },
+      { t: "task", id: "ng14-t", text: "Find your most complicated state service and sketch it as a signal store." }
+    ] },
+  { id: "ng15", title: "Large apps: libraries, boundaries, micro-frontends", sub: "Scaling the codebase and the team", minutes: 13, goal: "Keep a big Angular codebase healthy across several teams.",
+    blocks: [
+      { t: "story", title: "Walls with doors", text: [
+        "As the app grows, enforce boundaries: features can't reach into each other's internals, only through public APIs. Tools like <b>Nx</b> add lint rules that fail the build when a boundary is crossed, plus \"affected\" builds that test only what changed.",
+        "<b>Micro-frontends</b> (e.g. Module Federation / Native Federation) let separate teams deploy parts of the UI independently. They add real complexity (shared versions, routing, styling), so use them for organisational reasons, not because they're fashionable." ] },
+      { t: "scenario", id: "ng15-c1", title: "Should we go micro-frontends?", prompt: "Your team of 6 owns one Angular app. Builds take 4 minutes. Someone proposes splitting it into 5 micro-frontends. Your view?", choices: [
+        ["Yes, it's the modern way", false, "You'd add deployment and version complexity without a team-scaling problem to solve."],
+        ["Not now: enforce feature boundaries and lazy loading in the monorepo; revisit if several teams need independent releases", true, "Micro-frontends solve team independence problems. One team rarely has that problem."],
+        ["Rewrite in React", false, "Doesn't address anything."]] },
+      { t: "code", title: "Boundaries as lint rules (Nx)", code: `// project tags
+// libs/vessels/feature  -> tags: ["scope:vessels", "type:feature"]
+// libs/shared/ui        -> tags: ["scope:shared", "type:ui"]
+
+"@nx/enforce-module-boundaries": ["error", { depConstraints: [
+  { sourceTag: "type:feature", onlyDependOnLibsWithTags: ["type:ui", "type:data", "type:util"] },
+  { sourceTag: "type:ui",      onlyDependOnLibsWithTags: ["type:ui", "type:util"] },
+  { sourceTag: "scope:vessels", onlyDependOnLibsWithTags: ["scope:vessels", "scope:shared"] },
+]}]`, lang: "js" },
+      { t: "quiz", id: "ng15-x1", q: "Main reason to adopt micro-frontends?", options: ["Smaller bundles", "Several teams need to build and release UI parts independently", "It's required for SSR", "Better SEO"], answer: 1, explain: "An organisational solution with technical costs." },
+      { t: "points", items: ["Enforce boundaries with lint rules.", "Affected builds for speed.", "Micro-frontends only for real multi-team independence needs."] },
+      { t: "task", id: "ng15-t", text: "Find one import where a feature reaches into another feature's internals." }
+    ] },
+  { id: "ng16", title: "Security and upgrades", sub: "XSS, CSP, dependencies, ng update", minutes: 12, goal: "Keep an Angular app secure and up to date.",
+    blocks: [
+      { t: "story", title: "Angular protects you, until you opt out", text: [
+        "Angular escapes values in templates by default, which blocks most XSS. The danger is opting out: <code>bypassSecurityTrustHtml</code>, <code>[innerHTML]</code> with untrusted content, or direct DOM manipulation.",
+        "Staying current matters too: each major version brings security fixes, performance and new APIs. Angular releases a major roughly every six months, with <code>ng update</code> migrations. Small regular upgrades are far cheaper than one giant jump." ] },
+      { t: "sort", id: "ng16-s1", title: "Safe or risky?", prompt: "Sort these.", buckets: ["Safe", "Risky"], short: ["Safe", "Risky"], items: [
+        ["<code>{{ comment.text }}</code>", 0, "Escaped automatically."],
+        ["<code>bypassSecurityTrustHtml(userComment)</code>", 1, "Turns off sanitising for attacker-controlled data."],
+        ["<code>[innerHTML]=\"markdownToHtml(note)\"</code> after sanitising with DOMPurify", 0, "Sanitised first; Angular sanitises innerHTML too."],
+        ["A strict Content-Security-Policy with nonces", 0, "Limits damage if XSS slips through."],
+        ["Skipping two major Angular versions \"until we have time\"", 1, "Upgrades pile up and get harder; you miss fixes."],
+        ["Storing access tokens in localStorage", 1, "Readable by any XSS. Prefer memory or httpOnly cookies via a backend."]],
+        explain: "Don't bypass the defaults; keep dependencies current." },
+      { t: "code", title: "Upgrade one major at a time", code: `ng update                               # shows what can be updated
+ng update @angular/core@20 @angular/cli@20  # one major at a time
+# run tests, fix, commit, then the next major
+npm audit --audit-level=high`, lang: "bash", note: "Check angular.dev/update-guide for steps between your versions. Version numbers here are examples." },
+      { t: "quiz", id: "ng16-x1", q: "Best upgrade strategy for an app three majors behind?", options: ["Jump straight to latest", "One major at a time with ng update, tests between each", "Never upgrade", "Rewrite"], answer: 1, explain: "Migrations are designed to run step by step." },
+      { t: "points", items: ["Never bypass sanitising for user data.", "CSP as a safety net.", "Upgrade one major at a time, regularly."] },
+      { t: "task", id: "ng16-t", text: "Search for bypassSecurityTrust and innerHTML in your app and check each use." }
+    ] }
+  ] }
+  ]
+};
+
+COURSE.exam = { title: "Angular in Depth final exam", pass: 80, questions: [
+  { topic: "Components", q: "Why track by id in @for?", options: ["Sorting", "Reuse DOM for the same items instead of recreating them", "Required for SSR", "Styling"], answer: 1, explain: "Stable identity = minimal DOM work." },
+  { topic: "Components", q: "Modern replacement for @Input()?", options: ["@Prop()", "input() / input.required()", "signal()", "@Inject()"], answer: 1, explain: "Signal-based inputs." },
+  { topic: "Signals", q: "Derived state like a filtered list should be…", options: ["An effect that sets a signal", "A computed", "A method called in the template", "A BehaviorSubject"], answer: 1, explain: "Lazy and memoized." },
+  { topic: "Signals", q: "<code>this.items().push(x)</code> on a signal array…", options: ["Updates the UI", "Doesn't notify: use update(list => [...list, x])", "Throws", "Is preferred"], answer: 1, explain: "Signals need new values." },
+  { topic: "Signals", q: "Good use of effect()?", options: ["Copy a signal into another", "Sync to localStorage or a non-Angular library", "Compute a total", "Filter data"], answer: 1, explain: "Effects leave the signal world." },
+  { topic: "DI", q: "Per-screen state that must reset when the screen is left belongs…", options: ["providedIn: 'root'", "In the component's providers", "In a global variable", "In localStorage"], answer: 1, explain: "Scoped to the component's lifetime." },
+  { topic: "DI", q: "InjectionToken is for…", options: ["JWTs", "Non-class dependencies like config", "Routing", "Animations"], answer: 1, explain: "Typed keys for values." },
+  { topic: "RxJS", q: "Search-as-you-type should use…", options: ["mergeMap", "switchMap", "concatMap", "exhaustMap"], answer: 1, explain: "Cancel stale requests." },
+  { topic: "RxJS", q: "Prevent double-submit of a Save button?", options: ["switchMap", "exhaustMap", "mergeMap", "concatMap"], answer: 1, explain: "Ignore clicks while saving." },
+  { topic: "RxJS", q: "Ordered offline saves?", options: ["mergeMap", "concatMap", "switchMap", "exhaustMap"], answer: 1, explain: "Queue in order." },
+  { topic: "RxJS", q: "Where should catchError go in a search stream?", options: ["After switchMap", "Inside switchMap on the inner request", "Nowhere", "Before debounce"], answer: 1, explain: "Keeps the outer stream alive." },
+  { topic: "RxJS", q: "Cleanest way to auto-unsubscribe a manual subscribe in a component?", options: ["Never subscribe", "takeUntilDestroyed()", "setTimeout", "ngOnInit"], answer: 1, explain: "Tied to the component's DestroyRef." },
+  { topic: "Bridge", q: "toSignal(obs$) does what?", options: ["Retries", "Subscribes/unsubscribes and exposes the latest value as a signal", "Caches to disk", "Debounces"], answer: 1, explain: "No manual subscription." },
+  { topic: "Change detection", q: "An OnPush child receives an array that the parent mutates in place. Result?", options: ["Child updates", "Child doesn't update", "Error", "Full reload"], answer: 1, explain: "Same reference." },
+  { topic: "Performance", q: "A method call in a template over 2,000 rows…", options: ["Is free", "Runs on every check: use computed or a pure pipe", "Is cached automatically", "Runs once"], answer: 1, explain: "Hot templates must be cheap." },
+  { topic: "Performance", q: "Heavy chart below the fold?", options: ["Load it eagerly", "@defer (on viewport)", "Put it in an iframe", "Use setTimeout"], answer: 1, explain: "Loads code and renders only when needed." },
+  { topic: "Forms", q: "\"ETD after ETA\" validation belongs…", options: ["On one field", "On the form group (and on the server)", "In CSS", "Nowhere"], answer: 1, explain: "Cross-field rule." },
+  { topic: "Architecture", q: "Best top-level folder structure?", options: ["By file type", "By feature, lazy loaded", "One folder", "By developer"], answer: 1, explain: "Features stay independent." },
+  { topic: "Testing", q: "What makes a test brittle?", options: ["Checking visible text", "Asserting private method calls", "Mocking HTTP", "Using TestBed"], answer: 1, explain: "Breaks on refactor." },
+  { topic: "Testing", q: "What does HttpTestingController.verify() catch?", options: ["Slow responses", "Unexpected outstanding requests", "Bad CSS", "Memory leaks"], answer: 1, explain: "No surprise calls." },
+  { topic: "SSR", q: "Why guard localStorage with isPlatformBrowser in an SSR app?", options: ["Speed", "It doesn't exist on the server", "Security", "Hydration deletes it"], answer: 1, explain: "Browser-only APIs must be guarded." },
+  { topic: "A11y", q: "A clickable <div> used as a button is a problem because…", options: ["It's ugly", "Keyboard and screen-reader users can't use it properly", "It's slower", "Angular forbids it"], answer: 1, explain: "Use a real button." },
+  { topic: "i18n", q: "Why not build sentences by concatenating translated words?", options: ["Slower", "Word order and grammar differ across languages", "Bigger bundles", "Angular can't"], answer: 1, explain: "One message with placeholders." },
+  { topic: "Architecture", q: "A single team of 6 with one app should usually…", options: ["Split into micro-frontends", "Enforce feature boundaries in one codebase", "Rewrite in another framework", "Use iframes"], answer: 1, explain: "Micro-frontends solve multi-team problems." },
+  { topic: "Security", q: "bypassSecurityTrustHtml on user comments…", options: ["Is safe", "Opens an XSS hole", "Improves speed", "Is required for markdown"], answer: 1, explain: "Never bypass sanitising for untrusted data." }
+] };
+
+/* ================= Course engine (shared) ================= */
+const root = document.getElementById("root");
+if (COURSE.accent) {
+  const r = document.documentElement.style;
+  r.setProperty("--course-accent", COURSE.accent[0]); r.setProperty("--course-accent-soft", COURSE.accent[1]);
+  r.setProperty("--course-accent-dark", COURSE.accent[2]); r.setProperty("--course-accent-soft-dark", COURSE.accent[3]);
+}
+
+/* ---------- state ---------- */
+let S;
+try { S = JSON.parse(document.getElementById("state").textContent); } catch (e) { S = {}; }
+const DEFAULTS = { v: 2, quiz: {}, solved: {}, done: {}, tasks: {}, review: {}, exam: {}, updatedAt: 0 };
+S = Object.assign({}, DEFAULTS, COURSE.stateDefaults || {}, S);
+["quiz", "solved", "done", "tasks", "review", "exam"].forEach(function (k) { if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
+const LS_KEY = COURSE.key + "-state";
+const VIEW_KEY = COURSE.key + "-view";
+function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} }
+try {
+  const local = JSON.parse(lsGet(LS_KEY) || "null");
+  if (local && local.updatedAt > S.updatedAt) S = Object.assign(S, local);
+} catch (e) {}
+
+let view = { tab: "course", route: "home" };
+try { const sv = JSON.parse(ssGet(VIEW_KEY) || lsGet(VIEW_KEY) || "null"); if (sv) view = Object.assign(view, sv); } catch (e) {}
+readHash();
+function readHash() {
+  const h = location.hash || "";
+  let m;
+  if ((m = /^#lesson-([a-z0-9-]+)$/.exec(h))) { view.tab = "course"; view.route = m[1]; }
+  else if ((m = /^#tab-([a-z0-9-]+)$/.exec(h))) { view.tab = m[1]; }
+  else if (h === "#home") { view.tab = "course"; view.route = "home"; }
+}
+const ui = {};
+
+/* ---------- helpers ---------- */
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function codeHtml(src) {
+  return esc(src).split("\n").map(function (line) {
+    if (/^\s*(--|\/\/|#)\s/.test(line) || /^\s*(--|\/\/)$/.test(line)) return '<span class="cm">' + line + "</span>";
+    const m = /^(.*?)(\s+(?:--|\/\/)\s.*)$/.exec(line);
+    if (m && !/['"][^'"]*$/.test(m[1])) return m[1] + '<span class="cm">' + m[2] + "</span>";
+    return line;
+  }).join("\n");
+}
+function codeBlock(src, lang) {
+  return '<div class="code"><span class="lang">' + esc(lang || "") + '</span><button class="copy" type="button" data-act="copy">Copy</button><pre><code>' + codeHtml(src) + "</code></pre></div>";
+}
+function today() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function seedShuffle(arr, seedStr) {
+  let seed = 0; for (let i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) >>> 0; const j = seed % (i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  // never start already solved
+  if (a.every(function (v, i) { return v === arr[i]; }) && a.length > 1) { const t = a[0]; a[0] = a[1]; a[1] = t; }
+  return a;
+}
+function allLessons() { return COURSE.units.reduce(function (a, u) { return a.concat(u.lessons.map(function (l) { l.unit = u; return l; })); }, []); }
+const LESSONS = allLessons();
+logActivity(Object.keys(S.done).map(function (k) { return S.done[k]; }).concat(S.exam && S.exam.date ? [S.exam.date] : []));
+/* Vary answer positions: stable per block id. Exams always; lesson quizzes/scenarios when the course opts in.
+   Answers already stored under the old order are converted once, so progress and XP stay correct. */
+function permFor(n, id) {
+  let sd = 0; for (let i = 0; i < id.length; i++) sd = (sd * 31 + id.charCodeAt(i)) >>> 0;
+  const a = []; for (let i = 0; i < n; i++) a.push(i);
+  for (let i = n - 1; i > 0; i--) { sd = (sd * 1103515245 + 12345) >>> 0; const j = Math.floor((sd / 4294967296) * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+if (COURSE.exam) COURSE.exam.questions.forEach(function (q, qi) {
+  const p = permFor(q.options.length, "exam-" + COURSE.key + "-" + qi), o = q.options;
+  q.options = p.map(function (i) { return o[i]; }); q.answer = p.indexOf(q.answer);
+});
+if (COURSE.shuffleQuizzes) {
+  const migrate = !S.quizOrder;
+  LESSONS.forEach(function (l) { l.blocks.forEach(function (b) {
+    if (b.t === "quiz") {
+      const p = permFor(b.options.length, b.id), o = b.options;
+      b.options = p.map(function (i) { return o[i]; }); b.answer = p.indexOf(b.answer);
+      if (migrate && S.quiz[b.id] !== undefined) S.quiz[b.id] = p.indexOf(S.quiz[b.id]);
+    } else if (b.t === "scenario") {
+      const p = permFor(b.choices.length, b.id), c = b.choices;
+      b.choices = p.map(function (i) { return c[i]; });
+    }
+  }); });
+  if (migrate) { S.quizOrder = 1; lsSet(LS_KEY, JSON.stringify(S)); }
+}
+function findLesson(id) { return LESSONS.find(function (l) { return l.id === id; }); }
+function gameBlocks(l) { return l.blocks.filter(function (b) { return b.id && b.t !== "quiz" && b.t !== "task"; }); }
+function quizBlocks(l) { return l.blocks.filter(function (b) { return b.t === "quiz"; }); }
+
+/* ---------- XP & levels ---------- */
+function xpTotal() {
+  let x = 0;
+  LESSONS.forEach(function (l) {
+    l.blocks.forEach(function (b) {
+      if (b.t === "quiz" && S.quiz[b.id] === b.answer) x += 10;
+      else if (b.t === "task" && S.tasks[b.id]) x += 5;
+      else if (b.id && S.solved[b.id]) x += 20;
+    });
+    if (S.done[l.id]) x += 30;
+  });
+  Object.keys(S.review).forEach(function (k) { x += 2 * Math.min(5, S.review[k].hits || 0); });
+  if (COURSE.exam && S.exam.best >= (COURSE.exam.pass || 80)) x += 50;
+  if (COURSE.xpExtra) x += COURSE.xpExtra(S);
+  return x;
+}
+function levelInfo(x) {
+  const L = COURSE.levels;
+  let i = 0;
+  while (i + 1 < L.length && x >= L[i + 1].xp) i++;
+  const cur = L[i], next = L[i + 1];
+  return { n: i + 1, name: cur.name, cur: cur.xp, next: next ? next.xp : null, nextName: next ? next.name : null };
+}
+
+/* ---------- saving ---------- */
+let artifactApi = null, saveMode = "local", saveTimer = null, saveStatus = "idle";
+function persistView() { const v = JSON.stringify({ tab: view.tab, route: view.route, scrollY: view.scrollY }); ssSet(VIEW_KEY, v); lsSet(VIEW_KEY, v); }
+function buildDocument() {
+  const json = JSON.stringify(S).replace(/</g, "\\u003c");
+  return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n" + COURSE.head +
+    "\n<style id=\"css\">" + document.getElementById("css").textContent + "</style>\n</head>\n<body>\n<div id=\"root\"></div>\n" +
+    "<script id=\"state\" type=\"application/json\">" + json + "<\/script>\n" +
+    "<script id=\"app\">" + document.getElementById("app").textContent + "<\/script>\n</body>\n</html>\n";
+}
+/* Shared study activity across all courses (same browser + address): { "YYYY-MM-DD": actions }. Feeds the home page streak. */
+function logActivity(seedDays) {
+  try {
+    const act = JSON.parse(lsGet("upskill-activity") || "{}");
+    if (seedDays) seedDays.forEach(function (d) { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && !act[d]) act[d] = 1; });
+    else act[today()] = (act[today()] || 0) + 1;
+    const keys = Object.keys(act).sort(); while (keys.length > 400) delete act[keys.shift()];
+    lsSet("upskill-activity", JSON.stringify(act));
+  } catch (e) {}
+}
+function changed() {
+  S.updatedAt = Date.now();
+  logActivity();
+  lsSet(LS_KEY, JSON.stringify(S));
+  if (saveMode !== "page") { renderSave(); return; }
+  saveStatus = "pending"; renderSave();
+  schedule();
+}
+function schedule() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 4000); }
+function bump() { if (saveStatus === "pending") schedule(); }
+document.addEventListener("pointerdown", bump, true);
+document.addEventListener("keydown", bump, true);
+function flush() {
+  if (!artifactApi) return;
+  saveStatus = "saving"; renderSave();
+  view.scrollY = window.scrollY; persistView();
+  Promise.resolve().then(function () { return artifactApi.publish(buildDocument()); })
+    .then(function () { saveStatus = "saved"; renderSave(); })
+    .catch(function (err) {
+      const code = String(err && (err.code || err.name || err.message) || "");
+      if (/not_granted|not_writer/.test(code)) saveMode = "local";
+      saveStatus = "error"; renderSave();
+    });
+}
+function renderSave() {
+  const el = document.getElementById("save");
+  if (!el) return;
+  let cls = "save", txt;
+  if (saveMode === "page") {
+    if (saveStatus === "pending" || saveStatus === "saving") { cls += " busy"; txt = "Saving your progress…"; }
+    else if (saveStatus === "error") txt = "Couldn't save to the page; kept in this browser";
+    else { cls += " ok"; txt = "Progress saved to this page"; }
+  } else txt = "Progress saves in this browser";
+  el.className = cls;
+  el.innerHTML = '<span class="dot"></span>' + esc(txt);
+}
+
+/* ---------- block renderers ---------- */
+const R = {};
+R.story = function (b) {
+  return '<section class="card story"><span class="tag">' + esc(b.tag || "Story time") + "</span>" + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") +
+    '<div class="prose">' + b.text.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div></section>";
+};
+R.text = function (b) {
+  return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + '<div class="prose">' + b.text.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>" +
+    (b.code ? codeBlock(b.code, b.lang) : "") + (b.after ? '<div class="prose">' + b.after.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>" : "") + "</section>";
+};
+R.points = function (b) {
+  return '<section class="card points"><h3>' + esc(b.title || "Remember this") + "</h3><ul>" + b.items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul></section>";
+};
+R.tip = function (b) { return '<section class="card tip"><p><b>' + esc(b.label || "Pro tip") + ":</b> " + b.text + "</p></section>"; };
+R.code = function (b) { return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + (b.before ? "<p>" + b.before + "</p>" : "") + codeBlock(b.code, b.lang) + (b.note ? "<p class=\"muted\">" + b.note + "</p>" : "") + "</section>"; };
+R.table = function (b) {
+  return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + '<div class="scroll-x"><table class="tt"><thead><tr>' + b.head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") +
+    "</tr></thead><tbody>" + b.rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div></section>";
+};
+R.task = function (b) {
+  const on = !!S.tasks[b.id];
+  return '<section class="card"><span class="eyebrow">Try it for real · +5 XP</span><label class="task"><input type="checkbox" data-act="task" data-id="' + b.id + '" id="task-' + b.id + '"' + (on ? " checked" : "") + "><span>" + b.text + "</span></label></section>";
+};
+function gameShell(b, kind, inner) {
+  const solved = !!S.solved[b.id];
+  return '<section class="card game' + (solved ? " solved" : "") + '" id="g-' + b.id + '"><div class="gh"><span class="kind">' + esc(kind) + '</span><span class="pill' + (solved ? " good" : " gold") + '">' + (solved ? "Solved · +20 XP" : "+20 XP") + "</span></div>" +
+    (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + (b.prompt ? "<p>" + b.prompt + "</p>" : "") + inner + "</section>";
+}
+R.quiz = function (b) {
+  const chosen = S.quiz[b.id];
+  const answered = chosen !== undefined;
+  let h = '<section class="card game' + (answered && chosen === b.answer ? " solved" : "") + '" id="g-' + b.id + '"><div class="gh"><span class="kind">Quick quiz</span><span class="pill' + (answered ? (chosen === b.answer ? " good" : "") : " gold") + '">' +
+    (answered ? (chosen === b.answer ? "Correct · +10 XP" : "Answered") : "+10 XP · first try counts") + "</span></div><h3>" + b.q + '</h3><div class="opts">';
+  b.options.forEach(function (o, i) {
+    let cls = "opt";
+    if (answered) { if (i === b.answer) cls += " right"; else if (i === chosen) cls += " wrong"; }
+    h += '<button type="button" class="' + cls + '" data-act="quiz" data-id="' + b.id + '" data-i="' + i + '"' + (answered ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+  });
+  h += "</div>";
+  if (answered) h += '<div class="fb ' + (chosen === b.answer ? "good" : "bad") + '"><p><b>' + (chosen === b.answer ? pick(["Nice!", "Exactly.", "Spot on.", "You got it."], b.id) : "Not quite.") + "</b> " + b.explain + "</p></div>";
+  return h + "</section>";
+};
+function pick(arr, seed) { let n = 0; for (let i = 0; i < seed.length; i++) n += seed.charCodeAt(i); return arr[n % arr.length]; }
+
+R.sort = function (b) {
+  const st = ui[b.id] = ui[b.id] || { place: {}, checked: false };
+  const solved = !!S.solved[b.id];
+  let inner = '<div class="sortboard" style="--cols:' + b.buckets.length + '">';
+  b.buckets.forEach(function (name, bi) {
+    inner += '<div class="bucket"><h4>' + esc(name) + "</h4>";
+    b.items.forEach(function (it, ii) {
+      const placed = solved ? it[1] : st.place[ii];
+      if (placed !== bi) return;
+      let cls = "chipitem";
+      if (solved || st.checked) cls += (it[1] === bi ? " right" : " wrong");
+      inner += '<div class="' + cls + '"><span>' + it[0] + "</span>" + (!solved ? '<button type="button" class="mini" data-act="sort-undo" data-id="' + b.id + '" data-i="' + ii + '">↩</button>' : "") + "</div>";
+    });
+    inner += "</div>";
+  });
+  inner += "</div>";
+  if (!solved) {
+    const left = b.items.map(function (it, ii) { return ii; }).filter(function (ii) { return st.place[ii] === undefined; });
+    const order = seedShuffle(left, b.id);
+    if (order.length) {
+      inner += '<div class="pool"><span class="muted">Where does each one go?</span>';
+      order.forEach(function (ii) {
+        inner += '<div class="chipitem"><span>' + b.items[ii][0] + '</span><span class="row">' + b.buckets.map(function (name, bi) {
+          return '<button type="button" class="mini" data-act="sort-put" data-id="' + b.id + '" data-i="' + ii + '" data-b="' + bi + '">→ ' + esc(b.short ? b.short[bi] : name) + "</button>";
+        }).join("") + "</span></div>";
+      });
+      inner += "</div>";
+    } else if (!st.checked) {
+      inner += '<div class="row"><button type="button" class="btn primary" data-act="sort-check" data-id="' + b.id + '">Check my answers</button></div>';
+    }
+    if (st.checked) {
+      const wrong = b.items.filter(function (it, ii) { return st.place[ii] !== it[1]; });
+      inner += '<div class="fb bad"><p><b>' + wrong.length + " to fix.</b> " + wrong.map(function (it) { return it[2] ? it[2] : ""; }).filter(Boolean).join(" ") + '</p></div><div class="row"><button type="button" class="btn" data-act="sort-retry" data-id="' + b.id + '">Move the red ones and check again</button></div>';
+    }
+  } else {
+    inner += '<div class="fb good"><p><b>All sorted!</b> ' + (b.explain || "") + "</p></div>";
+  }
+  return gameShell(b, b.kind || "Sort it out", inner);
+};
+
+R.order = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { seq: seedShuffle(b.steps.map(function (s, i) { return i; }), b.id), checked: false, ok: false };
+  const seq = solved ? b.steps.map(function (s, i) { return i; }) : st.seq;
+  let inner = '<div class="orderlist">';
+  seq.forEach(function (si, pos) {
+    let cls = "chipitem";
+    if (solved) cls += " right"; else if (st.checked) cls += (si === pos ? " right" : " wrong");
+    inner += '<div class="' + cls + '"><span class="txt">' + b.steps[si] + "</span>" + (!solved ? '<span class="row"><button type="button" class="mini" data-act="ord-up" data-id="' + b.id + '" data-p="' + pos + '" aria-label="Move up">↑</button><button type="button" class="mini" data-act="ord-down" data-id="' + b.id + '" data-p="' + pos + '" aria-label="Move down">↓</button></span>' : "") + "</div>";
+  });
+  inner += "</div>";
+  if (!solved) {
+    inner += '<div class="row"><button type="button" class="btn primary" data-act="ord-check" data-id="' + b.id + '">Check the order</button></div>';
+    if (st.checked) inner += '<div class="fb bad"><p><b>Close, but not yet.</b> Green ones are in the right place. ' + (b.hint || "") + "</p></div>";
+  } else inner += '<div class="fb good"><p><b>Perfect order!</b> ' + (b.explain || "") + "</p></div>";
+  return gameShell(b, b.kind || "Put in order", inner);
+};
+
+R.match = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { sel: null, done: {}, wrong: null, right: seedShuffle(b.pairs.map(function (p, i) { return i; }), b.id + "r") };
+  let inner = '<div class="matchgrid"><div class="col">';
+  b.pairs.forEach(function (p, i) {
+    const d = solved || st.done[i];
+    inner += '<button type="button" class="mbtn' + (d ? " paired" : st.sel === i ? " sel" : "") + '" data-act="m-left" data-id="' + b.id + '" data-i="' + i + '"' + (d ? " disabled" : "") + ">" + p[0] + "</button>";
+  });
+  inner += '</div><div class="col">';
+  st.right.forEach(function (ri) {
+    const d = solved || st.done[ri];
+    inner += '<button type="button" class="mbtn' + (d ? " paired" : st.wrong === ri ? " shake" : "") + '" data-act="m-right" data-id="' + b.id + '" data-i="' + ri + '"' + (d ? " disabled" : "") + ">" + b.pairs[ri][1] + "</button>";
+  });
+  inner += "</div></div>";
+  if (solved) inner += '<div class="fb good"><p><b>All matched!</b> ' + (b.explain || "") + "</p></div>";
+  else inner += '<p class="muted">' + (st.wrong !== null ? "Not that one. Try another." : st.sel !== null ? "Now pick its partner on the right." : "Pick an item on the left, then its partner on the right.") + "</p>";
+  return gameShell(b, b.kind || "Match the pairs", inner);
+};
+
+R.scenario = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { tried: {} };
+  let inner = '<div class="opts">';
+  b.choices.forEach(function (c, i) {
+    let cls = "opt";
+    if (st.tried[i] || (solved && c[1])) cls += c[1] ? " right" : " wrong";
+    inner += '<button type="button" class="' + cls + '" data-act="scn" data-id="' + b.id + '" data-i="' + i + '"' + (solved ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + c[0] + "</span></button>";
+  });
+  inner += "</div>";
+  const last = st.last;
+  if (solved) {
+    const good = b.choices.find(function (c) { return c[1]; });
+    inner += '<div class="fb good"><p><b>Good call.</b> ' + good[2] + "</p></div>";
+  } else if (last !== undefined) {
+    inner += '<div class="fb bad"><p><b>Hmm, think again.</b> ' + b.choices[last][2] + "</p></div>";
+  }
+  return gameShell(b, b.kind || "What would you do?", inner);
+};
+
+R.terminal = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { n: solved ? b.steps.length : 1 };
+  const n = Math.min(st.n, b.steps.length);
+  let inner = '<div class="term" aria-live="polite">';
+  b.steps.slice(0, n).forEach(function (s) {
+    const k = Object.keys(s)[0];
+    inner += '<div class="ln ' + (k === "you" ? "you" : k === "cl" ? "cl" : k === "tool" ? "tool" : "note") + '">' + esc(s[k]) + "</div>";
+  });
+  inner += "</div>";
+  inner += '<div class="row">' + (n < b.steps.length ? '<button type="button" class="btn primary" data-act="term-next" data-id="' + b.id + '">Next step ▸</button><button type="button" class="btn" data-act="term-all" data-id="' + b.id + '">Show all</button>' : '<button type="button" class="btn" data-act="term-reset" data-id="' + b.id + '">Replay</button>') +
+    '<span class="muted">Step ' + n + " of " + b.steps.length + "</span></div>";
+  return gameShell(b, b.kind || "Watch a session", inner);
+};
+
+R.w = function (b) { return COURSE.widgets[b.w].render(b, ctx); };
+R.spot = function (b) {
+  const st = ui[b.id] = ui[b.id] || { picked: {}, checked: false };
+  const solved = !!S.solved[b.id];
+  let inner = '<div class="code" style="padding:8px"><div style="display:flex;flex-direction:column;gap:2px">';
+  b.lines.forEach(function (l, i) {
+    const on = solved ? l[1] : st.picked[i];
+    const good = (st.checked || solved) && l[1] && on;
+    inner += '<button type="button" data-act="gspot" data-id="' + b.id + '" data-i="' + i + '"' + (solved ? " disabled" : "") + ' style="text-align:left;width:100%;white-space:pre-wrap;font:12.5px/1.5 var(--font-mono);color:var(--code-ink);padding:3px 6px;border-radius:5px;cursor:pointer;background:' + (good ? "#1c3326" : on ? "#3a2420" : "transparent") + ";border:1px solid " + (good ? "#3f8a5a" : on ? "#a6493e" : "transparent") + '">' + esc(l[0] || " ") + "</button>";
+  });
+  inner += "</div></div>";
+  const real = b.lines.filter(function (l) { return l[1]; });
+  if (solved) inner += '<div class="fb good"><p><b>Sharp review!</b> ' + real.map(function (l) { return l[2]; }).join(" ") + "</p></div>";
+  else {
+    inner += '<div class="row"><button type="button" class="btn primary" data-act="gspot-check" data-id="' + b.id + '">Check my review</button><span class="muted">' + Object.keys(st.picked).filter(function (k) { return st.picked[k]; }).length + " flagged · " + real.length + " real problems hidden</span></div>";
+    if (st.checked) {
+      const missed = b.lines.filter(function (l, i) { return l[1] && !st.picked[i]; }).length, extra = b.lines.filter(function (l, i) { return !l[1] && st.picked[i]; }).length;
+      inner += '<div class="fb bad"><p>' + (missed ? "<b>" + missed + " still hiding.</b> " : "") + (extra ? "<b>" + extra + " flagged line" + (extra > 1 ? "s are" : " is") + " fine.</b> " : "") + (b.hint || "") + "</p></div>";
+    }
+  }
+  return gameShell(b, b.kind || "Spot the problems", inner);
+};
+
+
+function renderBlock(b) { const f = R[b.t]; return f ? f(b) : ""; }
+
+/* ---------- views ---------- */
+function nextLesson() { return LESSONS.find(function (l) { return !S.done[l.id]; }); }
+function render() {
+  const x = xpTotal(), lv = levelInfo(x);
+  const pct = lv.next ? Math.round(100 * (x - lv.cur) / (lv.next - lv.cur)) : 100;
+  const home = /^https?:/.test(location.protocol) ? '<a href="../" class="home-back" style="font-size:13px;text-decoration:none">← All courses</a>' : "";
+  try {
+    const nx = nextLesson();
+    lsSet("upskill-summary-" + COURSE.key, JSON.stringify({ title: COURSE.title, lessons: LESSONS.length, done: LESSONS.filter(function (l) { return S.done[l.id]; }).length, xp: x, level: lv.name, exam: S.exam.best, hasExam: !!COURSE.exam, examPass: COURSE.exam ? (COURSE.exam.pass || 80) : null, nextId: nx ? nx.id : null, nextTitle: nx ? nx.title : null, due: dueCards().length, updatedAt: S.updatedAt }));
+  } catch (e) {}
+  let h = '<div class="wrap"><header class="top"><div class="brand">' + home + '<h1>' + esc(COURSE.title) + "</h1><p>" + esc(COURSE.tagline) + '</p></div>' +
+    '<div class="row" style="gap:14px"><div class="xpbox" title="Level ' + lv.n + '"><div class="lvl">' + lv.n + '</div><div class="xpinfo"><b>' + esc(lv.name) + "</b><div class=\"bar\"><i style=\"width:" + pct + '%"></i></div><small>' + x + " XP" + (lv.next ? " · " + (lv.next - x) + " XP to " + esc(lv.nextName) : " · max level!") + '</small></div></div><div id="save" class="save"></div></div></header>';
+  h += '<nav class="tabs" role="tablist">' + [{ id: "course", label: "Course" }, { id: "review", label: "Review" + (dueCards().length ? " (" + dueCards().length + ")" : "") }].concat(COURSE.exam ? [{ id: "exam", label: "Final exam" }] : []).concat(COURSE.tabs || []).map(function (t) {
+    return '<button type="button" role="tab" data-act="tab" data-tab="' + t.id + '" aria-selected="' + (view.tab === t.id) + '">' + esc(t.label) + "</button>";
+  }).join("") + "</nav>";
+  if (view.tab === "course") h += view.route === "home" || !findLesson(view.route) ? renderHome() : renderLesson(findLesson(view.route));
+  else if (view.tab === "review") h += renderReview();
+  else if (view.tab === "exam" && COURSE.exam) h += renderExam();
+  else { const t = (COURSE.tabs || []).find(function (t) { return t.id === view.tab; }); h += t ? t.render(ctx) : ""; }
+  h += "</div>";
+  root.innerHTML = h;
+  renderSave();
+  if (COURSE.afterRender) COURSE.afterRender(ctx);
+}
+function renderRail(cur) {
+  let h = '<aside class="rail" aria-label="Lessons"><button type="button" class="lk home-link" data-act="go" data-to="home" aria-current="' + (!cur) + '"><span class="st" style="border:0">⌂</span><span class="t">Course home</span></button>';
+  COURSE.units.forEach(function (u) {
+    const d = u.lessons.filter(function (l) { return S.done[l.id]; }).length;
+    h += '<div class="unit-label"><span>' + esc(u.title) + "</span><span>" + d + "/" + u.lessons.length + "</span></div>";
+    u.lessons.forEach(function (l) {
+      h += '<button type="button" class="lk' + (S.done[l.id] ? " done" : "") + '" data-act="go" data-to="' + l.id + '" aria-current="' + (cur && cur.id === l.id) + '"><span class="st">' + (S.done[l.id] ? "✓" : "") + '</span><span class="t">' + esc(l.title) + "<small>" + esc(l.sub || "") + "</small></span></button>";
+    });
+  });
+  return h + "</aside>";
+}
+function renderHome() {
+  const nl = nextLesson();
+  const doneN = LESSONS.filter(function (l) { return S.done[l.id]; }).length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  h += '<section class="card"><div class="hero"><div><span class="eyebrow">' + esc(COURSE.heroEyebrow || "Welcome aboard") + "</span><h2>" + esc(COURSE.heroTitle) + "</h2><p>" + COURSE.heroText + '</p><div class="row" style="margin-top:14px">' +
+    (nl ? '<button type="button" class="btn primary big" data-act="go" data-to="' + nl.id + '">' + (doneN ? "Continue: " : "Start: ") + esc(nl.title) + " →</button>" : '<span class="pill good">Course complete! 🎉</span>') +
+    '</div></div><div class="prose"><p><b>' + doneN + " of " + LESSONS.length + ' lessons done</b></p><div class="bar"><i style="width:' + Math.round(100 * doneN / LESSONS.length) + '%"></i></div>' +
+    '<p class="muted">Each lesson: a short story, a mini-game or playground, a quick quiz, and one small task to try at work. About 10–15 minutes.</p></div></div></section>';
+  h += '<section class="units">';
+  COURSE.units.forEach(function (u) {
+    const d = u.lessons.filter(function (l) { return S.done[l.id]; }).length;
+    const first = u.lessons.find(function (l) { return !S.done[l.id]; }) || u.lessons[0];
+    h += '<button type="button" class="card unit" data-act="go" data-to="' + first.id + '"><span class="eyebrow">' + esc(u.title) + "</span><h3>" + esc(u.name) + "</h3><p>" + esc(u.blurb) + '</p><div class="bar"><i style="width:' + Math.round(100 * d / u.lessons.length) + '%"></i></div><small class="muted">' + d + " of " + u.lessons.length + " lessons</small></button>";
+  });
+  h += "</section>";
+  h += '<section class="card"><h3>Badges</h3><div class="badges">' + COURSE.units.map(function (u) {
+    const on = u.lessons.every(function (l) { return S.done[l.id]; });
+    return '<span class="badge' + (on ? " on" : "") + '"><i>' + (on ? "★" : "·") + "</i>" + esc(u.badge) + "</span>";
+  }).join("") + "</div></section>";
+  if (COURSE.homeExtra) h += COURSE.homeExtra(ctx);
+  h += renderBackup();
+  return h + "</main></div>";
+}
+function renderLesson(l) {
+  const idx = LESSONS.indexOf(l);
+  const quizzes = quizBlocks(l), games = gameBlocks(l);
+  const maxXp = quizzes.length * 10 + games.length * 20 + l.blocks.filter(function (b) { return b.t === "task"; }).length * 5 + 30;
+  let h = '<div class="layout">' + renderRail(l) + '<main class="stage">';
+  h += '<section class="card lesson-head"><span class="eyebrow">' + esc(l.unit.title) + " · Lesson " + (idx + 1) + " of " + LESSONS.length + "</span><h2>" + esc(l.title) + "</h2>" + (l.goal ? '<p class="muted" style="margin:6px 0 0">' + l.goal + "</p>" : "") +
+    '<div class="meta"><span class="pill">~' + (l.minutes || 12) + ' min</span><span class="pill gold">up to ' + maxXp + " XP</span>" + (S.done[l.id] ? '<span class="pill good">Completed ✓</span>' : "") + "</div></section>";
+  l.blocks.forEach(function (b) { h += renderBlock(b); });
+  const unanswered = quizzes.filter(function (b) { return S.quiz[b.id] === undefined; }).length;
+  if (S.done[l.id]) {
+    h += '<section class="card finish"><h3>Lesson complete ✓</h3><p class="muted">Finished on ' + esc(S.done[l.id]) + ". Come back any time to replay the games.</p>" + (LESSONS[idx + 1] ? '<button type="button" class="btn primary big" data-act="go" data-to="' + LESSONS[idx + 1].id + '">Next: ' + esc(LESSONS[idx + 1].title) + " →</button>" : "") + "</section>";
+  } else {
+    h += '<section class="card finish"><h3>Finished the lesson?</h3><p class="muted">' + (unanswered ? "Answer the " + unanswered + " remaining quiz question" + (unanswered > 1 ? "s" : "") + " to finish." : "Great work. Claim your XP and move on.") + '</p><button type="button" class="btn primary big" data-act="finish" data-id="' + l.id + '"' + (unanswered ? " disabled" : "") + ">Finish lesson · +30 XP</button></section>";
+  }
+  if (COURSE.deep) h += COURSE.deep(l, ctx);
+  h += '<div class="lnav">' + (LESSONS[idx - 1] ? '<button type="button" class="btn" data-act="go" data-to="' + LESSONS[idx - 1].id + '">← ' + esc(LESSONS[idx - 1].title) + "</button>" : "<span></span>") +
+    (LESSONS[idx + 1] ? '<button type="button" class="btn" data-act="go" data-to="' + LESSONS[idx + 1].id + '">' + esc(LESSONS[idx + 1].title) + " →</button>" : "<span></span>") + "</div>";
+  return h + "</main></div>";
+}
+
+function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+function rerender() { keepScroll(render); }
+
+function celebrate(title, sub) {
+  const ov = document.createElement("div");
+  ov.className = "celebrate";
+  ov.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="big">+30 XP</div><h3>' + esc(title) + '</h3><p class="muted" style="margin:0">' + esc(sub) + '</p><button type="button" class="btn primary big" id="cel-ok">Keep going</button></div>';
+  document.body.appendChild(ov);
+  const colors = ["var(--accent)", "var(--gold)", "var(--good)", "var(--bad)"];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % 4];
+    c.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
+    c.style.animationDelay = (Math.random() * .5) + "s";
+    document.body.appendChild(c);
+    setTimeout(function () { c.remove(); }, 4200);
+  }
+  const close = function () { ov.remove(); };
+  ov.addEventListener("click", function (e) { if (e.target === ov || e.target.id === "cel-ok") close(); });
+  const okb = ov.querySelector("#cel-ok"); if (okb) okb.focus();
+}
+
+/* ---------- events ---------- */
+const ctx = { S: S, ui: ui, esc: esc, codeBlock: codeBlock, changed: changed, render: render, rerender: rerender, view: view, solve: solve, today: today };
+function solve(id) { if (!S.solved[id]) { S.solved[id] = true; changed(); } }
+function findBlock(id) {
+  for (let i = 0; i < LESSONS.length; i++) { const b = LESSONS[i].blocks.find(function (x) { return x.id === id; }); if (b) return b; }
+  return null;
+}
+function go(to) {
+  view.tab = "course"; view.route = to; persistView();
+  try { history.replaceState(null, "", to === "home" ? "#home" : "#lesson-" + to); } catch (e) {}
+  render(); window.scrollTo(0, 0);
+}
+root.addEventListener("click", function (ev) {
+  const t = ev.target.closest("[data-act]");
+  if (!t || t.disabled) return;
+  const act = t.dataset.act, id = t.dataset.id, b = id ? findBlock(id) : null;
+  const st = id ? ui[id] : null;
+  switch (act) {
+    case "copy": {
+      const txt = t.parentElement.querySelector("pre").innerText;
+      try { navigator.clipboard.writeText(txt).then(function () { t.textContent = "Copied"; setTimeout(function () { t.textContent = "Copy"; }, 1200); }, function () { t.textContent = "Select & copy"; }); } catch (e) { t.textContent = "Select & copy"; }
+      return;
+    }
+    case "tab": view.tab = t.dataset.tab; persistView(); try { history.replaceState(null, "", view.tab === "course" ? "#home" : "#tab-" + view.tab); } catch (e) {} render(); return;
+    case "go": go(t.dataset.to); return;
+    case "quiz": if (S.quiz[id] === undefined) { S.quiz[id] = Number(t.dataset.i); changed(); rerender(); } return;
+    case "sort-put": st.place[t.dataset.i] = Number(t.dataset.b); st.checked = false; rerender(); return;
+    case "sort-undo": delete st.place[t.dataset.i]; st.checked = false; rerender(); return;
+    case "sort-check": {
+      const ok = b.items.every(function (it, ii) { return st.place[ii] === it[1]; });
+      if (ok) solve(id); else st.checked = true;
+      rerender(); return;
+    }
+    case "sort-retry": b.items.forEach(function (it, ii) { if (st.place[ii] !== it[1]) delete st.place[ii]; }); st.checked = false; rerender(); return;
+    case "ord-up": case "ord-down": {
+      const p = Number(t.dataset.p), q = act === "ord-up" ? p - 1 : p + 1;
+      if (q < 0 || q >= st.seq.length) return;
+      const tmp = st.seq[p]; st.seq[p] = st.seq[q]; st.seq[q] = tmp; st.checked = false; rerender(); return;
+    }
+    case "ord-check": {
+      const ok = st.seq.every(function (v, i) { return v === i; });
+      if (ok) solve(id); else st.checked = true;
+      rerender(); return;
+    }
+    case "m-left": st.sel = Number(t.dataset.i); st.wrong = null; rerender(); return;
+    case "m-right": {
+      const ri = Number(t.dataset.i);
+      if (st.sel === null) { st.wrong = null; rerender(); return; }
+      if (ri === st.sel) { st.done[ri] = true; st.sel = null; st.wrong = null; if (Object.keys(st.done).length === b.pairs.length) solve(id); }
+      else st.wrong = ri;
+      rerender(); return;
+    }
+    case "scn": { const i = Number(t.dataset.i); st.tried[i] = true; st.last = i; if (b.choices[i][1]) solve(id); rerender(); return; }
+    case "term-next": st.n++; if (st.n >= b.steps.length) solve(id); rerender(); return;
+    case "term-all": st.n = b.steps.length; solve(id); rerender(); return;
+    case "term-reset": st.n = 1; rerender(); return;
+    case "finish": {
+      const l = findLesson(id);
+      if (!S.done[id]) { S.done[id] = today(); changed(); }
+      render();
+      celebrate("Lesson complete: " + l.title, pick(COURSE.cheers, id));
+      return;
+    }
+    default:
+      if (EXTRA_ACTS[act]) { EXTRA_ACTS[act](t, ev); return; }
+      if (COURSE.acts && COURSE.acts[act]) COURSE.acts[act](t, ctx, ev);
+  }
+});
+root.addEventListener("change", function (ev) {
+  const t = ev.target;
+  if (t.id === "backup-file") { readBackup(t); return; }
+  if (t.dataset && t.dataset.act === "task") {
+    if (t.checked) S.tasks[t.dataset.id] = true; else delete S.tasks[t.dataset.id];
+    changed(); rerender(); return;
+  }
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":change"]) COURSE.acts[t.dataset.act + ":change"](t, ctx, ev);
+});
+root.addEventListener("input", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":input"]) COURSE.acts[t.dataset.act + ":input"](t, ctx, ev);
+});
+root.addEventListener("keydown", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":key"]) COURSE.acts[t.dataset.act + ":key"](t, ctx, ev);
+});
+root.addEventListener("focusout", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":blur"]) COURSE.acts[t.dataset.act + ":blur"](t, ctx, ev);
+});
+root.addEventListener("submit", function (ev) {
+  const f = ev.target;
+  if (COURSE.acts && COURSE.acts["submit:" + f.id]) { ev.preventDefault(); COURSE.acts["submit:" + f.id](f, ctx, ev); }
+});
+window.addEventListener("hashchange", function () { readHash(); persistView(); render(); });
+
+/* ================= Review (spaced repetition), Final exam, Backup ================= */
+const BOX_DAYS = [0, 1, 3, 7, 16, 35];
+function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function allQuizzes() { return LESSONS.reduce(function (a, l) { return a.concat(quizBlocks(l).map(function (q) { q.lesson = l; return q; })); }, []); }
+function dueCards() {
+  const t = today();
+  return allQuizzes().filter(function (q) {
+    if (S.quiz[q.id] === undefined) return false;
+    const r = S.review[q.id];
+    if (!r) return S.quiz[q.id] !== q.answer;
+    return r.due <= t;
+  });
+}
+function startReview(mode) {
+  let pool;
+  if (mode === "due") pool = dueCards();
+  else pool = allQuizzes().filter(function (q) { return S.quiz[q.id] !== undefined; });
+  pool = seedShuffle(pool, String(Date.now())).slice(0, 10);
+  ui.rv = { mode: mode, queue: pool.map(function (q) { return q.id; }), i: 0, pick: null, right: 0 };
+}
+function renderReview() {
+  const rv = ui.rv;
+  const answered = allQuizzes().filter(function (q) { return S.quiz[q.id] !== undefined; }).length;
+  const due = dueCards().length;
+  const learned = Object.keys(S.review).filter(function (k) { return S.review[k].box >= 3; }).length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  if (!rv || rv.i >= rv.queue.length) {
+    if (rv && rv.queue.length) h += '<section class="card finish"><h3>Review done: ' + rv.right + " of " + rv.queue.length + ' right</h3><p class="muted">Cards you missed come back tomorrow. Cards you knew come back later and later: 1, 3, 7, 16, then 35 days.</p></section>';
+    h += '<section class="card"><span class="eyebrow">Review · spaced repetition</span><h2>Make it stick</h2><p>Questions you got wrong come back until you know them. Each time you answer one right, it waits longer before it returns. This is the most reliable way to remember what you learn.</p>' +
+      '<div class="row"><span class="pill gold">' + due + " due today</span><span class=\"pill\">" + answered + ' answered</span><span class="pill good">' + learned + " well learned</span></div>" +
+      '<div class="row"><button type="button" class="btn primary big" data-act="rv-start" data-mode="due"' + (due ? "" : " disabled") + ">Review " + Math.min(10, due) + " due card" + (due === 1 ? "" : "s") + '</button><button type="button" class="btn big" data-act="rv-start" data-mode="mix"' + (answered ? "" : " disabled") + ">Practise 10 random questions</button></div>" +
+      (answered ? "" : '<p class="muted">Answer some lesson quizzes first; they become your review cards.</p>') + "</section>";
+    return h + "</main></div>";
+  }
+  const q = findBlock(rv.queue[rv.i]);
+  const picked = rv.pick !== null;
+  h += '<section class="card game"><div class="gh"><span class="kind">Card ' + (rv.i + 1) + " of " + rv.queue.length + '</span><span class="pill">' + esc(q.lesson.title) + "</span></div><h3>" + q.q + '</h3><div class="opts">';
+  q.options.forEach(function (o, i) {
+    let cls = "opt";
+    if (picked) { if (i === q.answer) cls += " right"; else if (i === rv.pick) cls += " wrong"; }
+    h += '<button type="button" class="' + cls + '" data-act="rv-pick" data-i="' + i + '"' + (picked ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+  });
+  h += "</div>";
+  if (picked) h += '<div class="fb ' + (rv.pick === q.answer ? "good" : "bad") + '"><p><b>' + (rv.pick === q.answer ? "Correct." : "Not this time.") + "</b> " + q.explain + '</p></div><div class="row"><button type="button" class="btn primary" data-act="rv-next">' + (rv.i + 1 < rv.queue.length ? "Next card →" : "Finish review") + "</button></div>";
+  return h + "</section></main></div>";
+}
+function examQuestions() { return COURSE.exam.questions; }
+function renderExam() {
+  const E = COURSE.exam, ex = ui.ex = ui.ex || { answers: {}, submitted: false };
+  const pass = E.pass || 80, n = examQuestions().length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  if (!ex.started) {
+    const best = S.exam.best;
+    h += '<section class="card"><span class="eyebrow">Final exam</span><h2>' + esc(E.title) + "</h2><p>" + n + " questions across the whole course. Pass mark: " + pass + "%. Take it as many times as you like; your best score counts. Passing earns +50 XP and your certificate.</p>" +
+      (best !== undefined ? '<p><span class="pill ' + (best >= pass ? "good" : "gold") + '">Best score: ' + best + "%" + (best >= pass ? " · Passed" : "") + "</span></p>" : "") +
+      '<div class="row"><button type="button" class="btn primary big" data-act="ex-start">' + (best !== undefined ? "Retake the exam" : "Start the exam") + "</button>" + (best >= pass ? '<button type="button" class="btn big" data-act="ex-cert">View certificate</button>' : "") + "</div></section>";
+    if (ex.cert) h += renderCert();
+    return h + "</main></div>";
+  }
+  const done = Object.keys(ex.answers).length;
+  examQuestions().forEach(function (q, qi) {
+    const a = ex.answers[qi];
+    h += '<section class="card game"><div class="gh"><span class="kind">Question ' + (qi + 1) + " of " + n + "</span>" + (q.topic ? '<span class="pill">' + esc(q.topic) + "</span>" : "") + "</div><h3>" + q.q + '</h3><div class="opts">';
+    q.options.forEach(function (o, i) {
+      let cls = "opt";
+      if (ex.submitted) { if (i === q.answer) cls += " right"; else if (i === a) cls += " wrong"; }
+      else if (a === i) cls += " right";
+      h += '<button type="button" class="' + cls + '" data-act="ex-pick" data-q="' + qi + '" data-i="' + i + '"' + (ex.submitted ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+    });
+    h += "</div>" + (ex.submitted ? '<div class="fb ' + (a === q.answer ? "good" : "bad") + '"><p>' + q.explain + "</p></div>" : "") + "</section>";
+  });
+  if (!ex.submitted) h += '<section class="card finish"><p class="muted">' + done + " of " + n + ' answered</p><button type="button" class="btn primary big" data-act="ex-submit"' + (done < n ? " disabled" : "") + ">Submit my answers</button></section>";
+  else {
+    const score = ex.score;
+    h += '<section class="card finish"><h3>Your score: ' + score + "%</h3><p class=\"muted\">" + (score >= pass ? "You passed! Every question you missed is above with its explanation." : "Not yet: you need " + pass + "%. Read the explanations above, review the lessons for the topics you missed, and try again.") + '</p><div class="row"><button type="button" class="btn" data-act="ex-reset">Back to exam page</button>' + (score >= pass ? '<button type="button" class="btn primary" data-act="ex-cert">View certificate</button>' : "") + "</div></section>";
+  }
+  return h + "</main></div>";
+}
+function renderCert() {
+  const name = S.certName || "";
+  return '<section class="card cert" style="text-align:center;border:3px double var(--gold);padding:34px 24px;gap:10px"><span class="eyebrow" style="color:var(--gold)">Certificate of completion</span><h2 style="font-size:30px">' + esc(COURSE.title) + '</h2><p class="muted" style="margin:0 auto">This certifies that</p>' +
+    '<input type="text" id="cert-name" data-act="certname" value="' + esc(name) + '" placeholder="Type your name" aria-label="Your name" style="text-align:center;font:600 24px var(--font-display);border:0;border-bottom:1px solid var(--line);background:transparent;max-width:420px;margin:0 auto;width:100%">' +
+    '<p style="margin:0 auto;max-width:60ch">passed the final exam with a best score of <b>' + S.exam.best + "%</b> on " + esc(S.exam.date || today()) + ", and has completed <b>" + LESSONS.filter(function (l) { return S.done[l.id]; }).length + " of " + LESSONS.length + '</b> lessons.</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-act="print">Print or save as PDF</button></div></section>';
+}
+function renderBackup() {
+  return '<section class="card"><h3>Back up your progress</h3><p class="muted" style="margin:0">Progress is stored in this browser. Download a backup file now and then (keep it in your upskill folder), and restore it if you switch browsers or clear your data.</p><div class="row"><button type="button" class="btn" data-act="bk-export">Download backup</button><label class="btn" for="backup-file" style="cursor:pointer">Restore from file…</label><input type="file" id="backup-file" accept=".json,application/json" style="display:none"></div>' +
+    (ui.bk ? ui.bk : "") + "</section>";
+}
+function readBackup(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = function () {
+    try {
+      const data = JSON.parse(String(r.result));
+      if (data.course !== COURSE.key || !data.state) throw new Error("This backup is for a different course.");
+      ui.pendingRestore = data.state;
+      const n = Object.keys(data.state.done || {}).length;
+      ui.bk = '<div class="fb info"><p>Backup from ' + esc(String(data.exportedAt || "").slice(0, 10)) + " with <b>" + n + ' lessons done</b>. Replace your current progress with it?</p><div class="row"><button type="button" class="btn primary" data-act="bk-restore">Replace my progress</button><button type="button" class="btn" data-act="bk-cancel">Cancel</button></div></div>';
+    } catch (e) { ui.bk = '<div class="fb bad"><p>' + esc(e.message || "That file isn’t a valid backup.") + "</p></div>"; }
+    rerender();
+  };
+  r.readAsText(f);
+}
+const EXTRA_ACTS = {
+  "gspot": function (t) { const st = ui[t.dataset.id]; st.picked[t.dataset.i] = !st.picked[t.dataset.i]; st.checked = false; rerender(); },
+  "gspot-check": function (t) {
+    const b = findBlock(t.dataset.id), st = ui[t.dataset.id];
+    if (b.lines.every(function (l, i) { return !!st.picked[i] === l[1]; })) solve(t.dataset.id); else st.checked = true;
+    rerender();
+  },
+  "rv-start": function (t) { startReview(t.dataset.mode); rerender(); },
+  "rv-pick": function (t) {
+    const rv = ui.rv; if (rv.pick !== null) return;
+    rv.pick = Number(t.dataset.i);
+    const q = findBlock(rv.queue[rv.i]), ok = rv.pick === q.answer;
+    const r = S.review[q.id] || { box: 0, hits: 0 };
+    if (ok) { rv.right++; r.hits = (r.hits || 0) + 1; r.box = Math.min(5, (r.box || 0) + 1); r.due = addDays(BOX_DAYS[r.box]); }
+    else { r.box = 0; r.due = addDays(1); }
+    S.review[q.id] = r;
+    changed(); rerender();
+  },
+  "rv-next": function () { ui.rv.i++; ui.rv.pick = null; render(); window.scrollTo(0, 0); },
+  "ex-start": function () { ui.ex = { answers: {}, submitted: false, started: true }; render(); window.scrollTo(0, 0); },
+  "ex-pick": function (t) { ui.ex.answers[t.dataset.q] = Number(t.dataset.i); rerender(); },
+  "ex-submit": function () {
+    const qs = examQuestions(), ex = ui.ex;
+    const right = qs.filter(function (q, i) { return ex.answers[i] === q.answer; }).length;
+    ex.score = Math.round(100 * right / qs.length); ex.submitted = true;
+    if (S.exam.best === undefined || ex.score > S.exam.best) { S.exam.best = ex.score; S.exam.date = today(); }
+    S.exam.last = ex.score; changed();
+    render(); window.scrollTo(0, document.body.scrollHeight);
+    if (ex.score >= (COURSE.exam.pass || 80)) celebrateExam(ex.score);
+  },
+  "ex-reset": function () { ui.ex = { answers: {}, submitted: false }; render(); window.scrollTo(0, 0); },
+  "ex-cert": function () { ui.ex = { answers: {}, submitted: false, cert: true }; render(); setTimeout(function () { const c = document.getElementById("cert-name"); if (c) c.scrollIntoView({ block: "center" }); }, 30); },
+  "print": function () { try { window.print(); } catch (e) {} },
+  "bk-export": function () {
+    const data = JSON.stringify({ course: COURSE.key, title: COURSE.title, exportedAt: new Date().toISOString(), state: S }, null, 2);
+    try {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+      a.download = COURSE.key + "-progress-" + today() + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      ui.bk = '<div class="fb good"><p>Backup downloaded. Move it into your upskill folder to keep it safe.</p></div>';
+    } catch (e) { ui.bk = '<div class="fb bad"><p>Your browser blocked the download.</p></div>'; }
+    rerender();
+  },
+  "bk-restore": function () {
+    const st = ui.pendingRestore; if (!st) return;
+    Object.keys(S).forEach(function (k) { delete S[k]; });
+    Object.assign(S, DEFAULTS, COURSE.stateDefaults || {}, st);
+    ["quiz", "solved", "done", "tasks", "review", "exam"].forEach(function (k) { if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
+    ui.pendingRestore = null; ui.bk = '<div class="fb good"><p>Progress restored.</p></div>';
+    changed(); render();
+  },
+  "bk-cancel": function () { ui.pendingRestore = null; ui.bk = ""; rerender(); }
+};
+COURSE.acts = COURSE.acts || {};
+COURSE.acts["certname:input"] = function (t) { S.certName = t.value; };
+COURSE.acts["certname:blur"] = function () { changed(); };
+function celebrateExam(score) {
+  const ov = document.createElement("div");
+  ov.className = "celebrate";
+  ov.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="Exam passed"><div class="big">' + score + '%</div><h3>You passed the final exam!</h3><p class="muted" style="margin:0">+50 XP and a certificate with your name on it.</p><button type="button" class="btn primary big" id="cel-ok">See my certificate</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click", function (e) { if (e.target === ov || e.target.id === "cel-ok") { ov.remove(); if (e.target.id === "cel-ok") EXTRA_ACTS["ex-cert"](); } });
+}
+
+/* ---------- boot ---------- */
+render();
+if (typeof view.scrollY === "number") { const y = view.scrollY; view.scrollY = undefined; persistView(); setTimeout(function () { window.scrollTo(0, y); }, 60); }
+if (window.claude && typeof window.claude.use === "function") {
+  window.claude.use("artifact").then(function (api) {
+    if (!api) return;
+    artifactApi = api; saveMode = "page"; renderSave();
+  }).catch(function () {});
+}
+
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upskill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Home dashboard: main column (today, compact path, all courses) + sidebar (streak, numbers, reviews, report).
+   Occasional things (habits, reminder, weekly goal) live in the Settings dialog; the "where you stand" ladder is on the report page. */
+:root { --bg: #f4f6f9; --surface: #fff; --ink: #15212e; --muted: #5b6b7b; --line: #dce3ea; --accent: #1f62a3; --soft: #e2edf8; --good: #2b7a4b; --good-soft: #e1f2e7; --warn: #9a6400; --warn-soft: #f8ecd6;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c131a; --surface: #131d27; --ink: #e3eaf0; --muted: #93a3b2; --line: #24323f; --accent: #6fa9df; --soft: #1a2c3d; --good: #5cc28a; --good-soft: #15291e; --warn: #e0a948; --warn-soft: #2c2312; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: 26px; } h2 { font-size: 17px; } h3 { font-size: 16px; }
+.muted { color: var(--muted); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 22px 18px 56px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.top p { margin: 2px 0 0; font-size: 14px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 9px; padding: 7px 13px; font: 600 14px var(--body); text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); color: #fff; }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+.btn.block { width: 100%; justify-content: center; }
+.btn:focus-visible, a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pill { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--soft); white-space: nowrap; }
+.pill.good { background: var(--good-soft); color: var(--good); font-weight: 600; }
+.pill.warn { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.bar { height: 6px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--c, var(--accent)); }
+.meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.fileonly { background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; display: none; font-size: 14px; }
+code { font-family: var(--mono); font-size: .88em; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+
+/* Today */
+.today { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; background: var(--c, var(--accent)); color: #fff; border-radius: 16px; padding: 16px 20px; }
+.today small { display: block; opacity: .85; font-size: 13px; }
+.today b { font-family: var(--display); font-size: 21px; display: block; line-height: 1.25; }
+.today .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.today .btn { background: #fff; color: var(--c, var(--accent)); border-color: #fff; }
+
+/* Path stepper */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 12px 0 4px; position: relative; }
+.steps::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 21px; height: 2px; background: var(--line); }
+.stp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0 4px; font: inherit; color: inherit; cursor: pointer; text-align: center; }
+.ring { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--line) 0); }
+.ring span { width: 34px; height: 34px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font: 700 15px var(--display); color: var(--muted); }
+.stp.done .ring span { background: var(--good); color: #fff; }
+.stp.current .ring span { color: var(--c); }
+.stp .lbl { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.stp .sub { font-size: 12px; color: var(--muted); }
+.stp[aria-expanded="true"] .lbl { color: var(--c); text-decoration: underline; text-underline-offset: 3px; }
+.detail { border-left: 4px solid var(--c); background: var(--bg); border-radius: 10px; padding: 12px 14px; margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
+.detail .why { margin: 0; color: var(--muted); font-size: 14px; }
+.dhead { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.stag { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--c); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.lab { border-top: 1px dashed var(--line); padding-top: 9px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13.5px; }
+.status { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.status .ok { color: var(--good); } .status .no { color: var(--warn); }
+
+/* Course grid */
+.ghead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 3px 11px; font: 500 13px var(--body); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+.cc { border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 7px; background: var(--surface); }
+.cc .kind { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--c); }
+.cc h3 { font-size: 15.5px; }
+.cc .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+.empty { color: var(--muted); font-size: 14px; padding: 10px 2px; }
+
+/* Sidebar */
+.streak { display: flex; align-items: baseline; gap: 8px; }
+.streak .big { font: 700 34px/1 var(--display); }
+.week { display: flex; gap: 4px; margin-top: 10px; }
+.week span { flex: 1; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 11.5px; border: 1px solid var(--line); color: var(--muted); }
+.week span.on { background: var(--good); border-color: var(--good); color: #fff; font-weight: 600; }
+.week span.now { border-color: var(--ink); }
+.heat { display: grid; grid-template-rows: repeat(7, 9px); grid-auto-flow: column; grid-auto-columns: 9px; gap: 3px; margin: 10px 0 4px; }
+.heat i { border-radius: 2px; background: var(--line); }
+.heat i.l1 { background: color-mix(in srgb, var(--good) 40%, var(--line)); }
+.heat i.l2 { background: color-mix(in srgb, var(--good) 70%, var(--line)); }
+.heat i.l3 { background: var(--good); }
+.heat i.now { outline: 1.5px solid var(--ink); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.stats div { background: var(--bg); border-radius: 9px; padding: 7px 10px; }
+.stats b { display: block; font: 700 18px var(--display); }
+.stats span { font-size: 12px; color: var(--muted); }
+.due { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.due a { display: flex; justify-content: space-between; text-decoration: none; padding: 4px 6px; border-radius: 7px; }
+.due a:hover { background: var(--bg); }
+
+/* Settings dialog */
+dialog { border: 1px solid var(--line); border-radius: 14px; padding: 0; max-width: 520px; width: calc(100% - 32px); background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgba(10, 20, 30, .45); }
+.dlg { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.dlg ul { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.formrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.formrow select, .formrow input { font: inherit; font-size: 14px; padding: 4px 6px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+
+@media (max-width: 900px) {
+  /* one column: today → path → progress sidebar → all courses */
+  .layout { display: flex; flex-direction: column; gap: 16px; }
+  .main { display: contents; }
+  #today { order: 1; } #pathcard { order: 2; } .side { order: 3; } #allcard { order: 4; }
+  .side { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+@media (max-width: 560px) {
+  .grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cc { padding: 9px 10px; } .cc h3 { font-size: 14px; } .cc .row > span { display: none; } .cc .row { justify-content: flex-end; }
+  .today { grid-template-columns: 1fr; } .today .acts { justify-content: flex-start; }
+  .stp .sub { display: none; } .stp .lbl { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1>Your upskill path</h1><p class="muted">One lesson a day. Follow the path, or open any course whenever you like.</p></div>
+    <button type="button" class="btn" id="openset">Settings &amp; habits</button>
+  </header>
+  <div class="fileonly" id="fileonly"><b>Tip:</b> you opened this page as a file. The courses work, but the DB Lab needs the app: run <code>npm start</code> in the upskill folder (or double-click <code>start.command</code>), then use http://localhost:4321.</div>
+  <div class="layout">
+    <main class="main">
+      <div id="today"></div>
+      <section class="card" id="pathcard" aria-labelledby="path-h">
+        <div class="ghead"><h2 id="path-h">The path</h2><span class="muted" style="font-size:13px">Four courses, in the order that pays off fastest</span></div>
+        <div class="steps" id="steps"></div>
+        <div id="detail"></div>
+      </section>
+      <section class="card" id="allcard" aria-labelledby="all-h">
+        <div class="ghead"><h2 id="all-h">All courses</h2><div class="chips" id="chips" role="group" aria-label="Filter courses"></div></div>
+        <div class="grid" id="grid"></div>
+      </section>
+    </main>
+    <aside class="side" aria-label="Your progress">
+      <section class="card"><h2>Streak</h2><div id="streak"></div></section>
+      <section class="card"><h2>At a glance</h2><div class="stats" id="stats"></div></section>
+      <section class="card" id="duecard"><h2>Review today</h2><div id="due"></div></section>
+      <a class="btn block" id="reportlink" href="report/index.html">Progress report &amp; where you stand →</a>
+    </aside>
+  </div>
+</div>
+
+<dialog id="settings" aria-labelledby="set-h">
+  <div class="dlg">
+    <div class="ghead"><h2 id="set-h">Settings &amp; habits</h2><button type="button" class="btn small" id="closeset">Close</button></div>
+    <div><b style="font-size:14px">Weekly goal</b>
+      <div class="formrow" style="margin-top:6px"><select id="goalsel" aria-label="Study days per week"></select><span>study days per week</span></div></div>
+    <div><b style="font-size:14px">Daily reminder</b>
+      <div class="formrow" style="margin-top:6px">Weekdays at <input type="time" id="remtime" value="08:30" aria-label="Reminder time"> for <select id="remlen" aria-label="Session length"><option value="30">30 min</option><option value="45" selected>45 min</option><option value="60">60 min</option></select></div>
+      <div class="formrow" style="margin-top:8px"><button type="button" class="btn" id="remdl">Add to my calendar (.ics)</button><span class="muted" style="font-size:13px">Outlook, Google or Apple Calendar</span></div></div>
+    <div><b style="font-size:14px">Habits that make it stick</b>
+      <ul>
+        <li><b>45–60 minutes a day</b> beats a long weekend session. Do your review cards daily, even for 5 minutes.</li>
+        <li><b>Bring one lesson to work each week</b>: every lesson ends with a "Try it for real" task.</li>
+        <li><b>Back up your progress</b> on each course's home page now and then. It's stored in this browser.</li>
+        <li>Moving from opening the files directly to this app? Download a backup the old way, then restore it here.</li>
+      </ul></div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+  const PATH = [
+    { key: "cc-course", n: 21, dir: "claude-code-academy", first: "cc1", title: "Claude Code Academy", short: "Claude Code", color: "#b4532a", time: "about 3–4 weeks",
+      why: "First, because it makes everything else faster: you'll use Claude to explain, practise and review while you learn the rest." },
+    { key: "db-course", n: 19, dir: "db-mastery", first: "db1", title: "DB Mastery", short: "Databases", color: "#1f62a3", time: "about 4–6 weeks", lab: true,
+      why: "Databases sit under every feature you build. Use the Fleet DB Lab to see real speed-ups on 1M rows." },
+    { key: "sec-course", n: 18, dir: "secure-dev", first: "sec1", title: "Secure Dev Academy", short: "Security", color: "#7a3d9e", time: "about 3–4 weeks",
+      why: "Now that you can build features and data access, learn how attackers break them, and how to stop them." },
+    { key: "sd-course", n: 19, dir: "system-design", first: "sd1", title: "System Design Studio", short: "System design", color: "#22735a", time: "about 3–4 weeks",
+      why: "Ties everything together: offline sync, APIs, multi-tenancy and scaling draw on the three courses before it." }
+  ];
+  const STACK = [
+    { key: "git-course", n: 16, dir: "git-azure-devops", first: "git1", title: "Git + Azure DevOps", color: "#c2410c", kind: "Core stack", why: "Branching, undoing anything, great PRs, policies and pipelines." },
+    { key: "ai-course", n: 24, dir: "ai-product", first: "ai1", title: "AI Product Engineering", color: "#0f766e", kind: "AI age", why: "Build AI features: RAG, tools, evals, security, cost, UX." },
+    { key: "mar-course", n: 11, dir: "maritime-primer", first: "mar1", title: "Maritime Domain Primer", color: "#0e5a8a", kind: "Domain", why: "Ship management, rules, PMS, crewing, inspections, emissions." },
+    { key: "fund-course", n: 14, dir: "fundamentals", first: "fd1", title: "Programming Fundamentals", color: "#4338ca", kind: "Fundamentals", why: "Data structures, OOP and SOLID, patterns, clean code, debugging, concurrency." },
+    { key: "cloud-course", n: 14, dir: "cloud-azure", first: "cl1", title: "Cloud & DevOps on Azure", color: "#0369a1", kind: "Cloud", why: "Azure services, Docker, Kubernetes concepts, Container Apps, Bicep, monitoring, cost." },
+    { key: "ng-course", n: 16, dir: "angular-depth", first: "ng1", title: "Angular in Depth", color: "#b4235a", kind: "Core stack", why: "Signals, RxJS, change detection, performance and testing." },
+    { key: "node-course", n: 16, dir: "node-backend", first: "nd1", title: "Node.js Backend", color: "#3f7d20", kind: "Core stack", why: "API structure, errors, auth, testing, performance." },
+    { key: "mob-course", n: 16, dir: "mobile-advanced", first: "mob1", title: "Android + iOS Advanced", color: "#2457c5", kind: "Core stack", why: "Coroutines, Flow, Swift concurrency, offline sync, testing." },
+    { key: "lead-course", n: 14, dir: "tech-lead", first: "tl1", title: "Tech Lead Track", color: "#8a5a00", kind: "Lead skills", why: "Estimating, design docs, reviews, mentoring, stakeholders, incidents." }
+  ];
+  const served = /^https?:/.test(location.protocol);
+  const hasLab = served && !window.UPSKILL_STATIC;   // the team (static) build has no lab
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (e) { return d; } };
+  const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const href = (c, hash) => (served ? c.dir + "/" : c.dir + "/index.html") + (hash || "");
+  const prefs = get("upskill-path", {});
+  let labCache = null;    // ladder ticks, weekly goal, grid filter
+
+  function load(c, i) {
+    const s = get("upskill-summary-" + c.key, null);
+    const done = s ? s.done : 0, lessons = s ? s.lessons : c.n;
+    const passed = !!(s && s.hasExam && s.exam !== undefined && s.exam >= (s.examPass || 80));
+    const complete = !!(s && done === lessons && passed);
+    const started = !!(s && (s.done || s.xp));
+    const next = s && s.nextId ? href(c, "#lesson-" + s.nextId) : started ? href(c) : href(c, "#lesson-" + c.first);
+    return { c, s, done, lessons, passed, complete, started, next, step: i, pct: Math.round(100 * done / lessons), due: s && s.due ? s.due : 0 };
+  }
+  const path = PATH.map((c, i) => load(c, i + 1));
+  const stack = STACK.map((c) => load(c, 0));
+  const all = path.concat(stack);
+  const curIdx = (() => { const i = path.findIndex((x) => !x.complete); return i < 0 ? PATH.length : i; })();
+  const dueList = all.filter((x) => x.due);
+  const dueTotal = dueList.reduce((a, x) => a + x.due, 0);
+
+  // ---------- Today ----------
+  (function renderToday() {
+    let x = path[curIdx], ctx;
+    if (!x) { x = stack.find((y) => y.started && !y.complete) || stack.find((y) => !y.complete); ctx = "Path complete · " + (x ? x.c.title : ""); }
+    else ctx = "Today · Step " + (curIdx + 1) + " of 4 · " + x.c.title;
+    if (!x) { document.getElementById("today").innerHTML = '<div class="today" style="--c:#2b7a4b"><div><small>Everything complete</small><b>Now practise, apply and teach. See the progress report.</b></div></div>'; return; }
+    const examOnly = x.s && x.done === x.lessons && !x.passed;
+    const label = examOnly ? "Take the final exam" : x.s && x.s.nextTitle ? esc(x.s.nextTitle) : x.started ? "Continue the course" : "Start " + esc(x.c.title);
+    document.getElementById("today").innerHTML = '<div class="today" style="--c:' + x.c.color + '"><div><small>' + esc(ctx) + "</small><b>" + label + "</b>" +
+      '<small style="margin-top:4px">' + x.done + " of " + x.lessons + " lessons done" + (dueTotal ? " · " + dueTotal + " review card" + (dueTotal > 1 ? "s" : "") + " due" : "") + "</small></div>" +
+      '<div class="acts"><a class="btn" href="' + (examOnly ? href(x.c, "#tab-exam") : x.next) + '">' + (examOnly ? "Go to the exam" : x.started ? "Continue" : "Start") + " →</a></div></div>";
+  })();
+
+  // ---------- Path stepper + one expanded step ----------
+  let open = Math.min(curIdx, PATH.length - 1);
+  function renderPath() {
+    document.getElementById("steps").innerHTML = path.map((x, i) => {
+      const cls = x.complete ? "done" : i === curIdx ? "current" : "";
+      const sub = x.complete ? "Complete" : x.started ? x.pct + "%" : i === curIdx ? "Start here" : "Not started";
+      return '<button type="button" class="stp ' + cls + '" style="--c:' + x.c.color + ";--p:" + x.pct + '" data-step="' + i + '" aria-expanded="' + (i === open) + '" aria-controls="detail">' +
+        '<span class="ring"><span>' + (x.complete ? "✓" : i + 1) + '</span></span><span class="lbl">' + esc(x.c.short) + '</span><span class="sub">' + sub + "</span></button>";
+    }).join("");
+    const x = path[open];
+    const tag = x.complete ? "Completed" : open === curIdx ? (x.started ? "You are here" : "Start here") : x.started ? "In progress" : open > curIdx ? "Coming up" : "";
+    let h = '<div class="detail" style="--c:' + x.c.color + '"><div class="dhead"><div><span class="stag">Step ' + (open + 1) + (tag ? " · " + tag : "") + "</span><h3>" + esc(x.c.title) + '</h3></div><span class="muted" style="font-size:13px">' + esc(x.c.time) + " at ~1 h/day</span></div>" +
+      '<p class="why">' + esc(x.c.why) + "</p>" +
+      '<div class="bar" role="img" aria-label="' + x.pct + '% of lessons done"><i style="width:' + x.pct + '%"></i></div>' +
+      '<div class="meta"><span class="pill">' + x.done + " / " + x.lessons + " lessons</span>" + (x.s ? '<span class="pill">' + x.s.xp + " XP · " + esc(x.s.level) + "</span>" : "") +
+      (x.s && x.s.exam !== undefined ? '<span class="pill ' + (x.passed ? "good" : "warn") + '">Exam ' + x.s.exam + "%" + (x.passed ? " ✓" : "") + "</span>" : "") +
+      (x.due ? '<span class="pill warn">' + x.due + " to review</span>" : "") + "</div>" +
+      '<div class="acts"><a class="btn primary" href="' + x.next + '">' + (x.complete ? "Open course" : x.started ? "Continue" + (x.s && x.s.nextTitle ? ": " + esc(x.s.nextTitle) : "") : "Start") + " →</a>" +
+      (x.s ? '<a class="btn" href="' + href(x.c, "#tab-review") + '">Review</a><a class="btn" href="' + href(x.c, "#tab-exam") + '">Final exam</a>' : "") + "</div>";
+    if (x.c.lab) h += '<div class="lab"><span><b>Fleet DB Lab</b> · real SQL and MongoDB on 1M rows</span>' + (hasLab ? '<span class="status" id="labstatus">Checking databases…</span><a class="btn small" href="lab/">Open the lab →</a>' : '<span class="status">' + (served ? "Only in the local app (npm start)" : "Needs the app: run <code>npm start</code>") + "</span>") + "</div>";
+    document.getElementById("detail").innerHTML = h + "</div>";
+    if (x.c.lab && hasLab) labStatus();
+  }
+  renderPath();
+  document.getElementById("steps").addEventListener("click", (ev) => { const b = ev.target.closest("[data-step]"); if (!b) return; open = Number(b.dataset.step); renderPath(); });
+
+  // ---------- All courses: one grid with filters ----------
+  const FILTERS = [["all", "All"], ["path", "Path"], ["stack", "Beyond the path"], ["active", "In progress"], ["done", "Completed"]];
+  let filter = FILTERS.some((f) => f[0] === prefs.filter) ? prefs.filter : "all";
+  function renderGrid() {
+    document.getElementById("chips").innerHTML = FILTERS.map((f) => '<button type="button" class="chip" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filter) + '">' + f[1] + "</button>").join("");
+    const list = all.filter((x) => filter === "all" || (filter === "path" && x.step) || (filter === "stack" && !x.step) || (filter === "active" && x.started && !x.complete) || (filter === "done" && x.complete));
+    document.getElementById("grid").innerHTML = list.length ? list.map((x) =>
+      '<div class="cc" style="--c:' + x.c.color + '"><span class="kind">' + (x.step ? "Path · Step " + x.step : x.c.kind) + "</span><h3>" + esc(x.c.title) + "</h3>" +
+      '<div class="bar" role="img" aria-label="' + x.pct + '% of lessons done"><i style="width:' + x.pct + '%"></i></div>' +
+      '<div class="meta"><span class="pill">' + x.done + "/" + x.lessons + "</span>" +
+      (x.s && x.s.exam !== undefined ? '<span class="pill ' + (x.passed ? "good" : "warn") + '">Exam ' + x.s.exam + "%" + (x.passed ? " ✓" : "") + "</span>" : "") +
+      (x.due ? '<span class="pill warn">' + x.due + " review</span>" : "") + "</div>" +
+      '<div class="row"><span class="muted" style="font-size:12.5px">' + (x.complete ? "Complete" : x.started ? "In progress" : "Not started") + '</span><a class="btn small" href="' + x.next + '" aria-label="' + (x.started ? "Continue " : "Start ") + esc(x.c.title) + '">' + (x.complete ? "Open" : x.started ? "Continue" : "Start") + " →</a></div></div>"
+    ).join("") : '<p class="empty">Nothing here yet.</p>';
+  }
+  renderGrid();
+  document.getElementById("chips").addEventListener("click", (ev) => { const b = ev.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; prefs.filter = filter; set("upskill-path", prefs); renderGrid(); });
+
+  // ---------- Sidebar: streak ----------
+  const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const dayOff = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+  function renderStreak() {
+    const act = get("upskill-activity", {});
+    const goal = Number(prefs.goal || 5);
+    const t0 = ymd(dayOff(0));
+    let cur = 0, i = act[t0] ? 0 : -1;
+    while (act[ymd(dayOff(i))]) { cur++; i--; }
+    const days = Object.keys(act).sort();
+    let best = 0, run = 0, prev = null;
+    days.forEach((d) => { const dt = new Date(d + "T12:00:00"); run = prev && Math.round((dt - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = dt; });
+    const dow = (dayOff(0).getDay() + 6) % 7; // Monday = 0
+    let week = "", weekDone = 0;
+    "MTWTFSS".split("").forEach((l, k) => { const d = ymd(dayOff(k - dow)); const on = !!act[d]; if (on) weekDone++; week += '<span class="' + (on ? "on" : "") + (k === dow ? " now" : "") + '" title="' + d + '">' + l + "</span>"; });
+    const weeks = 22, start = -(dow + 7 * (weeks - 1));
+    let heat = "";
+    for (let k = start; k <= 6 - dow; k++) {
+      const d = ymd(dayOff(k)), n = act[d] || 0;
+      heat += k > 0 ? '<i style="visibility:hidden"></i>' : '<i class="' + (n >= 12 ? "l3" : n >= 4 ? "l2" : n ? "l1" : "") + (k === 0 ? " now" : "") + '" title="' + d + (n ? " · active" : "") + '"></i>';
+    }
+    const msg = act[t0] ? "Done for today. Nice." : cur ? "Study today to keep it going." : "Start a streak today.";
+    document.getElementById("streak").innerHTML =
+      '<div class="streak" style="margin-top:6px"><span class="big">' + cur + '</span><span>day' + (cur === 1 ? "" : "s") + ' in a row</span></div>' +
+      '<div class="muted" style="font-size:13px">' + msg + " Best: " + best + ".</div>" +
+      '<div class="week" aria-label="This week">' + week + "</div>" +
+      '<div style="font-size:13px;margin-top:6px">This week <b>' + weekDone + " / " + goal + "</b> days" + (weekDone >= goal ? " ✓" : "") + ' · <button type="button" class="btn small" data-act="goal" style="padding:1px 8px">change goal</button></div>' +
+      '<div class="heat" role="img" aria-label="Study activity over the last ' + weeks + ' weeks">' + heat + "</div>";
+  }
+  renderStreak();
+  document.getElementById("streak").addEventListener("click", (ev) => { if (ev.target.closest('[data-act="goal"]')) openSettings("goalsel"); });
+
+  // ---------- Sidebar: numbers + reviews ----------
+  const lessonsTotal = all.reduce((a, x) => a + x.lessons, 0), lessonsDone = all.reduce((a, x) => a + x.done, 0);
+  const stat = (v, l) => "<div><b>" + v + "</b><span>" + l + "</span></div>";
+  document.getElementById("stats").innerHTML = stat(lessonsDone + "/" + lessonsTotal, "lessons") + stat(all.filter((x) => x.passed).length + "/" + all.length, "exams passed") +
+    stat(all.reduce((a, x) => a + (x.s ? x.s.xp : 0), 0).toLocaleString(), "total XP") + stat(Math.round(100 * lessonsDone / lessonsTotal) + "%", "overall");
+  document.getElementById("due").innerHTML = dueList.length
+    ? '<ul class="due">' + dueList.map((x) => '<li><a href="' + href(x.c, "#tab-review") + '"><span>' + esc(x.c.title) + '</span><span class="pill warn">' + x.due + "</span></a></li>").join("") + "</ul>"
+    : '<p class="muted" style="margin:6px 0 0;font-size:14px">No cards due. Questions you get wrong come back here.</p>';
+  document.getElementById("reportlink").href = served ? "report/" : "report/index.html";
+
+  // ---------- Settings dialog ----------
+  const dlg = document.getElementById("settings");
+  const goalSel = document.getElementById("goalsel");
+  goalSel.innerHTML = [2, 3, 4, 5, 6, 7].map((g) => "<option" + (g === Number(prefs.goal || 5) ? " selected" : "") + ">" + g + "</option>").join("");
+  goalSel.addEventListener("change", () => { prefs.goal = Number(goalSel.value); set("upskill-path", prefs); renderStreak(); });
+  function openSettings(focusId) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); if (focusId) document.getElementById(focusId).focus(); }
+  document.getElementById("openset").addEventListener("click", () => openSettings());
+  document.getElementById("closeset").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
+  document.getElementById("remdl").addEventListener("click", () => {
+    const [hh, mm] = (document.getElementById("remtime").value || "08:30").split(":").map(Number);
+    const len = Number(document.getElementById("remlen").value || 45);
+    const st = dayOff(1); st.setHours(hh, mm, 0, 0); const en = new Date(st.getTime() + len * 60000);
+    const f = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "T" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0") + "00";
+    const url = served ? new URL(".", location.href).href : "http://localhost:4321/";
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Upskill//Reminder//EN", "BEGIN:VEVENT",
+      "UID:upskill-daily-" + Date.now() + "@local", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
+      "DTSTART:" + f(st), "DTEND:" + f(en), "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
+      "SUMMARY:Upskill: one lesson + review cards", "DESCRIPTION:Open " + url + " and do today's lesson and your review cards.", "URL:" + url,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Upskill time", "TRIGGER:-PT5M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "upskill-reminder.ics";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+
+  // ---------- Lab status ----------
+  function labStatus() {
+    const show = (st) => {
+      const el = document.getElementById("labstatus"); if (!el) return;
+      const okPg = /^connected/.test(st.pg), okMg = /^connected/.test(st.mongo);
+      el.innerHTML = '<span class="' + (okPg ? "ok" : "no") + '">Postgres ' + (okPg ? "✓" : "not ready") + '</span> · <span class="' + (okMg ? "ok" : "no") + '">MongoDB ' + (okMg ? "✓" : "not ready") + "</span>";
+      el.title = okPg && okMg ? "" : "See “Fleet DB Lab” in README.md to set up the databases";
+    };
+    if (labCache) return show(labCache);
+    fetch("/api/status").then((r) => r.json()).then((st) => { labCache = st; show(st); }).catch(() => {});
+  }
+  if (!served) document.getElementById("fileonly").style.display = "block";
+})();
+</script>
+</body>
+</html>

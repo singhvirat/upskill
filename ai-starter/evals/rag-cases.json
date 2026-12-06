@@ -1,0 +1,10 @@
+[
+  { "id": "gyro-limits", "companyId": "c1", "question": "What do we do if the gyro compass error is above limits?", "expectText": "standby gyro" },
+  { "id": "form-code", "companyId": "c1", "question": "What does form SMS-F-12 cover?", "expectText": "soundings", "tags": ["exact-code"] },
+  { "id": "emergency-gen", "companyId": "c1", "question": "How often must the emergency generator be tested?", "expectText": "once a week", "tags": ["leak-risk"] },
+  { "id": "rest-hours", "companyId": "c1", "question": "What is the minimum rest in any 24 hours?", "expectText": "10 hours" },
+  { "id": "plastics", "companyId": "c1", "question": "Can we throw plastic overboard?", "expectText": "prohibited" },
+  { "id": "enclosed-space", "companyId": "c1", "question": "What oxygen level is needed before entering a ballast tank?", "expectText": "20.9%" },
+  { "id": "not-in-procedures", "companyId": "c1", "question": "What is the freight rate for the next voyage?", "expect": "not_found" },
+  { "id": "northwind-gen", "companyId": "c2", "question": "How often is the emergency generator tested?", "expectText": "every two weeks", "tags": ["leak-risk"] }
+]

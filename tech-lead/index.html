@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Lead Track</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style id="css">/* Layout: XP header strip, lesson rail on the left, lesson stage on the right. Friendly but tidy: rounded cards, one accent, playful game colors. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #15212e;
+  --muted: #5b6b7b;
+  --line: #dce3ea;
+  --accent: var(--course-accent, #1f62a3);
+  --accent-soft: var(--course-accent-soft, #e2edf8);
+  --code-bg: #0f1a24;
+  --code-ink: #dbe6ef;
+  --good: #2b7a4b; --good-soft: #e1f2e7;
+  --warn: #9a6400; --warn-soft: #f8ecd6;
+  --bad: #b0362c; --bad-soft: #f8e1de;
+  --gold: #b7791f;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c131a; --surface: #131d27; --ink: #e3eaf0; --muted: #93a3b2; --line: #24323f;
+    --accent: var(--course-accent-dark, #6fa9df); --accent-soft: var(--course-accent-soft-dark, #1a2c3d);
+    --code-bg: #091018; --code-ink: #d6e2ec;
+    --good: #5cc28a; --good-soft: #15291e; --warn: #e0a948; --warn-soft: #2c2312; --bad: #ec7a6f; --bad-soft: #301a18; --gold: #e3b257;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c131a; --surface: #131d27; --ink: #e3eaf0; --muted: #93a3b2; --line: #24323f;
+  --accent: var(--course-accent-dark, #6fa9df); --accent-soft: var(--course-accent-soft-dark, #1a2c3d);
+  --code-bg: #091018; --code-ink: #d6e2ec;
+  --good: #5cc28a; --good-soft: #15291e; --warn: #e0a948; --warn-soft: #2c2312; --bad: #ec7a6f; --bad-soft: #301a18; --gold: #e3b257;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15.5px/1.65 var(--font-body); }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+a { color: var(--accent); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+.wrap { max-width: 1220px; margin: 0 auto; padding: 20px 18px 72px; display: flex; flex-direction: column; gap: 18px; }
+.muted { color: var(--muted); }
+
+/* Header */
+header.top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.brand h1 { font-size: 28px; }
+.brand p { margin: 2px 0 0; color: var(--muted); }
+.xpbox { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 300px; }
+.lvl { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 18px; flex: none; }
+.xpinfo { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.xpinfo b { font-family: var(--font-display); font-size: 15px; }
+.xpinfo small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 7px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.save { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.save .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.save.ok .dot { background: var(--good); } .save.busy .dot { background: var(--warn); }
+
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 9px 14px; cursor: pointer; color: var(--muted); font-weight: 500; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+aside.rail { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.unit-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 10px 8px 4px; display: flex; justify-content: space-between; }
+.lk { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: center; text-align: left; background: none; border: 0; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
+.lk:hover { background: var(--accent-soft); }
+.lk[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.lk .st { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; color: #fff; }
+.lk.done .st { background: var(--good); border-color: var(--good); }
+.lk .t { font-size: 14px; line-height: 1.3; }
+.lk .t small { display: block; color: var(--muted); font-size: 12px; }
+.home-link { font-weight: 600; }
+
+main.stage { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.card > p, .prose p { margin: 0; max-width: 72ch; }
+.prose { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); font-weight: 600; }
+.lesson-head h2 { font-size: 28px; margin-top: 4px; }
+.lesson-head .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.pill.gold { background: var(--warn-soft); color: var(--gold); }
+.pill.good { background: var(--good-soft); color: var(--good); }
+
+.story { border-left: 4px solid var(--gold); background: linear-gradient(0deg, var(--surface), var(--surface)); }
+.story .tag { font-size: 12px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .07em; }
+.story h3 { font-size: 19px; }
+.points { border-left: 4px solid var(--accent); }
+.points ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.tip { background: var(--accent-soft); border: 0; }
+.tip p { margin: 0; }
+
+.code { position: relative; background: var(--code-bg); color: var(--code-ink); border-radius: 9px; }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 13px/1.55 var(--font-mono); }
+.code pre code { background: none; padding: 0; color: inherit; font: inherit; }
+.code .lang { position: absolute; top: 8px; right: 70px; font-size: 11px; color: #7f93a6; font-family: var(--font-mono); }
+.code .copy { position: absolute; top: 6px; right: 8px; font-size: 12px; background: #1e2d3b; color: #cfdbe6; border: 1px solid #2c3e50; border-radius: 5px; padding: 2px 8px; cursor: pointer; }
+.code .cm { color: #7f93a6; }
+
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 13px; cursor: pointer; font-size: 14px; font-weight: 500; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.big { padding: 10px 18px; font-size: 15px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Game cards */
+.game { border-top: 4px solid var(--accent); }
+.game .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.game .gh .kind { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+.game.solved { border-top-color: var(--good); }
+.fb { border-radius: 8px; padding: 10px 12px; }
+.fb.good { background: var(--good-soft); color: var(--ink); border-left: 4px solid var(--good); }
+.fb.bad { background: var(--bad-soft); color: var(--ink); border-left: 4px solid var(--bad); }
+.fb.info { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+.fb p { margin: 0; }
+
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 9px; padding: 10px 12px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-size: 12px; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; margin-top: 1px; }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+
+.sortboard { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; }
+.bucket { border: 1.5px dashed var(--line); border-radius: 10px; padding: 10px; min-height: 80px; display: flex; flex-direction: column; gap: 6px; }
+.bucket h4 { font-size: 14px; }
+.chipitem { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 10px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.chipitem.right { border-color: var(--good); background: var(--good-soft); }
+.chipitem.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.pool { display: flex; flex-direction: column; gap: 8px; }
+.pool .chipitem { flex-wrap: wrap; }
+.pool .chipitem .row { gap: 6px; }
+.mini { font-size: 12.5px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.mini:hover { border-color: var(--accent); }
+
+.orderlist { display: flex; flex-direction: column; gap: 6px; counter-reset: ord; }
+.orderlist .chipitem::before { counter-increment: ord; content: counter(ord); font-family: var(--font-mono); font-size: 12px; color: var(--accent); margin-right: 8px; }
+.orderlist .chipitem span.txt { flex: 1; }
+
+.matchgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.matchgrid .col { display: flex; flex-direction: column; gap: 8px; }
+.mbtn { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 14px; }
+.mbtn.sel { border-color: var(--accent); background: var(--accent-soft); }
+.mbtn.paired { border-color: var(--good); background: var(--good-soft); cursor: default; }
+.mbtn.shake { border-color: var(--bad); background: var(--bad-soft); }
+
+.term { background: #0b1118; color: #d5e2ec; border-radius: 10px; padding: 14px 16px; font: 13px/1.6 var(--font-mono); display: flex; flex-direction: column; gap: 10px; }
+.term .ln { white-space: pre-wrap; }
+.term .you { color: #8fd3ff; }
+.term .you::before { content: "you › "; color: #5f8fb3; }
+.term .cl { color: #e8eef3; }
+.term .cl::before { content: "claude › "; color: #c9a86a; }
+.term .tool { color: #9db08f; }
+.term .tool::before { content: "  ⎿ "; color: #6f8062; }
+.term .note { font-family: var(--font-body); font-size: 13.5px; background: #182635; color: #d5e2ec; border-left: 3px solid #c9a86a; padding: 8px 10px; border-radius: 6px; }
+
+.meter { height: 22px; border-radius: 11px; background: var(--line); overflow: hidden; position: relative; }
+.meter > i { display: block; height: 100%; transition: width .4s ease; }
+.meter > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink); mix-blend-mode: normal; }
+
+/* Playground */
+.pg textarea { width: 100%; min-height: 110px; font: 13.5px/1.5 var(--font-mono); background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 9px; padding: 12px; resize: vertical; tab-size: 2; }
+.result { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; max-height: 320px; overflow-y: auto; }
+table.rt { border-collapse: collapse; font-size: 13.5px; min-width: 100%; }
+table.rt th, table.rt td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.rt th { background: var(--accent-soft); font-size: 12.5px; position: sticky; top: 0; }
+pre.json { margin: 0; padding: 10px 12px; font: 12.5px/1.5 var(--font-mono); white-space: pre-wrap; }
+.err { color: var(--bad); font-family: var(--font-mono); font-size: 13px; }
+
+table.tt { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+table.tt th, table.tt td { text-align: left; padding: 7px 10px; border: 1px solid var(--line); vertical-align: top; }
+table.tt th { background: var(--accent-soft); font-size: 13px; }
+.scroll-x { overflow-x: auto; }
+
+.task { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.task input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); flex: none; }
+
+.finish { align-items: center; text-align: center; background: var(--accent-soft); border: 0; }
+.finish h3 { font-size: 20px; }
+.lnav { display: flex; justify-content: space-between; gap: 10px; }
+
+/* Home */
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: center; }
+.hero h2 { font-size: 30px; }
+.hero p { margin: 8px 0 0; color: var(--muted); max-width: 60ch; }
+.units { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.unit { cursor: pointer; text-align: left; }
+.unit:hover { border-color: var(--accent); }
+.unit h3 { font-size: 17px; }
+.unit p { margin: 0; color: var(--muted); font-size: 14px; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; }
+.badge { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 6px; font-size: 13.5px; background: var(--surface); }
+.badge i { width: 24px; height: 24px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-style: normal; font-size: 12px; color: #fff; font-weight: 700; }
+.badge.on i { background: var(--gold); }
+.badge:not(.on) { color: var(--muted); }
+
+/* Celebration */
+.celebrate { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(10, 18, 26, .45); z-index: 50; }
+.celebrate .box { background: var(--surface); border-radius: 16px; padding: 26px 30px; text-align: center; max-width: 380px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.celebrate div.big { font-family: var(--font-display); font-size: 40px; color: var(--gold); }
+.confetti { position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; z-index: 51; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } .meter > i { transition: none; } }
+
+/* Log (DB) */
+form.log { display: grid; grid-template-columns: 150px 110px 1fr; gap: 10px; align-items: end; }
+form.log label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+form.log input, form.log select { border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; background: var(--bg); }
+form.log .full { grid-column: 1 / -1; }
+.heat { display: grid; grid-template-columns: repeat(28, 1fr); gap: 3px; }
+.heat i { aspect-ratio: 1; border-radius: 3px; background: var(--line); }
+.heat i.l1 { background: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.heat i.l2 { background: color-mix(in srgb, var(--accent) 65%, var(--line)); }
+.heat i.l3 { background: var(--accent); }
+details.deep { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+details.deep > summary { cursor: pointer; padding: 14px 18px; font-family: var(--font-display); font-size: 17px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+details.deep > summary::after { content: "Show ▾"; font-family: var(--font-body); font-size: 13px; color: var(--accent); font-weight: 500; }
+details.deep[open] > summary::after { content: "Hide ▴"; }
+details.deep > .deep-body { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+.ex { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.ex[data-level="easy"] { border-left: 4px solid var(--good); }
+.ex[data-level="medium"] { border-left: 4px solid var(--warn); }
+.ex[data-level="hard"] { border-left: 4px solid var(--bad); }
+.ex-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px 0; }
+.ex-body { padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+.ex-body p { margin: 0; }
+.chip { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 3px 8px; border-radius: 999px; }
+.chip.easy { background: var(--good-soft); color: var(--good); } .chip.medium { background: var(--warn-soft); color: var(--warn); } .chip.hard { background: var(--bad-soft); color: var(--bad); }
+.chip.eng { background: var(--accent-soft); color: var(--accent); }
+.why { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.why p { margin: 0; }
+textarea.notes { width: 100%; min-height: 80px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--bg); resize: vertical; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  aside.rail { position: static; max-height: none; }
+  .hero { grid-template-columns: 1fr; }
+  .sortboard { grid-template-columns: 1fr; }
+  .matchgrid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) { form.log { grid-template-columns: 1fr 1fr; } .xpbox { min-width: 0; width: 100%; } }
+
+@media print {
+  header.top, nav.tabs, aside.rail, .celebrate, .confetti { display: none !important; }
+  .layout { display: block; }
+  main.stage > .card:not(.cert) { display: none; }
+  body { background: #fff; }
+  .cert input { border: 0 !important; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script id="state" type="application/json">{"v":2}</script>
+<script id="app">
+(function () {
+"use strict";
+/* ================= Tech Lead Track: course content ================= */
+const COURSE = {
+  key: "lead-course",
+  title: "Tech Lead Track",
+  tagline: "From strong developer to the person the team relies on",
+  accent: ["#8a5a00", "#f7ecd4", "#e0b155", "#2e2410"],
+  head: '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Tech Lead Track</title>',
+  heroEyebrow: "Lead without the drama",
+  heroTitle: "Make the whole team better",
+  heroText: "14 lessons on the parts of senior and lead work nobody teaches: estimating, breaking work down, design docs, reviews and standards, tech debt, mentoring, feedback, delegation, talking to the business, incidents, interviewing and leading with AI. Mostly real-life scenarios.",
+  cheers: ["That's lead thinking.", "Your team just got a little calmer.", "Clear beats clever.", "Multiply, don't just add."],
+  levels: [{ name: "Strong Dev", xp: 0 }, { name: "Go-to Person", xp: 150 }, { name: "Senior", xp: 330 }, { name: "Acting Lead", xp: 540 }, { name: "Tech Lead", xp: 780 }, { name: "Team Multiplier", xp: 1000 }],
+  shuffleQuizzes: true,
+  widgets: {},
+  acts: {},
+  units: [
+{ id: "u1", title: "Unit 1 · The shift", name: "Think like a lead", blurb: "What changes, how to estimate, how to break work down.", badge: "Lead Mindset",
+  lessons: [
+  { id: "tl1", title: "What actually changes", sub: "From your output to the team's output", minutes: 11, goal: "Understand how a lead's job differs from a senior developer's.",
+    blocks: [
+      { t: "story", title: "The multiplier", text: [
+        "As a developer, your value is what <i>you</i> ship. As a lead, your value is what the <i>team</i> ships: a lead who writes half as much code but unblocks four people and prevents one bad design is worth far more.",
+        "The job becomes: set direction, make decisions (and write them down), remove blockers, keep quality up, grow people, and translate between the team and the business. Writing code still matters, but you take fewer critical-path tasks so you don't become the bottleneck." ] },
+      { t: "sort", id: "tl1-s1", title: "Lead behaviour or trap?", prompt: "Sort these.", buckets: ["Good lead behaviour", "Common trap"], short: ["Good", "Trap"], items: [
+        ["Taking the hardest story yourself every sprint, then being too busy to review", 1, "You become the bottleneck and nobody else grows."],
+        ["Pairing with a junior on the hard story instead", 0, "Gets it done and builds capability."],
+        ["Writing a one-page decision record after an architecture discussion", 0, "Decisions stop being re-argued."],
+        ["Rewriting a teammate's PR yourself because it's faster", 1, "Fast today, slower forever. Give feedback."],
+        ["Saying \"I don't know, let me find out\" in a meeting", 0, "Credibility comes from honesty, not from knowing everything."],
+        ["Answering every Slack question within a minute", 1, "You never get focus time and the team never learns to find answers."]],
+        explain: "Optimise for the team's throughput and growth, not your own." },
+      { t: "quiz", id: "tl1-x1", q: "Best sign that you're doing the lead job well?", options: ["You write the most code", "The team ships well and keeps improving even when you're on leave", "You attend the most meetings", "Everyone asks you everything"], answer: 1, explain: "If everything stops without you, you've built a dependency, not a team." },
+      { t: "points", items: ["Your output = the team's output.", "Stay off the critical path; pair, review, unblock.", "Write decisions down.", "Honesty beats knowing everything."] },
+      { t: "task", id: "tl1-t", text: "List what only you can do on your team today. Pick one and plan how to teach it to someone." }
+    ] },
+  { id: "tl2", title: "Estimating without lying", sub: "Ranges, risk, and saying no", minutes: 13, goal: "Give estimates that are honest and useful.",
+    blocks: [
+      { t: "story", title: "The single number trap", text: [
+        "\"How long will this take?\" \"Two weeks.\" That number becomes a promise, even though you said it in 10 seconds with half the information. Good estimates are <b>ranges with assumptions</b>: \"2–4 weeks, assuming the class society API is available; I'll know more after a 2-day spike.\"",
+        "Estimate in small pieces, include the hidden work (testing, reviews, deployment, mobile store review), and update the estimate as soon as you learn something. Bad news early is a gift; bad news late is a crisis." ] },
+      { t: "scenario", id: "tl2-c1", title: "The fixed date", prompt: "Sales promised a customer the new crew-certificate module \"by end of next month\". Your team's honest estimate is 8–10 weeks. What do you do?", choices: [
+        ["Agree and ask the team to work weekends", false, "Burnout, bugs, and next time sales promises even less realistic dates."],
+        ["Say it's impossible and refuse", false, "True but unhelpful. You've given them nothing to work with."],
+        ["Offer options: a smaller first release by the date (e.g. view + expiry alerts), the full module in 8–10 weeks, or more people with the trade-offs; ask which matters most to the customer", true, "Scope, time and people are the levers. Give the business real choices."]] },
+      { t: "match", id: "tl2-m1", title: "Hidden work people forget", prompt: "Match each piece of forgotten work to why it matters.", pairs: [["Code review and fixes", "Often 20–30% of the elapsed time"], ["Testing and bug fixing", "Rarely zero, especially across web and mobile"], ["App store review and staged rollout", "Days before all users have it"], ["Data migration", "Old data rarely fits the new model cleanly"], ["Unknowns in third-party APIs", "The biggest source of surprises"]], explain: "Make hidden work visible in the estimate." },
+      { t: "quiz", id: "tl2-x1", q: "Best way to estimate something you've never done?", options: ["Guess high", "Time-box a short spike to remove the biggest unknown, then estimate", "Refuse", "Copy last project's number"], answer: 1, explain: "Buy information cheaply before committing." },
+      { t: "points", items: ["Ranges with assumptions, not single numbers.", "Include hidden work.", "Spikes for unknowns.", "Offer scope/time/people options; share bad news early."] },
+      { t: "task", id: "tl2-t", text: "Next estimate you give: say it as a range with the two biggest assumptions." }
+    ] },
+  { id: "tl3", title: "Breaking work down", sub: "From epic to small, shippable slices", minutes: 12, goal: "Split big features into thin vertical slices.",
+    blocks: [
+      { t: "story", title: "Thin slices of cake", text: [
+        "Splitting by layer (\"backend first, then frontend, then mobile\") means nothing is usable until the end. Splitting into <b>vertical slices</b> means each piece goes through every layer and delivers something a user can try: \"view certificates (web)\", then \"expiry badge\", then \"expiry alerts email\", then \"mobile view\".",
+        "Small slices give feedback early, reduce merge pain, and make progress visible. A good story fits in a few days and has clear acceptance criteria." ] },
+      { t: "order", id: "tl3-o1", title: "Slice the certificate module", prompt: "Order these slices so each one delivers value and builds on the last.", steps: ["List certificates for one vessel (read-only, web)", "Show expiry status badges (valid / expiring / expired)", "Upload a new certificate with its document", "Daily email alert for certificates expiring in 30 days", "Mobile app: view certificates offline", "Fleet-wide expiry dashboard for superintendents"], hint: "Start with the simplest useful thing.", explain: "Users can try slice 1 within days; every slice adds visible value." },
+      { t: "sort", id: "tl3-s1", title: "Good story or too big/vague?", prompt: "Sort these.", buckets: ["Good story", "Needs splitting or clarifying"], short: ["Good", "Split"], items: [
+        ["\"Build the certificate backend\"", 1, "A layer, not a slice. Nobody can use it alone."],
+        ["\"As a superintendent I see certificates expiring in 30 days, sorted by date\" with acceptance criteria", 0, "Clear, testable, small."],
+        ["\"Improve performance\"", 1, "Which screen? From what to what?"],
+        ["\"Vessel list loads in under 1 s for 500 vessels (p95)\"", 0, "Measurable."],
+        ["\"Certificates module (all features)\"", 1, "That's an epic."]],
+        explain: "Small, vertical, testable." },
+      { t: "quiz", id: "tl3-x1", q: "Why vertical slices over horizontal layers?", options: ["Fewer meetings", "Each slice is usable and testable end to end, so feedback and risk discovery come early", "Less code", "Easier estimates only"], answer: 1, explain: "Integration problems show up in week 1, not week 8." },
+      { t: "points", items: ["Slice vertically through all layers.", "Stories: a few days, clear acceptance criteria.", "Order slices by value and risk."] },
+      { t: "task", id: "tl3-t", text: "Take the next epic on your board and split it into 4–6 vertical slices." }
+    ] }
+  ] },
+{ id: "u2", title: "Unit 2 · Technical leadership", name: "Decisions and quality", blurb: "Design docs, review culture, tech debt.", badge: "Technical Lead",
+  lessons: [
+  { id: "tl14", title: "Writing requirements and user stories", sub: "Clear enough to build, test and estimate", minutes: 13, goal: "Write stories and acceptance criteria that remove ambiguity.",
+    blocks: [
+      { t: "story", title: "Most bugs start as vague sentences", text: [
+        "\"Show expiring certificates\" sounds clear until someone asks: expiring within how many days? Which certificate types? For which users? What happens with no expiry date? A good story answers the questions a developer, tester and AI tool would otherwise guess.",
+        "A useful format: <b>As a</b> &lt;role&gt; <b>I want</b> &lt;capability&gt; <b>so that</b> &lt;value&gt;, plus <b>acceptance criteria</b> in Given/When/Then form, plus what's explicitly <b>out of scope</b>. Good criteria double as test cases and as instructions for AI coding tools." ] },
+      { t: "code", title: "A story worth building", code: `Story #4610: Expiring crew certificates on the vessel page
+
+As a crew manager
+I want to see crew certificates expiring in the next 60 days on the vessel page
+so that I can arrange renewals before the next crew change.
+
+Acceptance criteria
+- Given a vessel with crew on board,
+  when I open its page,
+  then I see certificates expiring within 60 days, soonest first, with crew name, rank, type and date.
+- Given a certificate already expired,
+  then it appears at the top in red with "Expired".
+- Given a certificate with no expiry date (e.g. some endorsements),
+  then it is not listed.
+- Given I manage only Blue Anchor vessels,
+  then I never see other companies' crew.
+- Works offline on the mobile app with last-synced data, labelled with the sync time.
+
+Out of scope: sending reminder emails (story #4611), editing certificates.
+Definition of done: tests for each criterion, API documented, reviewed, deployed to staging.`, lang: "markdown" },
+      { t: "sort", id: "tl14-s1", title: "Clear or ambiguous?", prompt: "Sort these acceptance criteria.", buckets: ["Clear", "Ambiguous"], short: ["Clear", "Ambiguous"], items: [
+        ["\"The page should be fast\"", 1, "How fast, for how much data? E.g. 'loads in under 1 s for 500 vessels (p95)'."],
+        ["\"Given no certificates expire within 60 days, then show 'Nothing expiring' \"", 0, "Testable and specific."],
+        ["\"Handle errors properly\"", 1, "Which errors, what should the user see?"],
+        ["\"Dates are shown in the user's time zone, stored in UTC\"", 0, "Removes a classic ambiguity."],
+        ["\"Works like the old system\"", 1, "Nobody remembers exactly how the old system worked."]],
+        explain: "If a tester can't write a test from it, it's not a criterion yet." },
+      { t: "quiz", id: "tl14-x1", q: "Why write 'out of scope' explicitly?", options: ["Bureaucracy", "It prevents scope creep and wrong assumptions by developers, testers and AI tools", "It's required by Azure Boards", "To make stories longer"], answer: 1, explain: "Saying what you won't do is as useful as what you will." },
+      { t: "points", items: ["As a / I want / so that.", "Given/When/Then acceptance criteria, testable and specific.", "Cover empty, error, permission, offline and time-zone cases.", "State what's out of scope; define done.", "Good stories are good prompts for AI tools."] },
+      { t: "task", id: "tl14-t", text: "Rewrite one story from your current sprint with Given/When/Then criteria and an out-of-scope line." }
+    ] },
+  { id: "tl4", title: "Design docs and decision records", sub: "Think on paper, decide once", minutes: 13, goal: "Write short design docs and ADRs that lead to good decisions.",
+    blocks: [
+      { t: "story", title: "Arguing in documents is cheaper than in code", text: [
+        "A 2-page design doc written before a big change finds problems when they cost minutes to fix, not weeks. It also lets quieter teammates contribute and gives new joiners the \"why\".",
+        "An <b>ADR</b> (Architecture Decision Record) is even shorter: one decision, its context, the options considered, and the consequences. Keep ADRs in the repo. Six months later, nobody has to guess why you picked Service Bus over Redis streams." ] },
+      { t: "code", title: "An ADR template", code: `# ADR-012: Use Azure Service Bus for ship-to-shore sync events
+
+Date: 2026-12-04  ·  Status: Accepted  ·  Deciders: Aarav, Priya, Ahmed
+
+## Context
+Vessels upload noon reports and defect reports over unreliable links.
+We need durable, ordered-per-vessel processing with retries and dead-lettering.
+
+## Options considered
+1. Azure Service Bus (sessions for per-vessel ordering)  <- chosen
+2. Redis Streams (already used for cache; we'd own durability and DLQ)
+3. Direct writes to the API (no buffering; failures lost)
+
+## Decision
+Service Bus with sessions keyed by vessel id.
+
+## Consequences
++ Managed retries, DLQ, ordering per vessel
+- New Azure cost (~estimate) and local dev needs an emulator
+- Team needs a short training on sessions`, lang: "markdown" },
+      { t: "sort", id: "tl4-s1", title: "Needs a design doc?", prompt: "Sort these changes.", buckets: ["Write a doc / ADR", "Just do it"], short: ["Doc", "Do it"], items: [
+        ["Choosing a message broker for sync", 0, "Hard to reverse, affects many teams."],
+        ["Renaming a private helper function", 1, "Trivial and reversible."],
+        ["Changing how multi-tenancy works in the database", 0, "Security and data impact."],
+        ["Adding a new field to a form", 1, "Normal story work."],
+        ["Introducing a new framework or library across the codebase", 0, "Long-term cost and learning curve."]],
+        explain: "Write when a decision is expensive to reverse or affects others." },
+      { t: "quiz", id: "tl4-x1", q: "Most important section of a design doc?", options: ["The diagram", "The options considered and why you rejected them", "The author list", "The appendix"], answer: 1, explain: "Showing alternatives proves the decision was thought through, and saves re-arguing it." },
+      { t: "points", items: ["Docs for decisions that are expensive to reverse.", "Context, options, decision, consequences.", "ADRs in the repo.", "Use Claude to challenge the draft: \"what did I miss?\""] },
+      { t: "task", id: "tl4-t", text: "Write an ADR for one decision your team made recently but never wrote down." }
+    ] },
+  { id: "tl5", title: "Review culture and standards", sub: "Fast, kind, consistent", minutes: 12, goal: "Create a review culture that's fast and raises quality.",
+    blocks: [
+      { t: "story", title: "Reviews are a team sport", text: [
+        "Slow reviews are one of the biggest drags on delivery: a PR waiting two days means context switching, bigger merges and frustration. Set an expectation (e.g. first response within half a working day) and make small PRs the norm.",
+        "Automate the boring parts (format, lint, tests) so humans review what matters: correctness, design, security, readability. Write team standards down once, instead of repeating the same comments." ] },
+      { t: "scenario", id: "tl5-c1", title: "The harsh reviewer", prompt: "A strong senior developer leaves comments like \"This is wrong. Did you even test it?\" Juniors now avoid asking him to review. What do you do?", choices: [
+        ["Ignore it; he's technically right", false, "The team learns less and hides work from the best reviewer."],
+        ["Talk to him privately: acknowledge his expertise, describe the effect with specific examples, agree on a style (explain why, suggest, label must-fix vs nit)", true, "Specific, private, about impact. Most people don't realise how they come across."],
+        ["Remove him from reviews", false, "Loses his expertise and doesn't fix anything."]] },
+      { t: "match", id: "tl5-m1", title: "Comment label → meaning", prompt: "Match each common review label.", pairs: [["must-fix / blocking", "Needs changing before merge"], ["nit", "Tiny, optional preference"], ["question", "I don't understand; please explain"], ["suggestion", "Consider this, your call"], ["praise", "This is good, keep doing it"]], explain: "Labels remove guessing about severity." },
+      { t: "quiz", id: "tl5-x1", q: "Best way to stop repeating the same review comments?", options: ["Comment louder", "Automate with lint rules or write it once in team standards", "Stop reviewing", "Reject PRs"], answer: 1, explain: "Machines enforce style; docs explain conventions." },
+      { t: "points", items: ["Agree on review response times.", "Automate style; humans review substance.", "Label severity; explain why; praise good work.", "Feedback about reviewers: private and specific."] },
+      { t: "task", id: "tl5-t", text: "Measure the average time to first review on your team's last 20 PRs." }
+    ] },
+  { id: "tl6", title: "Managing tech debt", sub: "Pay it down without stopping features", minutes: 12, goal: "Make tech debt visible and get time to fix it.",
+    blocks: [
+      { t: "story", title: "Interest payments", text: [
+        "Tech debt is like a loan: sometimes worth taking to ship faster, but the interest (slower changes, more bugs) compounds. The business can't see it, so it never gets prioritised unless you translate it into their language: time, risk and money.",
+        "Keep a debt list with impact, reserve a steady share of capacity (many teams use 15–20%), and fix debt where you're already working (the \"boy scout\" rule)." ] },
+      { t: "scenario", id: "tl6-c1", title: "Asking for time", prompt: "The sync module is fragile: every change takes 3× longer and causes production bugs. How do you ask the product owner for time?", choices: [
+        ["\"The code is ugly, we need a refactor sprint\"", false, "Sounds like a preference. No business case."],
+        ["\"Sync changes take ~3× longer and caused 4 production incidents this quarter. Two weeks of focused cleanup would cut that; here's the plan and how we'll measure it\"", true, "Time, risk and evidence, with a measurable outcome."],
+        ["Quietly refactor inside feature stories without telling anyone", false, "Estimates become unreliable and trust drops."]] },
+      { t: "sort", id: "tl6-s1", title: "Fix now or log it?", prompt: "Sort these.", buckets: ["Fix now", "Log and schedule"], short: ["Now", "Later"], items: [
+        ["A security vulnerability in an auth library", 0, "Risk is too high to wait."],
+        ["Confusing variable names in the file you're editing", 0, "Boy scout rule: cheap and local."],
+        ["Migrating the whole app to a new state library", 1, "Big. Plan it."],
+        ["Flaky test that fails 1 in 5 runs and blocks merges", 0, "It's costing the whole team every day."],
+        ["An old module nobody has touched in two years", 1, "Low interest: leave it unless you need to change it."]],
+        explain: "Prioritise debt by the interest it charges, not by ugliness." },
+      { t: "quiz", id: "tl6-x1", q: "Which debt deserves attention first?", options: ["The ugliest code", "Code that's changed often and causes slowdowns or incidents", "The oldest code", "Code written by others"], answer: 1, explain: "High change frequency × high pain = high interest." },
+      { t: "points", items: ["Translate debt into time, risk and money.", "Keep a visible debt list; reserve steady capacity.", "Boy scout rule for small fixes.", "Prioritise by interest, not by taste."] },
+      { t: "task", id: "tl6-t", text: "Start a tech debt list with 5 items, each with its cost in time or incidents." }
+    ] }
+  ] },
+{ id: "u3", title: "Unit 3 · People", name: "Grow and align people", blurb: "Mentoring, feedback, delegation, meetings, stakeholders.", badge: "People Lead",
+  lessons: [
+  { id: "tl7", title: "Mentoring and feedback", sub: "Helping people grow", minutes: 13, goal: "Give feedback that lands, and mentor without taking over.",
+    blocks: [
+      { t: "story", title: "Ask before you tell", text: [
+        "Good mentors ask questions first (\"what have you tried? what do you think is happening?\") so people learn to solve problems, not just get answers. Then they share how they'd think about it.",
+        "For feedback, a simple structure works: <b>Situation, Behaviour, Impact</b>, then a request or question. Specific, about behaviour not personality, soon after it happens, and in private for criticism." ] },
+      { t: "sort", id: "tl7-s1", title: "Good feedback or not?", prompt: "Sort these.", buckets: ["Good feedback", "Poor feedback"], short: ["Good", "Poor"], items: [
+        ["\"In yesterday's demo (S), you explained the sync conflict rules with a diagram (B); the customer understood straight away (I). Can you do that for the release notes too?\"", 0, "Specific and actionable praise."],
+        ["\"You're careless.\"", 1, "Labels the person, gives nothing to act on."],
+        ["\"In the last two PRs (S), tests were missing for the error paths (B), and one bug reached staging (I). What would help you remember?\"", 0, "Specific, about behaviour, invites a conversation."],
+        ["Saving all feedback for the yearly review", 1, "Too late to be useful, and a nasty surprise."],
+        ["Criticising someone's code in the team channel", 1, "Criticism in private; praise can be public."]],
+        explain: "Specific, timely, behavioural, private for criticism." },
+      { t: "scenario", id: "tl7-c1", title: "The stuck junior", prompt: "A junior has been stuck on a bug for a day and hasn't asked for help. What's best?", choices: [
+        ["Take the ticket and fix it yourself", false, "Fast, but they learn nothing and feel worse."],
+        ["Sit with them: ask what they've tried, guide with questions, debug together; afterwards agree that being stuck for 1–2 hours means ask", true, "Solves it, teaches debugging, and sets a healthy norm."],
+        ["Wait; they need to struggle", false, "A day of silent struggle is waste, not learning."]] },
+      { t: "quiz", id: "tl7-x1", q: "SBI stands for…", options: ["Start, Build, Improve", "Situation, Behaviour, Impact", "Sprint, Backlog, Iteration", "Speak, Breathe, Ignore"], answer: 1, explain: "A simple way to keep feedback specific." },
+      { t: "points", items: ["Mentor with questions first.", "Feedback: Situation, Behaviour, Impact, then a request.", "Often, specific, private for criticism.", "Set a \"stuck for 1–2 hours → ask\" norm."] },
+      { t: "task", id: "tl7-t", text: "Give one piece of specific positive feedback this week using SBI." }
+    ] },
+  { id: "tl8", title: "Delegation", sub: "Give away work, keep the outcome", minutes: 11, goal: "Delegate in a way that grows people and still gets results.",
+    blocks: [
+      { t: "story", title: "Hand over the problem, not the steps", text: [
+        "Delegating only easy tasks keeps the team junior. Delegating hard things with no support sets people up to fail. Match the level of support to the person: step-by-step for someone new, the goal and constraints for someone experienced.",
+        "Be clear on the <b>outcome</b>, the <b>constraints</b> (deadline, budget, must-use), <b>decision rights</b> (what they can decide alone) and <b>check-in points</b>. Then resist taking it back at the first wobble." ] },
+      { t: "match", id: "tl8-m1", title: "Person → how to delegate", prompt: "Match each.", pairs: [["New joiner, first story", "Clear steps, pair on the first part, frequent check-ins"], ["Mid-level dev, new area", "Goal + constraints, a short design chat before coding"], ["Senior dev", "The problem and the outcome; they decide how"], ["Someone who missed the last deadline", "Smaller milestones with earlier check-ins"]], explain: "Same task, different support." },
+      { t: "quiz", id: "tl8-x1", q: "The delegated design isn't how you'd do it, but it works and meets the constraints. You…", options: ["Rewrite it your way", "Let it go, maybe share your idea as an optional suggestion", "Reject it", "Escalate"], answer: 1, explain: "\"Different\" isn't \"wrong\". Ownership grows when decisions stick." },
+      { t: "points", items: ["Delegate outcomes, not steps (adjust to experience).", "Clear constraints, decision rights and check-ins.", "Don't take it back at the first wobble."] },
+      { t: "task", id: "tl8-t", text: "Delegate one thing you usually do yourself, with outcome, constraints and a check-in date." }
+    ] },
+  { id: "tl9", title: "Meetings that work", sub: "Stand-ups, refinement, retros", minutes: 11, goal: "Run team rituals that are short and useful.",
+    blocks: [
+      { t: "story", title: "Every meeting needs a job", text: [
+        "Bad meetings drain a team: status updates that could be a message, refinement where nobody read the story, retros where nothing changes. Each meeting needs a purpose, the right people, and an outcome.",
+        "Stand-up: focus on the board and blockers, not a round of reports. Refinement: stories prepared beforehand. Retro: pick one or two actions with owners, and check them at the next retro." ] },
+      { t: "sort", id: "tl9-s1", title: "Useful or waste?", prompt: "Sort these meeting habits.", buckets: ["Useful", "Waste"], short: ["Useful", "Waste"], items: [
+        ["Stand-up walks the board right to left: what's closest to done?", 0, "Focuses on finishing, surfaces blockers."],
+        ["Each person reads out yesterday's tasks for 3 minutes", 1, "Status theatre. Put it on the board."],
+        ["Retro ends with 1–2 actions, each with an owner", 0, "Change actually happens."],
+        ["Retro produces 15 action items nobody owns", 1, "Nothing changes."],
+        ["Technical deep-dive in stand-up with 8 people listening", 1, "Take it offline with the 2 people involved."],
+        ["Meeting with no agenda gets declined or turned into a message", 0, "Protects focus time."]],
+        explain: "Short, purposeful, with outcomes." },
+      { t: "quiz", id: "tl9-x1", q: "Retro actions keep being forgotten. Fix?", options: ["Longer retros", "Fewer actions, each with an owner, reviewed at the start of the next retro", "Cancel retros", "More action items"], answer: 1, explain: "Close the loop." },
+      { t: "points", items: ["Every meeting has a purpose and an outcome.", "Stand-up: board + blockers.", "Retros: 1–2 owned actions, followed up.", "Protect focus time."] },
+      { t: "task", id: "tl9-t", text: "Suggest one change to your next stand-up or retro and see if it helps." }
+    ] },
+  { id: "tl10", title: "Talking to the business", sub: "Stakeholders, trade-offs, saying no", minutes: 12, goal: "Explain technical issues in business terms and manage expectations.",
+    blocks: [
+      { t: "story", title: "Translate, don't lecture", text: [
+        "Product owners, sales and customers don't care about Kafka vs Service Bus. They care about: when, how much, how risky, and what they get. Lead with the outcome, then the trade-offs, then (only if asked) the technical detail.",
+        "Saying no is part of the job. Better: \"yes, if…\" (\"yes, if we move the reporting feature to next month\"). Always offer options." ] },
+      { t: "match", id: "tl10-m1", title: "Tech-speak → business-speak", prompt: "Match each technical statement to how you'd say it to the business.", pairs: [["\"We have N+1 queries in the vessel API\"", "The fleet screen takes 8 s for big customers; a 3-day fix gets it under 1 s"], ["\"No integration tests on sync\"", "Sync changes carry a high risk of bugs at sea; we'd like 1 week to add safety checks"], ["\"We must upgrade Angular two majors\"", "We're losing security fixes; staying put raises risk each month"], ["\"Our deploys are manual\"", "Each release costs half a day and sometimes fails; automation saves ~4 days a month"]], explain: "Time, money, risk, customer impact." },
+      { t: "scenario", id: "tl10-c1", title: "The 'small' request", prompt: "A product owner asks, the day before release: \"Can you just add export to Excel? It's small.\" It isn't (permissions, big data, mobile). Your answer?", choices: [
+        ["\"Sure\" and work late", false, "Risky release, and \"small\" requests keep coming."],
+        ["\"No\"", false, "Closes the conversation without understanding the need."],
+        ["Ask what problem the export solves, explain what it really involves, and offer options: a CSV of the current page now, or the proper export next sprint", true, "Understand the need, show the real cost, give choices."]] },
+      { t: "quiz", id: "tl10-x1", q: "Structure for explaining a technical problem to a manager?", options: ["Start with the architecture", "Impact first, then options with trade-offs, then a recommendation", "Only details", "Send the stack trace"], answer: 1, explain: "Bottom line first." },
+      { t: "points", items: ["Impact first: time, money, risk, customers.", "\"Yes, if…\" instead of a flat no.", "Always offer options and a recommendation.", "Ask what problem a request solves."] },
+      { t: "task", id: "tl10-t", text: "Rewrite one current technical concern of yours as a 3-sentence business message." }
+    ] }
+  ] },
+{ id: "u4", title: "Unit 4 · Delivery and growth", name: "Lead through hard moments", blurb: "Incidents, interviews, leading with AI, capstone.", badge: "Team Multiplier",
+  lessons: [
+  { id: "tl11", title: "Leading an incident", sub: "Calm, roles, blameless postmortems", minutes: 12, goal: "Coordinate an incident and learn from it without blame.",
+    blocks: [
+      { t: "story", title: "The calm person in the room", text: [
+        "When production breaks, the most useful person isn't always the best debugger. It's the one who organises: an <b>incident lead</b> who coordinates, someone who investigates, someone who communicates with users and management. Restore service first (rollback, flag off), find the root cause after.",
+        "Then a <b>blameless postmortem</b>: what happened, why the system allowed it, and what changes make it less likely or less harmful. People who fear blame hide information, and then the same incident happens again." ] },
+      { t: "order", id: "tl11-o1", title: "Incident flow", prompt: "Put these in order.", steps: ["Acknowledge and declare an incident; open a channel", "Assign roles: lead, investigator, communicator", "Assess impact (who, how many, since when)", "Mitigate: roll back, turn off the flag, scale up", "Communicate status at regular intervals", "Confirm recovery; close the incident", "Blameless postmortem within a few days, with owned actions"], hint: "Organise, contain, communicate, then learn.", explain: "Mitigation before root cause; learning after." },
+      { t: "sort", id: "tl11-s1", title: "Blameless or blaming?", prompt: "Sort these postmortem statements.", buckets: ["Blameless", "Blaming"], short: ["Blameless", "Blaming"], items: [
+        ["\"Ravi deployed a broken migration.\"", 1, "Names a person, teaches nothing."],
+        ["\"The migration ran without a staging step because the pipeline allowed skipping it.\"", 0, "Finds the system gap."],
+        ["\"Alerts fired 40 minutes after errors started; we'll add an error-rate alert.\"", 0, "Concrete improvement."],
+        ["\"People need to be more careful.\"", 1, "Not an action."]],
+        explain: "Ask \"how did the system let this happen?\", not \"who did it?\"" },
+      { t: "quiz", id: "tl11-x1", q: "First priority during an incident?", options: ["Find the root cause", "Restore service for users (mitigate)", "Write the postmortem", "Find who caused it"], answer: 1, explain: "Stop the bleeding first." },
+      { t: "points", items: ["Roles: lead, investigator, communicator.", "Mitigate first, root cause later.", "Regular status updates.", "Blameless postmortems with owned actions."] },
+      { t: "task", id: "tl11-t", text: "Write a one-page incident checklist for your team (roles, channel, rollback steps)." }
+    ] },
+  { id: "tl12", title: "Interviewing and leading with AI", sub: "Hiring well, using AI well", minutes: 13, goal: "Run fair technical interviews and set healthy AI practices for the team.",
+    blocks: [
+      { t: "story", title: "Two lead jobs that are changing fast", text: [
+        "<b>Interviewing:</b> use a structured process (same questions, a scoring rubric, written notes before discussing) so decisions are fair and comparable. Prefer realistic tasks (debug this, review this PR, design this small feature) over puzzles. In the AI era, test judgment: can they spot what's wrong in AI-generated code?",
+        "<b>Leading with AI:</b> AI assistants make the team faster, but only with guard rails. Agree on what goes into prompts (no secrets, no customer personal data), keep human review for every change, keep a shared CLAUDE.md / prompt library, and make sure juniors still learn the fundamentals." ] },
+      { t: "sort", id: "tl12-s1", title: "Good practice or risk?", prompt: "Sort these.", buckets: ["Good practice", "Risk"], short: ["Good", "Risk"], items: [
+        ["Interview task: review a PR with 4 planted bugs (some AI-generated)", 0, "Tests real judgment."],
+        ["Deciding on a candidate based on \"gut feeling\" in a hallway chat", 1, "Inconsistent and biased."],
+        ["Scoring rubric written before the interviews", 0, "Fair comparisons."],
+        ["Team shares a CLAUDE.md with conventions and commands", 0, "Consistent AI output across the team."],
+        ["Pasting production customer data into an AI tool to debug", 1, "Data protection risk. Use synthetic or masked data."],
+        ["Merging AI-generated code without review because \"the AI tested it\"", 1, "Same review standard for all code."]],
+        explain: "Structure for interviews; guard rails for AI." },
+      { t: "scenario", id: "tl12-c1", title: "The junior who only prompts", prompt: "A junior ships quickly with AI but can't explain their own PRs and struggles when the AI is wrong. What do you do?", choices: [
+        ["Ban AI for juniors", false, "They'll fall behind on a tool everyone uses."],
+        ["Keep AI, but require them to explain each PR in their own words, do some tasks without AI as practice, and pair on debugging", true, "Use the tool, but build the understanding that lets them judge it."],
+        ["Nothing: output is output", false, "They'll hit a ceiling, and risky code will slip through."]] },
+      { t: "quiz", id: "tl12-x1", q: "Most predictive interview format for a developer role?", options: ["Brain teasers", "A realistic work-sample task with a structured rubric", "Unstructured chat", "Trivia about syntax"], answer: 1, explain: "Close to the real job, scored consistently." },
+      { t: "points", items: ["Structured interviews: same questions, rubric, notes first.", "Realistic tasks; test judgment of AI output.", "AI guard rails: no secrets/personal data, human review, shared conventions.", "Make sure juniors still learn fundamentals."] },
+      { t: "task", id: "tl12-t", text: "Draft a team AI usage guideline: 5 rules on one page." }
+    ] },
+  { id: "tl13", title: "Capstone: your 90-day lead plan", sub: "Put it into practice", minutes: 20, goal: "Write and start a 90-day plan for acting as a lead.",
+    blocks: [
+      { t: "story", title: "Your plan", text: ["Whether or not you have the title yet, you can start doing the job. Write a 90-day plan: what you'll learn, what you'll improve for the team, and how you'll know it worked. Share it with your manager; it's also a strong case for growth." ] },
+      { t: "order", id: "tl13-o1", title: "A 90-day plan shape", prompt: "Order the phases.", steps: ["Days 1–30: listen and learn: 1:1s with each teammate, map pain points, measure review time and deploy frequency", "Write down the top 3 problems with evidence; agree priorities with your manager", "Days 31–60: fix one process problem (e.g. review speed) and one technical one (e.g. flaky tests)", "Start writing ADRs and a team standards page", "Days 61–90: delegate one area fully; mentor one person with a growth goal", "Review the numbers again and share results"], hint: "Listen, decide, improve, multiply.", explain: "Evidence first earns the trust to change things." },
+      { t: "task", id: "tl13-t1", text: "Write your 90-day plan (one page). Ask Claude to challenge it." },
+      { t: "task", id: "tl13-t2", text: "Share it with your manager and agree how you'll measure success." },
+      { t: "task", id: "tl13-t3", text: "Do the first step this week: schedule 1:1s or measure one metric." },
+      { t: "quiz", id: "tl13-x1", q: "Why start with listening rather than changing things?", options: ["Politeness only", "You find the real problems and earn the trust needed to change them", "To delay work", "It's required by HR"], answer: 1, explain: "Changes without context and trust get resisted." },
+      { t: "points", items: ["Listen → prioritise with evidence → improve → delegate and mentor.", "Measure before and after.", "Then take the Final exam tab."] }
+    ] }
+  ] }
+  ]
+};
+
+COURSE.exam = { title: "Tech Lead Track final exam", pass: 80, questions: [
+  { topic: "Role", q: "A lead's value is mainly…", options: ["Personal lines of code", "The team's output and growth", "Number of meetings", "Knowing everything"], answer: 1, explain: "Multiplier, not adder." },
+  { topic: "Role", q: "You keep taking the hardest stories and reviews pile up. Better?", options: ["Work weekends", "Pair on hard stories and keep time for reviews and unblocking", "Stop reviewing", "Hire more"], answer: 1, explain: "Stay off the critical path." },
+  { topic: "Estimation", q: "A good estimate looks like…", options: ["\"Two weeks\"", "\"2–4 weeks, assuming X; we'll know more after a 2-day spike\"", "\"It depends\"", "\"Soon\""], answer: 1, explain: "Range + assumptions." },
+  { topic: "Estimation", q: "A promised date is unrealistic. Best response?", options: ["Accept and crunch", "Offer options: smaller scope by the date, full scope later, or more people with trade-offs", "Refuse", "Stay silent"], answer: 1, explain: "Scope, time, people." },
+  { topic: "Breakdown", q: "Vertical slices mean…", options: ["Backend first, then frontend", "Each story goes through all layers and delivers something usable", "Splitting by developer", "One big release"], answer: 1, explain: "Early feedback." },
+  { topic: "Design docs", q: "When is a design doc worth it?", options: ["Every change", "Decisions expensive to reverse or affecting others", "Never", "Only for UI"], answer: 1, explain: "Cheap thinking before costly code." },
+  { topic: "Design docs", q: "Most valuable part of an ADR?", options: ["Date", "Options considered and why", "Author", "Formatting"], answer: 1, explain: "Stops re-arguing." },
+  { topic: "Reviews", q: "Stop repeating the same style comments by…", options: ["Commenting louder", "Automating with lint/format and documenting standards", "Rejecting PRs", "Skipping review"], answer: 1, explain: "Machines enforce style." },
+  { topic: "Reviews", q: "A reviewer is harsh and juniors avoid him. You…", options: ["Ignore it", "Give private, specific feedback about the impact and agree on a style", "Remove him", "Publicly criticise him"], answer: 1, explain: "Private and specific." },
+  { topic: "Tech debt", q: "Best way to get time for tech debt?", options: ["\"The code is ugly\"", "Show its cost in time, incidents or money, with a plan and a measure", "Hide refactors in stories", "Wait"], answer: 1, explain: "Business language." },
+  { topic: "Tech debt", q: "Which debt first?", options: ["Ugliest code", "Code changed often that causes slowdowns or incidents", "Oldest code", "Random"], answer: 1, explain: "Highest interest." },
+  { topic: "Feedback", q: "SBI stands for…", options: ["Situation, Behaviour, Impact", "Sprint, Backlog, Issue", "Start, Build, Iterate", "Speak, Be, Inspire"], answer: 0, explain: "Keeps feedback specific." },
+  { topic: "Mentoring", q: "A junior has been stuck all day. Best?", options: ["Fix it yourself", "Debug together with questions; set a 'stuck 1–2 h → ask' norm", "Let them struggle", "Reassign the ticket"], answer: 1, explain: "Teach and set a norm." },
+  { topic: "Delegation", q: "Delegating to a senior developer means giving…", options: ["Step-by-step instructions", "The problem, outcome and constraints; they choose how", "Nothing", "Only easy tasks"], answer: 1, explain: "Match support to experience." },
+  { topic: "Meetings", q: "Retro actions keep getting forgotten. Fix?", options: ["More actions", "1–2 actions with owners, checked next retro", "Longer retros", "Cancel retros"], answer: 1, explain: "Close the loop." },
+  { topic: "Stakeholders", q: "Explaining a technical problem to a manager, start with…", options: ["Architecture", "Impact on time, money, risk or customers", "Code snippets", "Jargon"], answer: 1, explain: "Bottom line first." },
+  { topic: "Stakeholders", q: "A 'small' last-minute request isn't small. You…", options: ["Say yes and crunch", "Ask the real need, explain cost, offer options", "Say no flatly", "Ignore it"], answer: 1, explain: "Understand and offer choices." },
+  { topic: "Incidents", q: "First priority in an incident?", options: ["Root cause", "Restore service (mitigate)", "Postmortem", "Blame"], answer: 1, explain: "Stop the bleeding." },
+  { topic: "Incidents", q: "A blameless postmortem asks…", options: ["Who did it?", "How did the system allow this, and what will we change?", "Who to fire?", "Nothing"], answer: 1, explain: "Fix systems." },
+  { topic: "Hiring", q: "Most predictive interview?", options: ["Brain teasers", "Realistic work sample + structured rubric", "Unstructured chat", "Syntax trivia"], answer: 1, explain: "Close to the real job." },
+  { topic: "AI", q: "Healthy team AI rule?", options: ["Paste customer data to debug faster", "Same human review for AI-generated code; no secrets or personal data in prompts", "Merge AI code without review", "Ban AI"], answer: 1, explain: "Guard rails." },
+  { topic: "AI", q: "A junior can't explain their AI-written PRs. You…", options: ["Ban AI", "Require explanations, some no-AI practice, and pair on debugging", "Ignore", "Fire them"], answer: 1, explain: "Build understanding." },
+  { topic: "Plan", q: "First 30 days as a new lead should focus on…", options: ["Rewriting the architecture", "Listening, 1:1s, measuring and finding the real problems", "Changing every process", "Hiring"], answer: 1, explain: "Evidence and trust first." },
+  { topic: "Role", q: "\"I don't know, I'll find out\" from a lead is…", options: ["Weak", "Honest and builds trust", "Unprofessional", "Forbidden"], answer: 1, explain: "Credibility through honesty." },
+  { topic: "Metrics", q: "Use team delivery metrics to…", options: ["Rank individuals", "Find bottlenecks and check whether changes helped", "Set bonuses", "Nothing"], answer: 1, explain: "Improve the system." },
+  { topic: "Requirements", q: "Which acceptance criterion is testable?", options: ["The page should be fast", "Given no certificates expire in 60 days, then show 'Nothing expiring'", "Handle errors properly", "Works like the old system"], answer: 1, explain: "Specific and checkable." }
+] };
+
+/* ================= Course engine (shared) ================= */
+const root = document.getElementById("root");
+if (COURSE.accent) {
+  const r = document.documentElement.style;
+  r.setProperty("--course-accent", COURSE.accent[0]); r.setProperty("--course-accent-soft", COURSE.accent[1]);
+  r.setProperty("--course-accent-dark", COURSE.accent[2]); r.setProperty("--course-accent-soft-dark", COURSE.accent[3]);
+}
+
+/* ---------- state ---------- */
+let S;
+try { S = JSON.parse(document.getElementById("state").textContent); } catch (e) { S = {}; }
+const DEFAULTS = { v: 2, quiz: {}, solved: {}, done: {}, tasks: {}, review: {}, exam: {}, updatedAt: 0 };
+S = Object.assign({}, DEFAULTS, COURSE.stateDefaults || {}, S);
+["quiz", "solved", "done", "tasks", "review", "exam"].forEach(function (k) { if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
+const LS_KEY = COURSE.key + "-state";
+const VIEW_KEY = COURSE.key + "-view";
+function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} }
+try {
+  const local = JSON.parse(lsGet(LS_KEY) || "null");
+  if (local && local.updatedAt > S.updatedAt) S = Object.assign(S, local);
+} catch (e) {}
+
+let view = { tab: "course", route: "home" };
+try { const sv = JSON.parse(ssGet(VIEW_KEY) || lsGet(VIEW_KEY) || "null"); if (sv) view = Object.assign(view, sv); } catch (e) {}
+readHash();
+function readHash() {
+  const h = location.hash || "";
+  let m;
+  if ((m = /^#lesson-([a-z0-9-]+)$/.exec(h))) { view.tab = "course"; view.route = m[1]; }
+  else if ((m = /^#tab-([a-z0-9-]+)$/.exec(h))) { view.tab = m[1]; }
+  else if (h === "#home") { view.tab = "course"; view.route = "home"; }
+}
+const ui = {};
+
+/* ---------- helpers ---------- */
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function codeHtml(src) {
+  return esc(src).split("\n").map(function (line) {
+    if (/^\s*(--|\/\/|#)\s/.test(line) || /^\s*(--|\/\/)$/.test(line)) return '<span class="cm">' + line + "</span>";
+    const m = /^(.*?)(\s+(?:--|\/\/)\s.*)$/.exec(line);
+    if (m && !/['"][^'"]*$/.test(m[1])) return m[1] + '<span class="cm">' + m[2] + "</span>";
+    return line;
+  }).join("\n");
+}
+function codeBlock(src, lang) {
+  return '<div class="code"><span class="lang">' + esc(lang || "") + '</span><button class="copy" type="button" data-act="copy">Copy</button><pre><code>' + codeHtml(src) + "</code></pre></div>";
+}
+function today() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function seedShuffle(arr, seedStr) {
+  let seed = 0; for (let i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) >>> 0; const j = seed % (i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  // never start already solved
+  if (a.every(function (v, i) { return v === arr[i]; }) && a.length > 1) { const t = a[0]; a[0] = a[1]; a[1] = t; }
+  return a;
+}
+function allLessons() { return COURSE.units.reduce(function (a, u) { return a.concat(u.lessons.map(function (l) { l.unit = u; return l; })); }, []); }
+const LESSONS = allLessons();
+logActivity(Object.keys(S.done).map(function (k) { return S.done[k]; }).concat(S.exam && S.exam.date ? [S.exam.date] : []));
+/* Vary answer positions: stable per block id. Exams always; lesson quizzes/scenarios when the course opts in.
+   Answers already stored under the old order are converted once, so progress and XP stay correct. */
+function permFor(n, id) {
+  let sd = 0; for (let i = 0; i < id.length; i++) sd = (sd * 31 + id.charCodeAt(i)) >>> 0;
+  const a = []; for (let i = 0; i < n; i++) a.push(i);
+  for (let i = n - 1; i > 0; i--) { sd = (sd * 1103515245 + 12345) >>> 0; const j = Math.floor((sd / 4294967296) * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+if (COURSE.exam) COURSE.exam.questions.forEach(function (q, qi) {
+  const p = permFor(q.options.length, "exam-" + COURSE.key + "-" + qi), o = q.options;
+  q.options = p.map(function (i) { return o[i]; }); q.answer = p.indexOf(q.answer);
+});
+if (COURSE.shuffleQuizzes) {
+  const migrate = !S.quizOrder;
+  LESSONS.forEach(function (l) { l.blocks.forEach(function (b) {
+    if (b.t === "quiz") {
+      const p = permFor(b.options.length, b.id), o = b.options;
+      b.options = p.map(function (i) { return o[i]; }); b.answer = p.indexOf(b.answer);
+      if (migrate && S.quiz[b.id] !== undefined) S.quiz[b.id] = p.indexOf(S.quiz[b.id]);
+    } else if (b.t === "scenario") {
+      const p = permFor(b.choices.length, b.id), c = b.choices;
+      b.choices = p.map(function (i) { return c[i]; });
+    }
+  }); });
+  if (migrate) { S.quizOrder = 1; lsSet(LS_KEY, JSON.stringify(S)); }
+}
+function findLesson(id) { return LESSONS.find(function (l) { return l.id === id; }); }
+function gameBlocks(l) { return l.blocks.filter(function (b) { return b.id && b.t !== "quiz" && b.t !== "task"; }); }
+function quizBlocks(l) { return l.blocks.filter(function (b) { return b.t === "quiz"; }); }
+
+/* ---------- XP & levels ---------- */
+function xpTotal() {
+  let x = 0;
+  LESSONS.forEach(function (l) {
+    l.blocks.forEach(function (b) {
+      if (b.t === "quiz" && S.quiz[b.id] === b.answer) x += 10;
+      else if (b.t === "task" && S.tasks[b.id]) x += 5;
+      else if (b.id && S.solved[b.id]) x += 20;
+    });
+    if (S.done[l.id]) x += 30;
+  });
+  Object.keys(S.review).forEach(function (k) { x += 2 * Math.min(5, S.review[k].hits || 0); });
+  if (COURSE.exam && S.exam.best >= (COURSE.exam.pass || 80)) x += 50;
+  if (COURSE.xpExtra) x += COURSE.xpExtra(S);
+  return x;
+}
+function levelInfo(x) {
+  const L = COURSE.levels;
+  let i = 0;
+  while (i + 1 < L.length && x >= L[i + 1].xp) i++;
+  const cur = L[i], next = L[i + 1];
+  return { n: i + 1, name: cur.name, cur: cur.xp, next: next ? next.xp : null, nextName: next ? next.name : null };
+}
+
+/* ---------- saving ---------- */
+let artifactApi = null, saveMode = "local", saveTimer = null, saveStatus = "idle";
+function persistView() { const v = JSON.stringify({ tab: view.tab, route: view.route, scrollY: view.scrollY }); ssSet(VIEW_KEY, v); lsSet(VIEW_KEY, v); }
+function buildDocument() {
+  const json = JSON.stringify(S).replace(/</g, "\\u003c");
+  return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n" + COURSE.head +
+    "\n<style id=\"css\">" + document.getElementById("css").textContent + "</style>\n</head>\n<body>\n<div id=\"root\"></div>\n" +
+    "<script id=\"state\" type=\"application/json\">" + json + "<\/script>\n" +
+    "<script id=\"app\">" + document.getElementById("app").textContent + "<\/script>\n</body>\n</html>\n";
+}
+/* Shared study activity across all courses (same browser + address): { "YYYY-MM-DD": actions }. Feeds the home page streak. */
+function logActivity(seedDays) {
+  try {
+    const act = JSON.parse(lsGet("upskill-activity") || "{}");
+    if (seedDays) seedDays.forEach(function (d) { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && !act[d]) act[d] = 1; });
+    else act[today()] = (act[today()] || 0) + 1;
+    const keys = Object.keys(act).sort(); while (keys.length > 400) delete act[keys.shift()];
+    lsSet("upskill-activity", JSON.stringify(act));
+  } catch (e) {}
+}
+function changed() {
+  S.updatedAt = Date.now();
+  logActivity();
+  lsSet(LS_KEY, JSON.stringify(S));
+  if (saveMode !== "page") { renderSave(); return; }
+  saveStatus = "pending"; renderSave();
+  schedule();
+}
+function schedule() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 4000); }
+function bump() { if (saveStatus === "pending") schedule(); }
+document.addEventListener("pointerdown", bump, true);
+document.addEventListener("keydown", bump, true);
+function flush() {
+  if (!artifactApi) return;
+  saveStatus = "saving"; renderSave();
+  view.scrollY = window.scrollY; persistView();
+  Promise.resolve().then(function () { return artifactApi.publish(buildDocument()); })
+    .then(function () { saveStatus = "saved"; renderSave(); })
+    .catch(function (err) {
+      const code = String(err && (err.code || err.name || err.message) || "");
+      if (/not_granted|not_writer/.test(code)) saveMode = "local";
+      saveStatus = "error"; renderSave();
+    });
+}
+function renderSave() {
+  const el = document.getElementById("save");
+  if (!el) return;
+  let cls = "save", txt;
+  if (saveMode === "page") {
+    if (saveStatus === "pending" || saveStatus === "saving") { cls += " busy"; txt = "Saving your progress…"; }
+    else if (saveStatus === "error") txt = "Couldn't save to the page; kept in this browser";
+    else { cls += " ok"; txt = "Progress saved to this page"; }
+  } else txt = "Progress saves in this browser";
+  el.className = cls;
+  el.innerHTML = '<span class="dot"></span>' + esc(txt);
+}
+
+/* ---------- block renderers ---------- */
+const R = {};
+R.story = function (b) {
+  return '<section class="card story"><span class="tag">' + esc(b.tag || "Story time") + "</span>" + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") +
+    '<div class="prose">' + b.text.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div></section>";
+};
+R.text = function (b) {
+  return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + '<div class="prose">' + b.text.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>" +
+    (b.code ? codeBlock(b.code, b.lang) : "") + (b.after ? '<div class="prose">' + b.after.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>" : "") + "</section>";
+};
+R.points = function (b) {
+  return '<section class="card points"><h3>' + esc(b.title || "Remember this") + "</h3><ul>" + b.items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul></section>";
+};
+R.tip = function (b) { return '<section class="card tip"><p><b>' + esc(b.label || "Pro tip") + ":</b> " + b.text + "</p></section>"; };
+R.code = function (b) { return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + (b.before ? "<p>" + b.before + "</p>" : "") + codeBlock(b.code, b.lang) + (b.note ? "<p class=\"muted\">" + b.note + "</p>" : "") + "</section>"; };
+R.table = function (b) {
+  return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + '<div class="scroll-x"><table class="tt"><thead><tr>' + b.head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") +
+    "</tr></thead><tbody>" + b.rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div></section>";
+};
+R.task = function (b) {
+  const on = !!S.tasks[b.id];
+  return '<section class="card"><span class="eyebrow">Try it for real · +5 XP</span><label class="task"><input type="checkbox" data-act="task" data-id="' + b.id + '" id="task-' + b.id + '"' + (on ? " checked" : "") + "><span>" + b.text + "</span></label></section>";
+};
+function gameShell(b, kind, inner) {
+  const solved = !!S.solved[b.id];
+  return '<section class="card game' + (solved ? " solved" : "") + '" id="g-' + b.id + '"><div class="gh"><span class="kind">' + esc(kind) + '</span><span class="pill' + (solved ? " good" : " gold") + '">' + (solved ? "Solved · +20 XP" : "+20 XP") + "</span></div>" +
+    (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + (b.prompt ? "<p>" + b.prompt + "</p>" : "") + inner + "</section>";
+}
+R.quiz = function (b) {
+  const chosen = S.quiz[b.id];
+  const answered = chosen !== undefined;
+  let h = '<section class="card game' + (answered && chosen === b.answer ? " solved" : "") + '" id="g-' + b.id + '"><div class="gh"><span class="kind">Quick quiz</span><span class="pill' + (answered ? (chosen === b.answer ? " good" : "") : " gold") + '">' +
+    (answered ? (chosen === b.answer ? "Correct · +10 XP" : "Answered") : "+10 XP · first try counts") + "</span></div><h3>" + b.q + '</h3><div class="opts">';
+  b.options.forEach(function (o, i) {
+    let cls = "opt";
+    if (answered) { if (i === b.answer) cls += " right"; else if (i === chosen) cls += " wrong"; }
+    h += '<button type="button" class="' + cls + '" data-act="quiz" data-id="' + b.id + '" data-i="' + i + '"' + (answered ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+  });
+  h += "</div>";
+  if (answered) h += '<div class="fb ' + (chosen === b.answer ? "good" : "bad") + '"><p><b>' + (chosen === b.answer ? pick(["Nice!", "Exactly.", "Spot on.", "You got it."], b.id) : "Not quite.") + "</b> " + b.explain + "</p></div>";
+  return h + "</section>";
+};
+function pick(arr, seed) { let n = 0; for (let i = 0; i < seed.length; i++) n += seed.charCodeAt(i); return arr[n % arr.length]; }
+
+R.sort = function (b) {
+  const st = ui[b.id] = ui[b.id] || { place: {}, checked: false };
+  const solved = !!S.solved[b.id];
+  let inner = '<div class="sortboard" style="--cols:' + b.buckets.length + '">';
+  b.buckets.forEach(function (name, bi) {
+    inner += '<div class="bucket"><h4>' + esc(name) + "</h4>";
+    b.items.forEach(function (it, ii) {
+      const placed = solved ? it[1] : st.place[ii];
+      if (placed !== bi) return;
+      let cls = "chipitem";
+      if (solved || st.checked) cls += (it[1] === bi ? " right" : " wrong");
+      inner += '<div class="' + cls + '"><span>' + it[0] + "</span>" + (!solved ? '<button type="button" class="mini" data-act="sort-undo" data-id="' + b.id + '" data-i="' + ii + '">↩</button>' : "") + "</div>";
+    });
+    inner += "</div>";
+  });
+  inner += "</div>";
+  if (!solved) {
+    const left = b.items.map(function (it, ii) { return ii; }).filter(function (ii) { return st.place[ii] === undefined; });
+    const order = seedShuffle(left, b.id);
+    if (order.length) {
+      inner += '<div class="pool"><span class="muted">Where does each one go?</span>';
+      order.forEach(function (ii) {
+        inner += '<div class="chipitem"><span>' + b.items[ii][0] + '</span><span class="row">' + b.buckets.map(function (name, bi) {
+          return '<button type="button" class="mini" data-act="sort-put" data-id="' + b.id + '" data-i="' + ii + '" data-b="' + bi + '">→ ' + esc(b.short ? b.short[bi] : name) + "</button>";
+        }).join("") + "</span></div>";
+      });
+      inner += "</div>";
+    } else if (!st.checked) {
+      inner += '<div class="row"><button type="button" class="btn primary" data-act="sort-check" data-id="' + b.id + '">Check my answers</button></div>';
+    }
+    if (st.checked) {
+      const wrong = b.items.filter(function (it, ii) { return st.place[ii] !== it[1]; });
+      inner += '<div class="fb bad"><p><b>' + wrong.length + " to fix.</b> " + wrong.map(function (it) { return it[2] ? it[2] : ""; }).filter(Boolean).join(" ") + '</p></div><div class="row"><button type="button" class="btn" data-act="sort-retry" data-id="' + b.id + '">Move the red ones and check again</button></div>';
+    }
+  } else {
+    inner += '<div class="fb good"><p><b>All sorted!</b> ' + (b.explain || "") + "</p></div>";
+  }
+  return gameShell(b, b.kind || "Sort it out", inner);
+};
+
+R.order = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { seq: seedShuffle(b.steps.map(function (s, i) { return i; }), b.id), checked: false, ok: false };
+  const seq = solved ? b.steps.map(function (s, i) { return i; }) : st.seq;
+  let inner = '<div class="orderlist">';
+  seq.forEach(function (si, pos) {
+    let cls = "chipitem";
+    if (solved) cls += " right"; else if (st.checked) cls += (si === pos ? " right" : " wrong");
+    inner += '<div class="' + cls + '"><span class="txt">' + b.steps[si] + "</span>" + (!solved ? '<span class="row"><button type="button" class="mini" data-act="ord-up" data-id="' + b.id + '" data-p="' + pos + '" aria-label="Move up">↑</button><button type="button" class="mini" data-act="ord-down" data-id="' + b.id + '" data-p="' + pos + '" aria-label="Move down">↓</button></span>' : "") + "</div>";
+  });
+  inner += "</div>";
+  if (!solved) {
+    inner += '<div class="row"><button type="button" class="btn primary" data-act="ord-check" data-id="' + b.id + '">Check the order</button></div>';
+    if (st.checked) inner += '<div class="fb bad"><p><b>Close, but not yet.</b> Green ones are in the right place. ' + (b.hint || "") + "</p></div>";
+  } else inner += '<div class="fb good"><p><b>Perfect order!</b> ' + (b.explain || "") + "</p></div>";
+  return gameShell(b, b.kind || "Put in order", inner);
+};
+
+R.match = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { sel: null, done: {}, wrong: null, right: seedShuffle(b.pairs.map(function (p, i) { return i; }), b.id + "r") };
+  let inner = '<div class="matchgrid"><div class="col">';
+  b.pairs.forEach(function (p, i) {
+    const d = solved || st.done[i];
+    inner += '<button type="button" class="mbtn' + (d ? " paired" : st.sel === i ? " sel" : "") + '" data-act="m-left" data-id="' + b.id + '" data-i="' + i + '"' + (d ? " disabled" : "") + ">" + p[0] + "</button>";
+  });
+  inner += '</div><div class="col">';
+  st.right.forEach(function (ri) {
+    const d = solved || st.done[ri];
+    inner += '<button type="button" class="mbtn' + (d ? " paired" : st.wrong === ri ? " shake" : "") + '" data-act="m-right" data-id="' + b.id + '" data-i="' + ri + '"' + (d ? " disabled" : "") + ">" + b.pairs[ri][1] + "</button>";
+  });
+  inner += "</div></div>";
+  if (solved) inner += '<div class="fb good"><p><b>All matched!</b> ' + (b.explain || "") + "</p></div>";
+  else inner += '<p class="muted">' + (st.wrong !== null ? "Not that one. Try another." : st.sel !== null ? "Now pick its partner on the right." : "Pick an item on the left, then its partner on the right.") + "</p>";
+  return gameShell(b, b.kind || "Match the pairs", inner);
+};
+
+R.scenario = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { tried: {} };
+  let inner = '<div class="opts">';
+  b.choices.forEach(function (c, i) {
+    let cls = "opt";
+    if (st.tried[i] || (solved && c[1])) cls += c[1] ? " right" : " wrong";
+    inner += '<button type="button" class="' + cls + '" data-act="scn" data-id="' + b.id + '" data-i="' + i + '"' + (solved ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + c[0] + "</span></button>";
+  });
+  inner += "</div>";
+  const last = st.last;
+  if (solved) {
+    const good = b.choices.find(function (c) { return c[1]; });
+    inner += '<div class="fb good"><p><b>Good call.</b> ' + good[2] + "</p></div>";
+  } else if (last !== undefined) {
+    inner += '<div class="fb bad"><p><b>Hmm, think again.</b> ' + b.choices[last][2] + "</p></div>";
+  }
+  return gameShell(b, b.kind || "What would you do?", inner);
+};
+
+R.terminal = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { n: solved ? b.steps.length : 1 };
+  const n = Math.min(st.n, b.steps.length);
+  let inner = '<div class="term" aria-live="polite">';
+  b.steps.slice(0, n).forEach(function (s) {
+    const k = Object.keys(s)[0];
+    inner += '<div class="ln ' + (k === "you" ? "you" : k === "cl" ? "cl" : k === "tool" ? "tool" : "note") + '">' + esc(s[k]) + "</div>";
+  });
+  inner += "</div>";
+  inner += '<div class="row">' + (n < b.steps.length ? '<button type="button" class="btn primary" data-act="term-next" data-id="' + b.id + '">Next step ▸</button><button type="button" class="btn" data-act="term-all" data-id="' + b.id + '">Show all</button>' : '<button type="button" class="btn" data-act="term-reset" data-id="' + b.id + '">Replay</button>') +
+    '<span class="muted">Step ' + n + " of " + b.steps.length + "</span></div>";
+  return gameShell(b, b.kind || "Watch a session", inner);
+};
+
+R.w = function (b) { return COURSE.widgets[b.w].render(b, ctx); };
+R.spot = function (b) {
+  const st = ui[b.id] = ui[b.id] || { picked: {}, checked: false };
+  const solved = !!S.solved[b.id];
+  let inner = '<div class="code" style="padding:8px"><div style="display:flex;flex-direction:column;gap:2px">';
+  b.lines.forEach(function (l, i) {
+    const on = solved ? l[1] : st.picked[i];
+    const good = (st.checked || solved) && l[1] && on;
+    inner += '<button type="button" data-act="gspot" data-id="' + b.id + '" data-i="' + i + '"' + (solved ? " disabled" : "") + ' style="text-align:left;width:100%;white-space:pre-wrap;font:12.5px/1.5 var(--font-mono);color:var(--code-ink);padding:3px 6px;border-radius:5px;cursor:pointer;background:' + (good ? "#1c3326" : on ? "#3a2420" : "transparent") + ";border:1px solid " + (good ? "#3f8a5a" : on ? "#a6493e" : "transparent") + '">' + esc(l[0] || " ") + "</button>";
+  });
+  inner += "</div></div>";
+  const real = b.lines.filter(function (l) { return l[1]; });
+  if (solved) inner += '<div class="fb good"><p><b>Sharp review!</b> ' + real.map(function (l) { return l[2]; }).join(" ") + "</p></div>";
+  else {
+    inner += '<div class="row"><button type="button" class="btn primary" data-act="gspot-check" data-id="' + b.id + '">Check my review</button><span class="muted">' + Object.keys(st.picked).filter(function (k) { return st.picked[k]; }).length + " flagged · " + real.length + " real problems hidden</span></div>";
+    if (st.checked) {
+      const missed = b.lines.filter(function (l, i) { return l[1] && !st.picked[i]; }).length, extra = b.lines.filter(function (l, i) { return !l[1] && st.picked[i]; }).length;
+      inner += '<div class="fb bad"><p>' + (missed ? "<b>" + missed + " still hiding.</b> " : "") + (extra ? "<b>" + extra + " flagged line" + (extra > 1 ? "s are" : " is") + " fine.</b> " : "") + (b.hint || "") + "</p></div>";
+    }
+  }
+  return gameShell(b, b.kind || "Spot the problems", inner);
+};
+
+
+function renderBlock(b) { const f = R[b.t]; return f ? f(b) : ""; }
+
+/* ---------- views ---------- */
+function nextLesson() { return LESSONS.find(function (l) { return !S.done[l.id]; }); }
+function render() {
+  const x = xpTotal(), lv = levelInfo(x);
+  const pct = lv.next ? Math.round(100 * (x - lv.cur) / (lv.next - lv.cur)) : 100;
+  const home = /^https?:/.test(location.protocol) ? '<a href="../" class="home-back" style="font-size:13px;text-decoration:none">← All courses</a>' : "";
+  try {
+    const nx = nextLesson();
+    lsSet("upskill-summary-" + COURSE.key, JSON.stringify({ title: COURSE.title, lessons: LESSONS.length, done: LESSONS.filter(function (l) { return S.done[l.id]; }).length, xp: x, level: lv.name, exam: S.exam.best, hasExam: !!COURSE.exam, examPass: COURSE.exam ? (COURSE.exam.pass || 80) : null, nextId: nx ? nx.id : null, nextTitle: nx ? nx.title : null, due: dueCards().length, updatedAt: S.updatedAt }));
+  } catch (e) {}
+  let h = '<div class="wrap"><header class="top"><div class="brand">' + home + '<h1>' + esc(COURSE.title) + "</h1><p>" + esc(COURSE.tagline) + '</p></div>' +
+    '<div class="row" style="gap:14px"><div class="xpbox" title="Level ' + lv.n + '"><div class="lvl">' + lv.n + '</div><div class="xpinfo"><b>' + esc(lv.name) + "</b><div class=\"bar\"><i style=\"width:" + pct + '%"></i></div><small>' + x + " XP" + (lv.next ? " · " + (lv.next - x) + " XP to " + esc(lv.nextName) : " · max level!") + '</small></div></div><div id="save" class="save"></div></div></header>';
+  h += '<nav class="tabs" role="tablist">' + [{ id: "course", label: "Course" }, { id: "review", label: "Review" + (dueCards().length ? " (" + dueCards().length + ")" : "") }].concat(COURSE.exam ? [{ id: "exam", label: "Final exam" }] : []).concat(COURSE.tabs || []).map(function (t) {
+    return '<button type="button" role="tab" data-act="tab" data-tab="' + t.id + '" aria-selected="' + (view.tab === t.id) + '">' + esc(t.label) + "</button>";
+  }).join("") + "</nav>";
+  if (view.tab === "course") h += view.route === "home" || !findLesson(view.route) ? renderHome() : renderLesson(findLesson(view.route));
+  else if (view.tab === "review") h += renderReview();
+  else if (view.tab === "exam" && COURSE.exam) h += renderExam();
+  else { const t = (COURSE.tabs || []).find(function (t) { return t.id === view.tab; }); h += t ? t.render(ctx) : ""; }
+  h += "</div>";
+  root.innerHTML = h;
+  renderSave();
+  if (COURSE.afterRender) COURSE.afterRender(ctx);
+}
+function renderRail(cur) {
+  let h = '<aside class="rail" aria-label="Lessons"><button type="button" class="lk home-link" data-act="go" data-to="home" aria-current="' + (!cur) + '"><span class="st" style="border:0">⌂</span><span class="t">Course home</span></button>';
+  COURSE.units.forEach(function (u) {
+    const d = u.lessons.filter(function (l) { return S.done[l.id]; }).length;
+    h += '<div class="unit-label"><span>' + esc(u.title) + "</span><span>" + d + "/" + u.lessons.length + "</span></div>";
+    u.lessons.forEach(function (l) {
+      h += '<button type="button" class="lk' + (S.done[l.id] ? " done" : "") + '" data-act="go" data-to="' + l.id + '" aria-current="' + (cur && cur.id === l.id) + '"><span class="st">' + (S.done[l.id] ? "✓" : "") + '</span><span class="t">' + esc(l.title) + "<small>" + esc(l.sub || "") + "</small></span></button>";
+    });
+  });
+  return h + "</aside>";
+}
+function renderHome() {
+  const nl = nextLesson();
+  const doneN = LESSONS.filter(function (l) { return S.done[l.id]; }).length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  h += '<section class="card"><div class="hero"><div><span class="eyebrow">' + esc(COURSE.heroEyebrow || "Welcome aboard") + "</span><h2>" + esc(COURSE.heroTitle) + "</h2><p>" + COURSE.heroText + '</p><div class="row" style="margin-top:14px">' +
+    (nl ? '<button type="button" class="btn primary big" data-act="go" data-to="' + nl.id + '">' + (doneN ? "Continue: " : "Start: ") + esc(nl.title) + " →</button>" : '<span class="pill good">Course complete! 🎉</span>') +
+    '</div></div><div class="prose"><p><b>' + doneN + " of " + LESSONS.length + ' lessons done</b></p><div class="bar"><i style="width:' + Math.round(100 * doneN / LESSONS.length) + '%"></i></div>' +
+    '<p class="muted">Each lesson: a short story, a mini-game or playground, a quick quiz, and one small task to try at work. About 10–15 minutes.</p></div></div></section>';
+  h += '<section class="units">';
+  COURSE.units.forEach(function (u) {
+    const d = u.lessons.filter(function (l) { return S.done[l.id]; }).length;
+    const first = u.lessons.find(function (l) { return !S.done[l.id]; }) || u.lessons[0];
+    h += '<button type="button" class="card unit" data-act="go" data-to="' + first.id + '"><span class="eyebrow">' + esc(u.title) + "</span><h3>" + esc(u.name) + "</h3><p>" + esc(u.blurb) + '</p><div class="bar"><i style="width:' + Math.round(100 * d / u.lessons.length) + '%"></i></div><small class="muted">' + d + " of " + u.lessons.length + " lessons</small></button>";
+  });
+  h += "</section>";
+  h += '<section class="card"><h3>Badges</h3><div class="badges">' + COURSE.units.map(function (u) {
+    const on = u.lessons.every(function (l) { return S.done[l.id]; });
+    return '<span class="badge' + (on ? " on" : "") + '"><i>' + (on ? "★" : "·") + "</i>" + esc(u.badge) + "</span>";
+  }).join("") + "</div></section>";
+  if (COURSE.homeExtra) h += COURSE.homeExtra(ctx);
+  h += renderBackup();
+  return h + "</main></div>";
+}
+function renderLesson(l) {
+  const idx = LESSONS.indexOf(l);
+  const quizzes = quizBlocks(l), games = gameBlocks(l);
+  const maxXp = quizzes.length * 10 + games.length * 20 + l.blocks.filter(function (b) { return b.t === "task"; }).length * 5 + 30;
+  let h = '<div class="layout">' + renderRail(l) + '<main class="stage">';
+  h += '<section class="card lesson-head"><span class="eyebrow">' + esc(l.unit.title) + " · Lesson " + (idx + 1) + " of " + LESSONS.length + "</span><h2>" + esc(l.title) + "</h2>" + (l.goal ? '<p class="muted" style="margin:6px 0 0">' + l.goal + "</p>" : "") +
+    '<div class="meta"><span class="pill">~' + (l.minutes || 12) + ' min</span><span class="pill gold">up to ' + maxXp + " XP</span>" + (S.done[l.id] ? '<span class="pill good">Completed ✓</span>' : "") + "</div></section>";
+  l.blocks.forEach(function (b) { h += renderBlock(b); });
+  const unanswered = quizzes.filter(function (b) { return S.quiz[b.id] === undefined; }).length;
+  if (S.done[l.id]) {
+    h += '<section class="card finish"><h3>Lesson complete ✓</h3><p class="muted">Finished on ' + esc(S.done[l.id]) + ". Come back any time to replay the games.</p>" + (LESSONS[idx + 1] ? '<button type="button" class="btn primary big" data-act="go" data-to="' + LESSONS[idx + 1].id + '">Next: ' + esc(LESSONS[idx + 1].title) + " →</button>" : "") + "</section>";
+  } else {
+    h += '<section class="card finish"><h3>Finished the lesson?</h3><p class="muted">' + (unanswered ? "Answer the " + unanswered + " remaining quiz question" + (unanswered > 1 ? "s" : "") + " to finish." : "Great work. Claim your XP and move on.") + '</p><button type="button" class="btn primary big" data-act="finish" data-id="' + l.id + '"' + (unanswered ? " disabled" : "") + ">Finish lesson · +30 XP</button></section>";
+  }
+  if (COURSE.deep) h += COURSE.deep(l, ctx);
+  h += '<div class="lnav">' + (LESSONS[idx - 1] ? '<button type="button" class="btn" data-act="go" data-to="' + LESSONS[idx - 1].id + '">← ' + esc(LESSONS[idx - 1].title) + "</button>" : "<span></span>") +
+    (LESSONS[idx + 1] ? '<button type="button" class="btn" data-act="go" data-to="' + LESSONS[idx + 1].id + '">' + esc(LESSONS[idx + 1].title) + " →</button>" : "<span></span>") + "</div>";
+  return h + "</main></div>";
+}
+
+function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+function rerender() { keepScroll(render); }
+
+function celebrate(title, sub) {
+  const ov = document.createElement("div");
+  ov.className = "celebrate";
+  ov.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="big">+30 XP</div><h3>' + esc(title) + '</h3><p class="muted" style="margin:0">' + esc(sub) + '</p><button type="button" class="btn primary big" id="cel-ok">Keep going</button></div>';
+  document.body.appendChild(ov);
+  const colors = ["var(--accent)", "var(--gold)", "var(--good)", "var(--bad)"];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % 4];
+    c.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
+    c.style.animationDelay = (Math.random() * .5) + "s";
+    document.body.appendChild(c);
+    setTimeout(function () { c.remove(); }, 4200);
+  }
+  const close = function () { ov.remove(); };
+  ov.addEventListener("click", function (e) { if (e.target === ov || e.target.id === "cel-ok") close(); });
+  const okb = ov.querySelector("#cel-ok"); if (okb) okb.focus();
+}
+
+/* ---------- events ---------- */
+const ctx = { S: S, ui: ui, esc: esc, codeBlock: codeBlock, changed: changed, render: render, rerender: rerender, view: view, solve: solve, today: today };
+function solve(id) { if (!S.solved[id]) { S.solved[id] = true; changed(); } }
+function findBlock(id) {
+  for (let i = 0; i < LESSONS.length; i++) { const b = LESSONS[i].blocks.find(function (x) { return x.id === id; }); if (b) return b; }
+  return null;
+}
+function go(to) {
+  view.tab = "course"; view.route = to; persistView();
+  try { history.replaceState(null, "", to === "home" ? "#home" : "#lesson-" + to); } catch (e) {}
+  render(); window.scrollTo(0, 0);
+}
+root.addEventListener("click", function (ev) {
+  const t = ev.target.closest("[data-act]");
+  if (!t || t.disabled) return;
+  const act = t.dataset.act, id = t.dataset.id, b = id ? findBlock(id) : null;
+  const st = id ? ui[id] : null;
+  switch (act) {
+    case "copy": {
+      const txt = t.parentElement.querySelector("pre").innerText;
+      try { navigator.clipboard.writeText(txt).then(function () { t.textContent = "Copied"; setTimeout(function () { t.textContent = "Copy"; }, 1200); }, function () { t.textContent = "Select & copy"; }); } catch (e) { t.textContent = "Select & copy"; }
+      return;
+    }
+    case "tab": view.tab = t.dataset.tab; persistView(); try { history.replaceState(null, "", view.tab === "course" ? "#home" : "#tab-" + view.tab); } catch (e) {} render(); return;
+    case "go": go(t.dataset.to); return;
+    case "quiz": if (S.quiz[id] === undefined) { S.quiz[id] = Number(t.dataset.i); changed(); rerender(); } return;
+    case "sort-put": st.place[t.dataset.i] = Number(t.dataset.b); st.checked = false; rerender(); return;
+    case "sort-undo": delete st.place[t.dataset.i]; st.checked = false; rerender(); return;
+    case "sort-check": {
+      const ok = b.items.every(function (it, ii) { return st.place[ii] === it[1]; });
+      if (ok) solve(id); else st.checked = true;
+      rerender(); return;
+    }
+    case "sort-retry": b.items.forEach(function (it, ii) { if (st.place[ii] !== it[1]) delete st.place[ii]; }); st.checked = false; rerender(); return;
+    case "ord-up": case "ord-down": {
+      const p = Number(t.dataset.p), q = act === "ord-up" ? p - 1 : p + 1;
+      if (q < 0 || q >= st.seq.length) return;
+      const tmp = st.seq[p]; st.seq[p] = st.seq[q]; st.seq[q] = tmp; st.checked = false; rerender(); return;
+    }
+    case "ord-check": {
+      const ok = st.seq.every(function (v, i) { return v === i; });
+      if (ok) solve(id); else st.checked = true;
+      rerender(); return;
+    }
+    case "m-left": st.sel = Number(t.dataset.i); st.wrong = null; rerender(); return;
+    case "m-right": {
+      const ri = Number(t.dataset.i);
+      if (st.sel === null) { st.wrong = null; rerender(); return; }
+      if (ri === st.sel) { st.done[ri] = true; st.sel = null; st.wrong = null; if (Object.keys(st.done).length === b.pairs.length) solve(id); }
+      else st.wrong = ri;
+      rerender(); return;
+    }
+    case "scn": { const i = Number(t.dataset.i); st.tried[i] = true; st.last = i; if (b.choices[i][1]) solve(id); rerender(); return; }
+    case "term-next": st.n++; if (st.n >= b.steps.length) solve(id); rerender(); return;
+    case "term-all": st.n = b.steps.length; solve(id); rerender(); return;
+    case "term-reset": st.n = 1; rerender(); return;
+    case "finish": {
+      const l = findLesson(id);
+      if (!S.done[id]) { S.done[id] = today(); changed(); }
+      render();
+      celebrate("Lesson complete: " + l.title, pick(COURSE.cheers, id));
+      return;
+    }
+    default:
+      if (EXTRA_ACTS[act]) { EXTRA_ACTS[act](t, ev); return; }
+      if (COURSE.acts && COURSE.acts[act]) COURSE.acts[act](t, ctx, ev);
+  }
+});
+root.addEventListener("change", function (ev) {
+  const t = ev.target;
+  if (t.id === "backup-file") { readBackup(t); return; }
+  if (t.dataset && t.dataset.act === "task") {
+    if (t.checked) S.tasks[t.dataset.id] = true; else delete S.tasks[t.dataset.id];
+    changed(); rerender(); return;
+  }
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":change"]) COURSE.acts[t.dataset.act + ":change"](t, ctx, ev);
+});
+root.addEventListener("input", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":input"]) COURSE.acts[t.dataset.act + ":input"](t, ctx, ev);
+});
+root.addEventListener("keydown", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":key"]) COURSE.acts[t.dataset.act + ":key"](t, ctx, ev);
+});
+root.addEventListener("focusout", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":blur"]) COURSE.acts[t.dataset.act + ":blur"](t, ctx, ev);
+});
+root.addEventListener("submit", function (ev) {
+  const f = ev.target;
+  if (COURSE.acts && COURSE.acts["submit:" + f.id]) { ev.preventDefault(); COURSE.acts["submit:" + f.id](f, ctx, ev); }
+});
+window.addEventListener("hashchange", function () { readHash(); persistView(); render(); });
+
+/* ================= Review (spaced repetition), Final exam, Backup ================= */
+const BOX_DAYS = [0, 1, 3, 7, 16, 35];
+function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function allQuizzes() { return LESSONS.reduce(function (a, l) { return a.concat(quizBlocks(l).map(function (q) { q.lesson = l; return q; })); }, []); }
+function dueCards() {
+  const t = today();
+  return allQuizzes().filter(function (q) {
+    if (S.quiz[q.id] === undefined) return false;
+    const r = S.review[q.id];
+    if (!r) return S.quiz[q.id] !== q.answer;
+    return r.due <= t;
+  });
+}
+function startReview(mode) {
+  let pool;
+  if (mode === "due") pool = dueCards();
+  else pool = allQuizzes().filter(function (q) { return S.quiz[q.id] !== undefined; });
+  pool = seedShuffle(pool, String(Date.now())).slice(0, 10);
+  ui.rv = { mode: mode, queue: pool.map(function (q) { return q.id; }), i: 0, pick: null, right: 0 };
+}
+function renderReview() {
+  const rv = ui.rv;
+  const answered = allQuizzes().filter(function (q) { return S.quiz[q.id] !== undefined; }).length;
+  const due = dueCards().length;
+  const learned = Object.keys(S.review).filter(function (k) { return S.review[k].box >= 3; }).length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  if (!rv || rv.i >= rv.queue.length) {
+    if (rv && rv.queue.length) h += '<section class="card finish"><h3>Review done: ' + rv.right + " of " + rv.queue.length + ' right</h3><p class="muted">Cards you missed come back tomorrow. Cards you knew come back later and later: 1, 3, 7, 16, then 35 days.</p></section>';
+    h += '<section class="card"><span class="eyebrow">Review · spaced repetition</span><h2>Make it stick</h2><p>Questions you got wrong come back until you know them. Each time you answer one right, it waits longer before it returns. This is the most reliable way to remember what you learn.</p>' +
+      '<div class="row"><span class="pill gold">' + due + " due today</span><span class=\"pill\">" + answered + ' answered</span><span class="pill good">' + learned + " well learned</span></div>" +
+      '<div class="row"><button type="button" class="btn primary big" data-act="rv-start" data-mode="due"' + (due ? "" : " disabled") + ">Review " + Math.min(10, due) + " due card" + (due === 1 ? "" : "s") + '</button><button type="button" class="btn big" data-act="rv-start" data-mode="mix"' + (answered ? "" : " disabled") + ">Practise 10 random questions</button></div>" +
+      (answered ? "" : '<p class="muted">Answer some lesson quizzes first; they become your review cards.</p>') + "</section>";
+    return h + "</main></div>";
+  }
+  const q = findBlock(rv.queue[rv.i]);
+  const picked = rv.pick !== null;
+  h += '<section class="card game"><div class="gh"><span class="kind">Card ' + (rv.i + 1) + " of " + rv.queue.length + '</span><span class="pill">' + esc(q.lesson.title) + "</span></div><h3>" + q.q + '</h3><div class="opts">';
+  q.options.forEach(function (o, i) {
+    let cls = "opt";
+    if (picked) { if (i === q.answer) cls += " right"; else if (i === rv.pick) cls += " wrong"; }
+    h += '<button type="button" class="' + cls + '" data-act="rv-pick" data-i="' + i + '"' + (picked ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+  });
+  h += "</div>";
+  if (picked) h += '<div class="fb ' + (rv.pick === q.answer ? "good" : "bad") + '"><p><b>' + (rv.pick === q.answer ? "Correct." : "Not this time.") + "</b> " + q.explain + '</p></div><div class="row"><button type="button" class="btn primary" data-act="rv-next">' + (rv.i + 1 < rv.queue.length ? "Next card →" : "Finish review") + "</button></div>";
+  return h + "</section></main></div>";
+}
+function examQuestions() { return COURSE.exam.questions; }
+function renderExam() {
+  const E = COURSE.exam, ex = ui.ex = ui.ex || { answers: {}, submitted: false };
+  const pass = E.pass || 80, n = examQuestions().length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  if (!ex.started) {
+    const best = S.exam.best;
+    h += '<section class="card"><span class="eyebrow">Final exam</span><h2>' + esc(E.title) + "</h2><p>" + n + " questions across the whole course. Pass mark: " + pass + "%. Take it as many times as you like; your best score counts. Passing earns +50 XP and your certificate.</p>" +
+      (best !== undefined ? '<p><span class="pill ' + (best >= pass ? "good" : "gold") + '">Best score: ' + best + "%" + (best >= pass ? " · Passed" : "") + "</span></p>" : "") +
+      '<div class="row"><button type="button" class="btn primary big" data-act="ex-start">' + (best !== undefined ? "Retake the exam" : "Start the exam") + "</button>" + (best >= pass ? '<button type="button" class="btn big" data-act="ex-cert">View certificate</button>' : "") + "</div></section>";
+    if (ex.cert) h += renderCert();
+    return h + "</main></div>";
+  }
+  const done = Object.keys(ex.answers).length;
+  examQuestions().forEach(function (q, qi) {
+    const a = ex.answers[qi];
+    h += '<section class="card game"><div class="gh"><span class="kind">Question ' + (qi + 1) + " of " + n + "</span>" + (q.topic ? '<span class="pill">' + esc(q.topic) + "</span>" : "") + "</div><h3>" + q.q + '</h3><div class="opts">';
+    q.options.forEach(function (o, i) {
+      let cls = "opt";
+      if (ex.submitted) { if (i === q.answer) cls += " right"; else if (i === a) cls += " wrong"; }
+      else if (a === i) cls += " right";
+      h += '<button type="button" class="' + cls + '" data-act="ex-pick" data-q="' + qi + '" data-i="' + i + '"' + (ex.submitted ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+    });
+    h += "</div>" + (ex.submitted ? '<div class="fb ' + (a === q.answer ? "good" : "bad") + '"><p>' + q.explain + "</p></div>" : "") + "</section>";
+  });
+  if (!ex.submitted) h += '<section class="card finish"><p class="muted">' + done + " of " + n + ' answered</p><button type="button" class="btn primary big" data-act="ex-submit"' + (done < n ? " disabled" : "") + ">Submit my answers</button></section>";
+  else {
+    const score = ex.score;
+    h += '<section class="card finish"><h3>Your score: ' + score + "%</h3><p class=\"muted\">" + (score >= pass ? "You passed! Every question you missed is above with its explanation." : "Not yet: you need " + pass + "%. Read the explanations above, review the lessons for the topics you missed, and try again.") + '</p><div class="row"><button type="button" class="btn" data-act="ex-reset">Back to exam page</button>' + (score >= pass ? '<button type="button" class="btn primary" data-act="ex-cert">View certificate</button>' : "") + "</div></section>";
+  }
+  return h + "</main></div>";
+}
+function renderCert() {
+  const name = S.certName || "";
+  return '<section class="card cert" style="text-align:center;border:3px double var(--gold);padding:34px 24px;gap:10px"><span class="eyebrow" style="color:var(--gold)">Certificate of completion</span><h2 style="font-size:30px">' + esc(COURSE.title) + '</h2><p class="muted" style="margin:0 auto">This certifies that</p>' +
+    '<input type="text" id="cert-name" data-act="certname" value="' + esc(name) + '" placeholder="Type your name" aria-label="Your name" style="text-align:center;font:600 24px var(--font-display);border:0;border-bottom:1px solid var(--line);background:transparent;max-width:420px;margin:0 auto;width:100%">' +
+    '<p style="margin:0 auto;max-width:60ch">passed the final exam with a best score of <b>' + S.exam.best + "%</b> on " + esc(S.exam.date || today()) + ", and has completed <b>" + LESSONS.filter(function (l) { return S.done[l.id]; }).length + " of " + LESSONS.length + '</b> lessons.</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-act="print">Print or save as PDF</button></div></section>';
+}
+function renderBackup() {
+  return '<section class="card"><h3>Back up your progress</h3><p class="muted" style="margin:0">Progress is stored in this browser. Download a backup file now and then (keep it in your upskill folder), and restore it if you switch browsers or clear your data.</p><div class="row"><button type="button" class="btn" data-act="bk-export">Download backup</button><label class="btn" for="backup-file" style="cursor:pointer">Restore from file…</label><input type="file" id="backup-file" accept=".json,application/json" style="display:none"></div>' +
+    (ui.bk ? ui.bk : "") + "</section>";
+}
+function readBackup(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = function () {
+    try {
+      const data = JSON.parse(String(r.result));
+      if (data.course !== COURSE.key || !data.state) throw new Error("This backup is for a different course.");
+      ui.pendingRestore = data.state;
+      const n = Object.keys(data.state.done || {}).length;
+      ui.bk = '<div class="fb info"><p>Backup from ' + esc(String(data.exportedAt || "").slice(0, 10)) + " with <b>" + n + ' lessons done</b>. Replace your current progress with it?</p><div class="row"><button type="button" class="btn primary" data-act="bk-restore">Replace my progress</button><button type="button" class="btn" data-act="bk-cancel">Cancel</button></div></div>';
+    } catch (e) { ui.bk = '<div class="fb bad"><p>' + esc(e.message || "That file isn’t a valid backup.") + "</p></div>"; }
+    rerender();
+  };
+  r.readAsText(f);
+}
+const EXTRA_ACTS = {
+  "gspot": function (t) { const st = ui[t.dataset.id]; st.picked[t.dataset.i] = !st.picked[t.dataset.i]; st.checked = false; rerender(); },
+  "gspot-check": function (t) {
+    const b = findBlock(t.dataset.id), st = ui[t.dataset.id];
+    if (b.lines.every(function (l, i) { return !!st.picked[i] === l[1]; })) solve(t.dataset.id); else st.checked = true;
+    rerender();
+  },
+  "rv-start": function (t) { startReview(t.dataset.mode); rerender(); },
+  "rv-pick": function (t) {
+    const rv = ui.rv; if (rv.pick !== null) return;
+    rv.pick = Number(t.dataset.i);
+    const q = findBlock(rv.queue[rv.i]), ok = rv.pick === q.answer;
+    const r = S.review[q.id] || { box: 0, hits: 0 };
+    if (ok) { rv.right++; r.hits = (r.hits || 0) + 1; r.box = Math.min(5, (r.box || 0) + 1); r.due = addDays(BOX_DAYS[r.box]); }
+    else { r.box = 0; r.due = addDays(1); }
+    S.review[q.id] = r;
+    changed(); rerender();
+  },
+  "rv-next": function () { ui.rv.i++; ui.rv.pick = null; render(); window.scrollTo(0, 0); },
+  "ex-start": function () { ui.ex = { answers: {}, submitted: false, started: true }; render(); window.scrollTo(0, 0); },
+  "ex-pick": function (t) { ui.ex.answers[t.dataset.q] = Number(t.dataset.i); rerender(); },
+  "ex-submit": function () {
+    const qs = examQuestions(), ex = ui.ex;
+    const right = qs.filter(function (q, i) { return ex.answers[i] === q.answer; }).length;
+    ex.score = Math.round(100 * right / qs.length); ex.submitted = true;
+    if (S.exam.best === undefined || ex.score > S.exam.best) { S.exam.best = ex.score; S.exam.date = today(); }
+    S.exam.last = ex.score; changed();
+    render(); window.scrollTo(0, document.body.scrollHeight);
+    if (ex.score >= (COURSE.exam.pass || 80)) celebrateExam(ex.score);
+  },
+  "ex-reset": function () { ui.ex = { answers: {}, submitted: false }; render(); window.scrollTo(0, 0); },
+  "ex-cert": function () { ui.ex = { answers: {}, submitted: false, cert: true }; render(); setTimeout(function () { const c = document.getElementById("cert-name"); if (c) c.scrollIntoView({ block: "center" }); }, 30); },
+  "print": function () { try { window.print(); } catch (e) {} },
+  "bk-export": function () {
+    const data = JSON.stringify({ course: COURSE.key, title: COURSE.title, exportedAt: new Date().toISOString(), state: S }, null, 2);
+    try {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+      a.download = COURSE.key + "-progress-" + today() + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      ui.bk = '<div class="fb good"><p>Backup downloaded. Move it into your upskill folder to keep it safe.</p></div>';
+    } catch (e) { ui.bk = '<div class="fb bad"><p>Your browser blocked the download.</p></div>'; }
+    rerender();
+  },
+  "bk-restore": function () {
+    const st = ui.pendingRestore; if (!st) return;
+    Object.keys(S).forEach(function (k) { delete S[k]; });
+    Object.assign(S, DEFAULTS, COURSE.stateDefaults || {}, st);
+    ["quiz", "solved", "done", "tasks", "review", "exam"].forEach(function (k) { if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
+    ui.pendingRestore = null; ui.bk = '<div class="fb good"><p>Progress restored.</p></div>';
+    changed(); render();
+  },
+  "bk-cancel": function () { ui.pendingRestore = null; ui.bk = ""; rerender(); }
+};
+COURSE.acts = COURSE.acts || {};
+COURSE.acts["certname:input"] = function (t) { S.certName = t.value; };
+COURSE.acts["certname:blur"] = function () { changed(); };
+function celebrateExam(score) {
+  const ov = document.createElement("div");
+  ov.className = "celebrate";
+  ov.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="Exam passed"><div class="big">' + score + '%</div><h3>You passed the final exam!</h3><p class="muted" style="margin:0">+50 XP and a certificate with your name on it.</p><button type="button" class="btn primary big" id="cel-ok">See my certificate</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click", function (e) { if (e.target === ov || e.target.id === "cel-ok") { ov.remove(); if (e.target.id === "cel-ok") EXTRA_ACTS["ex-cert"](); } });
+}
+
+/* ---------- boot ---------- */
+render();
+if (typeof view.scrollY === "number") { const y = view.scrollY; view.scrollY = undefined; persistView(); setTimeout(function () { window.scrollTo(0, y); }, 60); }
+if (window.claude && typeof window.claude.use === "function") {
+  window.claude.use("artifact").then(function (api) {
+    if (!api) return;
+    artifactApi = api; saveMode = "page"; renderSave();
+  }).catch(function () {});
+}
+
+
+})();
+</script>
+</body>
+</html>

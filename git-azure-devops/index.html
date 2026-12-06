@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git + Azure DevOps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style id="css">/* Layout: XP header strip, lesson rail on the left, lesson stage on the right. Friendly but tidy: rounded cards, one accent, playful game colors. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #15212e;
+  --muted: #5b6b7b;
+  --line: #dce3ea;
+  --accent: var(--course-accent, #1f62a3);
+  --accent-soft: var(--course-accent-soft, #e2edf8);
+  --code-bg: #0f1a24;
+  --code-ink: #dbe6ef;
+  --good: #2b7a4b; --good-soft: #e1f2e7;
+  --warn: #9a6400; --warn-soft: #f8ecd6;
+  --bad: #b0362c; --bad-soft: #f8e1de;
+  --gold: #b7791f;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c131a; --surface: #131d27; --ink: #e3eaf0; --muted: #93a3b2; --line: #24323f;
+    --accent: var(--course-accent-dark, #6fa9df); --accent-soft: var(--course-accent-soft-dark, #1a2c3d);
+    --code-bg: #091018; --code-ink: #d6e2ec;
+    --good: #5cc28a; --good-soft: #15291e; --warn: #e0a948; --warn-soft: #2c2312; --bad: #ec7a6f; --bad-soft: #301a18; --gold: #e3b257;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c131a; --surface: #131d27; --ink: #e3eaf0; --muted: #93a3b2; --line: #24323f;
+  --accent: var(--course-accent-dark, #6fa9df); --accent-soft: var(--course-accent-soft-dark, #1a2c3d);
+  --code-bg: #091018; --code-ink: #d6e2ec;
+  --good: #5cc28a; --good-soft: #15291e; --warn: #e0a948; --warn-soft: #2c2312; --bad: #ec7a6f; --bad-soft: #301a18; --gold: #e3b257;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15.5px/1.65 var(--font-body); }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+a { color: var(--accent); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+.wrap { max-width: 1220px; margin: 0 auto; padding: 20px 18px 72px; display: flex; flex-direction: column; gap: 18px; }
+.muted { color: var(--muted); }
+
+/* Header */
+header.top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.brand h1 { font-size: 28px; }
+.brand p { margin: 2px 0 0; color: var(--muted); }
+.xpbox { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 300px; }
+.lvl { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 18px; flex: none; }
+.xpinfo { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.xpinfo b { font-family: var(--font-display); font-size: 15px; }
+.xpinfo small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 7px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.save { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.save .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.save.ok .dot { background: var(--good); } .save.busy .dot { background: var(--warn); }
+
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 9px 14px; cursor: pointer; color: var(--muted); font-weight: 500; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+aside.rail { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.unit-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 10px 8px 4px; display: flex; justify-content: space-between; }
+.lk { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: center; text-align: left; background: none; border: 0; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
+.lk:hover { background: var(--accent-soft); }
+.lk[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.lk .st { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; color: #fff; }
+.lk.done .st { background: var(--good); border-color: var(--good); }
+.lk .t { font-size: 14px; line-height: 1.3; }
+.lk .t small { display: block; color: var(--muted); font-size: 12px; }
+.home-link { font-weight: 600; }
+
+main.stage { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.card > p, .prose p { margin: 0; max-width: 72ch; }
+.prose { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); font-weight: 600; }
+.lesson-head h2 { font-size: 28px; margin-top: 4px; }
+.lesson-head .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.pill.gold { background: var(--warn-soft); color: var(--gold); }
+.pill.good { background: var(--good-soft); color: var(--good); }
+
+.story { border-left: 4px solid var(--gold); background: linear-gradient(0deg, var(--surface), var(--surface)); }
+.story .tag { font-size: 12px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .07em; }
+.story h3 { font-size: 19px; }
+.points { border-left: 4px solid var(--accent); }
+.points ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.tip { background: var(--accent-soft); border: 0; }
+.tip p { margin: 0; }
+
+.code { position: relative; background: var(--code-bg); color: var(--code-ink); border-radius: 9px; }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 13px/1.55 var(--font-mono); }
+.code pre code { background: none; padding: 0; color: inherit; font: inherit; }
+.code .lang { position: absolute; top: 8px; right: 70px; font-size: 11px; color: #7f93a6; font-family: var(--font-mono); }
+.code .copy { position: absolute; top: 6px; right: 8px; font-size: 12px; background: #1e2d3b; color: #cfdbe6; border: 1px solid #2c3e50; border-radius: 5px; padding: 2px 8px; cursor: pointer; }
+.code .cm { color: #7f93a6; }
+
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 13px; cursor: pointer; font-size: 14px; font-weight: 500; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.big { padding: 10px 18px; font-size: 15px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Game cards */
+.game { border-top: 4px solid var(--accent); }
+.game .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.game .gh .kind { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+.game.solved { border-top-color: var(--good); }
+.fb { border-radius: 8px; padding: 10px 12px; }
+.fb.good { background: var(--good-soft); color: var(--ink); border-left: 4px solid var(--good); }
+.fb.bad { background: var(--bad-soft); color: var(--ink); border-left: 4px solid var(--bad); }
+.fb.info { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+.fb p { margin: 0; }
+
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 9px; padding: 10px 12px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-size: 12px; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; margin-top: 1px; }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+
+.sortboard { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; }
+.bucket { border: 1.5px dashed var(--line); border-radius: 10px; padding: 10px; min-height: 80px; display: flex; flex-direction: column; gap: 6px; }
+.bucket h4 { font-size: 14px; }
+.chipitem { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 10px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.chipitem.right { border-color: var(--good); background: var(--good-soft); }
+.chipitem.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.pool { display: flex; flex-direction: column; gap: 8px; }
+.pool .chipitem { flex-wrap: wrap; }
+.pool .chipitem .row { gap: 6px; }
+.mini { font-size: 12.5px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.mini:hover { border-color: var(--accent); }
+
+.orderlist { display: flex; flex-direction: column; gap: 6px; counter-reset: ord; }
+.orderlist .chipitem::before { counter-increment: ord; content: counter(ord); font-family: var(--font-mono); font-size: 12px; color: var(--accent); margin-right: 8px; }
+.orderlist .chipitem span.txt { flex: 1; }
+
+.matchgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.matchgrid .col { display: flex; flex-direction: column; gap: 8px; }
+.mbtn { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 14px; }
+.mbtn.sel { border-color: var(--accent); background: var(--accent-soft); }
+.mbtn.paired { border-color: var(--good); background: var(--good-soft); cursor: default; }
+.mbtn.shake { border-color: var(--bad); background: var(--bad-soft); }
+
+.term { background: #0b1118; color: #d5e2ec; border-radius: 10px; padding: 14px 16px; font: 13px/1.6 var(--font-mono); display: flex; flex-direction: column; gap: 10px; }
+.term .ln { white-space: pre-wrap; }
+.term .you { color: #8fd3ff; }
+.term .you::before { content: "you › "; color: #5f8fb3; }
+.term .cl { color: #e8eef3; }
+.term .cl::before { content: "claude › "; color: #c9a86a; }
+.term .tool { color: #9db08f; }
+.term .tool::before { content: "  ⎿ "; color: #6f8062; }
+.term .note { font-family: var(--font-body); font-size: 13.5px; background: #182635; color: #d5e2ec; border-left: 3px solid #c9a86a; padding: 8px 10px; border-radius: 6px; }
+
+.meter { height: 22px; border-radius: 11px; background: var(--line); overflow: hidden; position: relative; }
+.meter > i { display: block; height: 100%; transition: width .4s ease; }
+.meter > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink); mix-blend-mode: normal; }
+
+/* Playground */
+.pg textarea { width: 100%; min-height: 110px; font: 13.5px/1.5 var(--font-mono); background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 9px; padding: 12px; resize: vertical; tab-size: 2; }
+.result { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; max-height: 320px; overflow-y: auto; }
+table.rt { border-collapse: collapse; font-size: 13.5px; min-width: 100%; }
+table.rt th, table.rt td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.rt th { background: var(--accent-soft); font-size: 12.5px; position: sticky; top: 0; }
+pre.json { margin: 0; padding: 10px 12px; font: 12.5px/1.5 var(--font-mono); white-space: pre-wrap; }
+.err { color: var(--bad); font-family: var(--font-mono); font-size: 13px; }
+
+table.tt { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+table.tt th, table.tt td { text-align: left; padding: 7px 10px; border: 1px solid var(--line); vertical-align: top; }
+table.tt th { background: var(--accent-soft); font-size: 13px; }
+.scroll-x { overflow-x: auto; }
+
+.task { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.task input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); flex: none; }
+
+.finish { align-items: center; text-align: center; background: var(--accent-soft); border: 0; }
+.finish h3 { font-size: 20px; }
+.lnav { display: flex; justify-content: space-between; gap: 10px; }
+
+/* Home */
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: center; }
+.hero h2 { font-size: 30px; }
+.hero p { margin: 8px 0 0; color: var(--muted); max-width: 60ch; }
+.units { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.unit { cursor: pointer; text-align: left; }
+.unit:hover { border-color: var(--accent); }
+.unit h3 { font-size: 17px; }
+.unit p { margin: 0; color: var(--muted); font-size: 14px; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; }
+.badge { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 6px; font-size: 13.5px; background: var(--surface); }
+.badge i { width: 24px; height: 24px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-style: normal; font-size: 12px; color: #fff; font-weight: 700; }
+.badge.on i { background: var(--gold); }
+.badge:not(.on) { color: var(--muted); }
+
+/* Celebration */
+.celebrate { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(10, 18, 26, .45); z-index: 50; }
+.celebrate .box { background: var(--surface); border-radius: 16px; padding: 26px 30px; text-align: center; max-width: 380px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.celebrate div.big { font-family: var(--font-display); font-size: 40px; color: var(--gold); }
+.confetti { position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; z-index: 51; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } .meter > i { transition: none; } }
+
+/* Log (DB) */
+form.log { display: grid; grid-template-columns: 150px 110px 1fr; gap: 10px; align-items: end; }
+form.log label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+form.log input, form.log select { border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; background: var(--bg); }
+form.log .full { grid-column: 1 / -1; }
+.heat { display: grid; grid-template-columns: repeat(28, 1fr); gap: 3px; }
+.heat i { aspect-ratio: 1; border-radius: 3px; background: var(--line); }
+.heat i.l1 { background: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.heat i.l2 { background: color-mix(in srgb, var(--accent) 65%, var(--line)); }
+.heat i.l3 { background: var(--accent); }
+details.deep { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+details.deep > summary { cursor: pointer; padding: 14px 18px; font-family: var(--font-display); font-size: 17px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+details.deep > summary::after { content: "Show ▾"; font-family: var(--font-body); font-size: 13px; color: var(--accent); font-weight: 500; }
+details.deep[open] > summary::after { content: "Hide ▴"; }
+details.deep > .deep-body { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+.ex { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.ex[data-level="easy"] { border-left: 4px solid var(--good); }
+.ex[data-level="medium"] { border-left: 4px solid var(--warn); }
+.ex[data-level="hard"] { border-left: 4px solid var(--bad); }
+.ex-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px 0; }
+.ex-body { padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+.ex-body p { margin: 0; }
+.chip { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 3px 8px; border-radius: 999px; }
+.chip.easy { background: var(--good-soft); color: var(--good); } .chip.medium { background: var(--warn-soft); color: var(--warn); } .chip.hard { background: var(--bad-soft); color: var(--bad); }
+.chip.eng { background: var(--accent-soft); color: var(--accent); }
+.why { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.why p { margin: 0; }
+textarea.notes { width: 100%; min-height: 80px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--bg); resize: vertical; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  aside.rail { position: static; max-height: none; }
+  .hero { grid-template-columns: 1fr; }
+  .sortboard { grid-template-columns: 1fr; }
+  .matchgrid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) { form.log { grid-template-columns: 1fr 1fr; } .xpbox { min-width: 0; width: 100%; } }
+
+@media print {
+  header.top, nav.tabs, aside.rail, .celebrate, .confetti { display: none !important; }
+  .layout { display: block; }
+  main.stage > .card:not(.cert) { display: none; }
+  body { background: #fff; }
+  .cert input { border: 0 !important; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script id="state" type="application/json">{"v":2}</script>
+<script id="app">
+(function () {
+"use strict";
+/* ================= Git + Azure DevOps: course content ================= */
+const COURSE = {
+  key: "git-course",
+  title: "Git + Azure DevOps",
+  tagline: "Branches, pull requests and pipelines without fear",
+  accent: ["#c2410c", "#fbe9dd", "#f0975e", "#36210f"],
+  head: '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Git + Azure DevOps</title>',
+  heroEyebrow: "The tools you touch every day",
+  heroTitle: "Never fear git again",
+  heroText: "16 lessons on how Git really works, undoing anything, great pull requests, branch policies, and Azure Pipelines for web, Node and mobile apps. Finish with a real release from story to production.",
+  cheers: ["Clean history, happy team.", "One less \"how do I undo this?\" moment.", "Your PRs just got easier to review.", "Pipelines: green."],
+  levels: [{ name: "Committer", xp: 0 }, { name: "Brancher", xp: 120 }, { name: "Rebaser", xp: 280 }, { name: "Reviewer", xp: 450 }, { name: "Pipeline Builder", xp: 650 }, { name: "Release Captain", xp: 850 }],
+  shuffleQuizzes: true,
+  widgets: {},
+  acts: {},
+  units: [
+{ id: "u1", title: "Unit 1 · Git without fear", name: "Understand and undo", blurb: "How Git really works, branching strategies, merge vs rebase, undoing anything.", badge: "Git Confident",
+  lessons: [
+  { id: "git1", title: "How Git really works", sub: "Snapshots, commits, branches, HEAD", minutes: 12, goal: "Picture what Git does, so commands stop feeling like magic.",
+    blocks: [
+      { t: "story", title: "A photo album, not a diary", text: [
+        "Git doesn't store \"changes\". Every commit is a <b>snapshot</b> of your whole project, like a photo, with a note (the message) and a pointer to the photo before it (its parent).",
+        "A <b>branch</b> is just a sticky note on one photo. When you commit, Git takes a new photo and moves your sticky note forward. <b>HEAD</b> is \"the sticky note you're holding right now\".",
+        "Once you see branches as cheap sticky notes, creating, switching and deleting them stops being scary." ] },
+      { t: "code", title: "The three places your changes live", code: `working folder  --git add-->  staging area  --git commit-->  repository (history)
+
+git status              # what changed, what's staged
+git add -p              # stage piece by piece (review your own diff!)
+git commit -m "Add flag filter to vessel list (#4521)"
+git log --oneline --graph --all   # see the photo album`, lang: "bash" },
+      { t: "match", id: "git1-m1", title: "Git words → plain meaning", prompt: "Match each term.", pairs: [["Commit", "A snapshot of the project with a message and a parent"], ["Branch", "A movable label pointing at a commit"], ["HEAD", "The commit/branch you currently have checked out"], ["Staging area", "The changes you've chosen for the next commit"], ["Remote (origin)", "The shared copy of the repo, e.g. Azure Repos"]], explain: "Everything else in Git is built from these five ideas." },
+      { t: "quiz", id: "git1-x1", q: "You create a new branch. What does Git actually do?", options: ["Copies all the files", "Creates a small label pointing at the current commit", "Uploads to the server", "Makes a zip backup"], answer: 1, explain: "That's why branches are instant and free. Use lots of short-lived ones." },
+      { t: "quiz", id: "git1-x2", q: "Why use <code>git add -p</code> instead of <code>git add .</code>?", options: ["It's faster", "You review each change before staging it, and keep debug code or unrelated edits out of the commit", "It pushes too", "It's required by Azure"], answer: 1, explain: "Your first code review is your own." },
+      { t: "points", items: ["Commits are snapshots; branches are labels; HEAD is where you are.", "Working folder → staging → history.", "Review your own diff with git add -p."] },
+      { t: "task", id: "git1-t", text: "Run <code>git log --oneline --graph --all</code> in your main repo and find where your current branch split from main." }
+    ] },
+  { id: "git2", title: "Branching strategies", sub: "Trunk-based vs GitFlow", minutes: 11, goal: "Choose a branching model that keeps merges small and releases calm.",
+    blocks: [
+      { t: "story", title: "Short trips, not long voyages", text: [
+        "A branch that lives for 3 days merges easily. A branch that lives for 3 months turns into a week of merge conflicts and surprises.",
+        "<b>Trunk-based development</b> keeps everyone close to <code>main</code>: short-lived feature branches (hours to a few days), merged through PRs, with unfinished work hidden behind feature flags. <b>GitFlow</b> uses long-lived develop and release branches. It suits slow, scheduled releases but adds merge overhead." ] },
+      { t: "sort", id: "git2-s1", title: "Helps or hurts?", prompt: "Sort these habits.", buckets: ["Keeps merges easy", "Causes merge pain"], short: ["Easy", "Pain"], items: [
+        ["One branch per user story, merged within days", 0, "Small and short-lived."],
+        ["A \"big refactor\" branch open for 2 months", 1, "Everyone else's changes pile up against it."],
+        ["Merging main into your branch (or rebasing) daily", 0, "You resolve small conflicts early."],
+        ["Unfinished feature merged behind a feature flag", 0, "Code integrates continuously; users don't see it yet."],
+        ["Two developers editing the same file on separate long branches", 1, "Conflicts grow every day."],
+        ["Branch names like <code>feature/4521-flag-filter</code>", 0, "Traceable to the work item, easy to clean up."]],
+        explain: "Short-lived branches are the single biggest factor in painless merging." },
+      { t: "code", title: "A daily rhythm", code: `git switch main && git pull
+git switch -c feature/4521-flag-filter
+# ...work, small commits...
+git fetch origin
+git rebase origin/main        # or: git merge origin/main
+git push -u origin feature/4521-flag-filter   # then open a PR`, lang: "bash" },
+      { t: "quiz", id: "git2-x1", q: "Your feature isn't finished but the team merges to main daily. What lets you merge safely?", options: ["Don't merge until done", "A feature flag that keeps it switched off", "Comment out the code", "A separate repo"], answer: 1, explain: "Deploying code and releasing a feature become separate decisions." },
+      { t: "points", items: ["Short-lived branches, merged through PRs.", "Sync with main daily.", "Feature flags for unfinished work.", "Name branches after work items."] },
+      { t: "task", id: "git2-t", text: "Check your team's open branches in Azure Repos. How many are older than two weeks? Ask whether they can be merged or deleted." }
+    ] },
+  { id: "git3", title: "Merge, rebase and squash", sub: "Three ways to combine work", minutes: 13, goal: "Know what each does to history, and when to use it.",
+    blocks: [
+      { t: "story", title: "Three ways to tell a story", text: [
+        "<b>Merge</b> keeps the real story: \"these two lines of work happened in parallel, then joined\". It adds a merge commit.",
+        "<b>Rebase</b> rewrites your commits as if you'd started from the latest main, producing a straight line. Clean, but it creates new commits, so never rebase commits others are already using.",
+        "<b>Squash</b> turns all of a PR's commits into one tidy commit on main. Popular for PRs, because main reads like a list of finished stories." ] },
+      { t: "code", title: "Tidy up before the PR", code: `git fetch origin
+git rebase origin/main            # replay my commits on the latest main
+# conflict? fix the files, then:
+git add <files> && git rebase --continue
+# changed your mind?
+git rebase --abort
+
+# Fix a commit you made earlier, then fold it in automatically
+git commit --fixup <commit-id>
+git rebase -i --autosquash origin/main
+
+# after rebasing an already-pushed branch (your own branch only!):
+git push --force-with-lease`, lang: "bash", note: "<code>--force-with-lease</code> refuses to overwrite work someone else pushed meanwhile. Never force-push to main." },
+      { t: "scenario", id: "git3-c1", title: "The shared branch", prompt: "You and a colleague both push to <code>feature/4600-cert-alerts</code>. You want a cleaner history. Should you rebase it and force-push?", choices: [
+        ["Yes: rebase and force-push", false, "Your colleague's local branch now points at commits that no longer exist. Their next push or pull becomes a mess."],
+        ["No: on a shared branch, merge main in instead, and let the PR squash at the end", true, "Golden rule: rebase only commits nobody else has. Squash-on-merge still gives main a clean history."],
+        ["Delete the branch and start again", false, "That loses work."]] },
+      { t: "match", id: "git3-m1", title: "Azure DevOps PR merge types", prompt: "Azure Repos offers several ways to complete a PR. Match each to its result.", pairs: [["Merge (no fast-forward)", "Keeps all commits plus a merge commit"], ["Squash commit", "One commit on main for the whole PR"], ["Rebase and fast-forward", "Your commits replayed on main, straight line, no merge commit"], ["Semi-linear merge", "Rebase first, then add a merge commit"]], explain: "Teams usually pick one by branch policy. Squash is the most common for feature PRs." },
+      { t: "quiz", id: "git3-x1", q: "What does <code>--force-with-lease</code> protect you from?", options: ["Merge conflicts", "Overwriting commits someone else pushed since you last fetched", "Large files", "Wrong commit messages"], answer: 1, explain: "Plain --force would silently delete their work." },
+      { t: "points", items: ["Merge keeps history; rebase straightens it; squash summarises it.", "Never rebase shared commits.", "--force-with-lease, never --force, and never on main."] },
+      { t: "task", id: "git3-t", text: "Find out which merge type your team's branch policy uses for main, and why." }
+    ] },
+  { id: "git4", title: "Undo anything", sub: "restore, revert, reset, reflog, bisect", minutes: 14, goal: "Recover from any Git mistake calmly.",
+    blocks: [
+      { t: "story", title: "Git almost never loses anything", text: [
+        "Most Git panic comes from thinking work is gone. It almost never is. Every commit you've made, even after a bad reset, is still in the <b>reflog</b> for weeks.",
+        "The trick is picking the right undo: is the mistake uncommitted, committed but not pushed, or already pushed and shared?" ] },
+      { t: "table", title: "Pick the right undo", head: ["Situation", "Command", "Safe on shared history?"], rows: [
+        ["Throw away uncommitted changes to a file", "<code>git restore &lt;file&gt;</code>", "n/a (local only)"],
+        ["Unstage a file", "<code>git restore --staged &lt;file&gt;</code>", "n/a"],
+        ["Fix the last commit's message or add a forgotten file (not pushed)", "<code>git commit --amend</code>", "No: only before pushing"],
+        ["Undo a commit that's already pushed/shared", "<code>git revert &lt;commit&gt;</code>", "Yes: adds a new \"undo\" commit"],
+        ["Move my branch back, keeping changes (not pushed)", "<code>git reset --soft HEAD~1</code>", "No"],
+        ["Find a commit I \"lost\" after reset/rebase", "<code>git reflog</code>, then <code>git switch -c rescue &lt;id&gt;</code>", "Yes"],
+        ["Park unfinished work to switch branches", "<code>git stash</code> … <code>git stash pop</code>", "n/a"]] },
+      { t: "scenario", id: "git4-c1", title: "The bad commit on main", prompt: "A commit merged to main yesterday broke the vessel list. Others have pulled since. How do you undo it?", choices: [
+        ["git reset --hard to before it, then force-push main", false, "That rewrites shared history and breaks everyone's clones. Branch policies should block it anyway."],
+        ["git revert the commit (in a PR), which adds a new commit that undoes it", true, "History stays honest and nobody's clone breaks. Fix forward properly afterwards."],
+        ["Delete the repo and re-clone", false, "Doesn't undo anything on the server."]] },
+      { t: "code", title: "Find the commit that broke it: git bisect", code: `git bisect start
+git bisect bad                 # current version is broken
+git bisect good v2.3.0         # this release was fine
+# Git checks out a commit halfway; test it, then:
+git bisect good    # or: git bisect bad
+# ...repeat; Git finds the first bad commit in ~log2(N) steps
+git bisect reset
+
+# Automate it with a test script:
+git bisect run npm test -- vessel-list`, lang: "bash", note: "1,000 commits take about 10 steps. Pair it with Claude: \"explain what this commit changed and why it broke X\"." },
+      { t: "quiz", id: "git4-x1", q: "You ran <code>git reset --hard</code> and your last two commits vanished. How do you get them back?", options: ["They're gone", "git reflog shows where HEAD was; branch or reset back to that commit", "Ask Azure support", "git stash pop"], answer: 1, explain: "The reflog remembers every place HEAD has been, for weeks." },
+      { t: "points", items: ["Shared history: revert. Local history: amend/reset.", "Lost commits live in the reflog.", "bisect finds the breaking commit fast."] },
+      { t: "task", id: "git4-t", text: "Practise safely: in a throwaway clone, reset away a commit, then rescue it with git reflog." }
+    ] }
+  ] },
+{ id: "u2", title: "Unit 2 · Azure Repos", name: "Pull requests that help", blurb: "Great PRs, reviews, branch policies.", badge: "Review Pro",
+  lessons: [
+  { id: "git5", title: "Pull requests people love to review", sub: "Small, clear, linked", minutes: 12, goal: "Write PRs that get reviewed fast and merged safely.",
+    blocks: [
+      { t: "story", title: "The 2,000-line PR", text: [
+        "A 50-line PR gets careful comments within the hour. A 2,000-line PR gets \"LGTM\" two days later, because nobody can really review it. Bugs slip through big PRs.",
+        "Great PRs are <b>small</b> (one story or less), <b>explained</b> (what, why, how to test), <b>linked</b> to the work item, and <b>green</b> before anyone is asked to look." ] },
+      { t: "code", title: "A PR description template", code: `## What
+Adds a flag filter to the vessel list (web only).
+
+## Why
+US 4521: office staff need to see only Panama-flagged vessels for port-state checks.
+
+## How to test
+1. Open /vessels, choose "PA" in the Flag dropdown
+2. Refresh: the filter stays (URL ?flag=PA)
+3. Choose "All": filter resets
+
+## Notes for reviewers
+- New endpoint GET /api/v2/vessels/flags (additive, mobile unaffected)
+- Screenshots attached
+
+Work item: #4521`, lang: "markdown", note: "Save it as <code>.azuredevops/pull_request_template.md</code> in the repo and Azure Repos pre-fills every new PR with it." },
+      { t: "sort", id: "git5-s1", title: "Good PR or problem PR?", prompt: "Sort these.", buckets: ["Good PR habit", "Problem"], short: ["Good", "Problem"], items: [
+        ["PR touches one story, ~200 lines", 0, "Reviewable in one sitting."],
+        ["\"Misc fixes\" with no description", 1, "Reviewers must reverse-engineer intent."],
+        ["Formatting changes to 40 files mixed into a feature PR", 1, "Hides the real change. Separate formatting PRs."],
+        ["Draft PR opened early to get feedback on the approach", 0, "Cheap course correction."],
+        ["Linked work item and screenshots for UI changes", 0, "Context in one place."],
+        ["Asking for review while the build is red", 1, "Fix CI first; respect reviewers' time."]],
+        explain: "Aim for PRs a colleague can review well in 15–30 minutes." },
+      { t: "quiz", id: "git5-x1", q: "How do you link an Azure Boards work item to a PR?", options: ["You can't", "Mention it as #4521 in the description or commit message, or add it in the PR's Work items section", "Put it in the branch name only", "Email the reviewer"], answer: 1, explain: "Linked work items show up in the PR and can be auto-completed when it merges." },
+      { t: "points", items: ["Small, explained, linked, green.", "Use a PR template.", "Draft PRs for early feedback."] },
+      { t: "task", id: "git5-t", text: "Add a pull_request_template.md to one repo (with your team's agreement)." }
+    ] },
+  { id: "git6", title: "Branch policies and reviews", sub: "Guard rails for main", minutes: 12, goal: "Protect main with policies, and review code well.",
+    blocks: [
+      { t: "story", title: "The gate before the harbour", text: [
+        "Ships don't enter port without a pilot and permission. Branch policies are the same for <code>main</code>: nothing gets in without passing checks and at least one other person's approval.",
+        "In Azure Repos they're set per branch: minimum reviewers, a build that must pass, linked work items, all comments resolved, and which merge types are allowed." ] },
+      { t: "match", id: "git6-m1", title: "Policy → what it prevents", prompt: "Match each branch policy.", pairs: [["Require a minimum number of reviewers", "Unreviewed code reaching main"], ["Build validation", "Merging code that doesn't build or fails tests"], ["Check for linked work items", "Changes nobody can trace to a requirement"], ["Check for comment resolution", "Merging while review questions are still open"], ["Limit merge types", "An inconsistent, messy main history"]], explain: "Together they make \"main is always releasable\" realistic." },
+      { t: "spot", id: "git6-sp", title: "Review this diff", prompt: "A teammate's PR adds an endpoint. Click every line a good reviewer should comment on.", hint: "Look for secrets, missing checks, leftovers, and breaking changes.", lines: [
+        ["+ router.get('/vessels/:id/certificates', async (req, res) => {", false, ""],
+        ["+   const apiKey = 'sk_live_51Hx...';", true, "A secret committed to the repo. Move it to a secret store and rotate it."],
+        ["+   const certs = await certRepo.findByVessel(req.params.id);", true, "No check that the user may see this vessel (tenant/permission)."],
+        ["+   console.log('certs', certs);", true, "Debug logging left in, possibly with personal data."],
+        ["+   res.json(certs);", false, ""],
+        ["+ });", false, ""],
+        ["- export interface CertificateDto { expiresOn: string; }", false, ""],
+        ["+ export interface CertificateDto { expiryDate: string; }", true, "Renames a field that old mobile apps read: a breaking change."]] },
+      { t: "quiz", id: "git6-x1", q: "What's the most useful kind of review comment?", options: ["\"This is wrong\"", "Specific and kind, with the reason and a suggestion, and marked as must-fix or optional", "Rewriting the code yourself without asking", "Approving without reading"], answer: 1, explain: "Clear severity helps the author prioritise; reasons help them learn." },
+      { t: "points", items: ["Protect main: reviewers, build validation, work items, comment resolution, merge type.", "Review for correctness, security, breaking changes, then style.", "Be specific and kind; label must-fix vs optional."] },
+      { t: "task", id: "git6-t", text: "Open your repo's Branch policies for main and list which are on. Suggest one that's missing." }
+    ] }
+  ] },
+{ id: "u3", title: "Unit 3 · Azure Pipelines", name: "Automate build and release", blurb: "YAML pipelines, secrets, environments, mobile and web builds.", badge: "Pipeline Builder",
+  lessons: [
+  { id: "git7", title: "YAML pipelines from scratch", sub: "Triggers, stages, jobs, steps", minutes: 14, goal: "Read and write an Azure Pipelines YAML file.",
+    blocks: [
+      { t: "story", title: "A recipe the robot follows", text: [
+        "A pipeline is a recipe in a YAML file inside your repo: when to run (<b>trigger</b>), on which machine (<b>pool/agent</b>), and what to do (<b>stages → jobs → steps</b>).",
+        "Because it lives in the repo, pipeline changes go through PRs like code, and every branch can have its own version." ] },
+      { t: "code", title: "A real Node + Angular pipeline", code: `trigger:
+  branches: { include: [ main ] }
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  npm_config_cache: $(Pipeline.Workspace)/.npm
+
+stages:
+- stage: Build
+  jobs:
+  - job: test_and_build
+    steps:
+    - task: NodeTool@0
+      inputs: { versionSpec: '22.x' }
+    - task: Cache@2
+      inputs:
+        key: 'npm | "$(Agent.OS)" | package-lock.json'
+        path: $(npm_config_cache)
+    - script: npm ci
+    - script: npm run lint && npm test -- --watch=false
+      displayName: Lint and test
+    - script: npm run build -- --configuration production
+      displayName: Build Angular
+    - publish: dist/
+      artifact: web`, lang: "yaml", note: "PR builds in Azure Repos come from the <b>Build validation</b> branch policy, not a <code>pr:</code> section (that's for GitHub/Bitbucket repos)." },
+      { t: "order", id: "git7-o1", title: "Pipeline building blocks, biggest to smallest", prompt: "Order these from largest to smallest.", steps: ["Pipeline (the whole YAML file)", "Stage (e.g. Build, Deploy to Staging)", "Job (runs on one agent)", "Step (a script or task)"], hint: "A stage holds jobs; a job holds steps.", explain: "Jobs in a stage can run in parallel on different agents; steps in a job run in order on one agent." },
+      { t: "quiz", id: "git7-x1", q: "Why use <code>npm ci</code> instead of <code>npm install</code> in pipelines?", options: ["It's shorter", "It installs exactly what package-lock.json says and fails if it doesn't match: reproducible builds", "It skips tests", "It's required by Azure"], answer: 1, explain: "The same inputs give the same build, every time." },
+      { t: "quiz", id: "git7-x2", q: "What does the Cache@2 step do here?", options: ["Caches the build output for users", "Reuses the npm download cache between runs, keyed on package-lock.json", "Stores secrets", "Speeds up git clone"], answer: 1, explain: "Faster builds; the key changes when dependencies change." },
+      { t: "points", items: ["Pipeline → stages → jobs → steps.", "npm ci + caching for fast, reproducible builds.", "Azure Repos PR builds come from branch policies."] },
+      { t: "task", id: "git7-t", text: "Open your team's main pipeline YAML and label its stages, jobs and steps." }
+    ] },
+  { id: "git8", title: "Secrets, environments and approvals", sub: "Deploy safely", minutes: 13, goal: "Keep secrets out of YAML and gate deployments.",
+    blocks: [
+      { t: "story", title: "Keys in the safe, not on the noticeboard", text: [
+        "Pipeline YAML is in git, so everyone with repo access can read it. Secrets (API keys, connection strings, signing certificates) must live elsewhere: <b>secret variables</b>, <b>variable groups</b> (optionally linked to <b>Azure Key Vault</b>), and <b>secure files</b> for certificates.",
+        "Deployments go to <b>environments</b> (Staging, Production) that can require approvals and checks, so nothing reaches production without the right person saying yes." ] },
+      { t: "code", title: "Secrets and a gated production deploy", code: `variables:
+- group: fleet-api-prod          # variable group, can be linked to Key Vault
+
+stages:
+- stage: DeployProd
+  dependsOn: Build
+  jobs:
+  - deployment: api
+    environment: production      # approvals & checks are configured on the environment
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - script: ./deploy.sh
+            env:
+              DB_PASSWORD: $(DbPassword)   # secrets must be mapped into env explicitly`, lang: "yaml", note: "Secret variables are masked in logs and aren't passed to scripts unless you map them, a deliberate safety feature." },
+      { t: "sort", id: "git8-s1", title: "Safe or risky pipeline setup?", prompt: "Sort these.", buckets: ["Safe", "Risky"], short: ["Safe", "Risky"], items: [
+        ["Connection string written in the YAML file", 1, "Anyone with repo access can read it, forever, in history."],
+        ["Variable group linked to Azure Key Vault", 0, "Secrets stay in the vault; rotation happens in one place."],
+        ["Production environment requires approval from a lead", 0, "A human gate for the riskiest step."],
+        ["<code>echo $(DbPassword)</code> \"to debug\"", 1, "Secrets can still leak in transformed form. Never print them."],
+        ["Android keystore uploaded as a Secure File", 0, "That's what secure files are for."],
+        ["One service connection with owner rights on the whole subscription", 1, "Least privilege: scope it to the resources it deploys."]],
+        explain: "Treat the pipeline as part of your attack surface." },
+      { t: "quiz", id: "git8-x1", q: "Where do you configure \"a lead must approve before production\"?", options: ["In the commit message", "On the production environment's approvals and checks", "In package.json", "In the PR template"], answer: 1, explain: "Approvals belong to the environment, so every pipeline that deploys there inherits them." },
+      { t: "points", items: ["Secrets: secret variables, variable groups + Key Vault, secure files.", "Environments with approvals and checks gate deployments.", "Least privilege for service connections."] },
+      { t: "task", id: "git8-t", text: "Check your pipelines for any secret written directly in YAML. If you find one, report it and rotate it." }
+    ] },
+  { id: "git9", title: "Pipelines for mobile and web", sub: "Android, iOS, Angular, Node", minutes: 14, goal: "Build and sign mobile apps in CI, and reuse pipeline pieces with templates.",
+    blocks: [
+      { t: "story", title: "Different ships, same harbour", text: [
+        "Web, Node, Android and iOS builds look different, but they follow the same pattern: install tools, restore dependencies, test, build, sign, publish an artifact.",
+        "iOS builds need a <b>macOS</b> agent; Android builds run on Linux. Signing keys live in <b>secure files</b>. <b>Templates</b> let several repos share the same, reviewed steps." ] },
+      { t: "code", title: "Android and iOS jobs (starting point)", code: `jobs:
+- job: android
+  pool: { vmImage: ubuntu-latest }
+  steps:
+  - task: DownloadSecureFile@1
+    name: keystore
+    inputs: { secureFile: fleet-release.jks }
+  - script: ./gradlew testDebugUnitTest bundleRelease
+    env:
+      KEYSTORE_PATH: $(keystore.secureFilePath)
+      KEYSTORE_PASSWORD: $(KeystorePassword)
+  - publish: app/build/outputs/bundle/release
+    artifact: android
+
+- job: ios
+  pool: { vmImage: macos-latest }
+  steps:
+  - script: xcodebuild test -scheme FleetApp -destination 'platform=iOS Simulator,name=iPhone 16'
+    displayName: iOS tests
+  # signing: install the certificate and provisioning profile from secure files
+  # (InstallAppleCertificate@2 / InstallAppleProvisioningProfile@1), then archive and export`, lang: "yaml", note: "Adjust scheme, simulator name and signing to your project; the simulator list on hosted macOS agents changes over time." },
+      { t: "code", title: "Share steps across repos with a template", code: `# templates/node-ci.yml (in a shared repo)
+parameters:
+- name: nodeVersion
+  default: '22.x'
+steps:
+- task: NodeTool@0
+  inputs: { versionSpec: \${{ parameters.nodeVersion }} }
+- script: npm ci && npm test
+
+# in each service's azure-pipelines.yml
+resources:
+  repositories:
+  - repository: templates
+    type: git
+    name: Platform/pipeline-templates
+steps:
+- template: node-ci.yml@templates`, lang: "yaml" },
+      { t: "match", id: "git9-m1", title: "Which piece does the job?", prompt: "Match each need.", pairs: [["Build an iOS app", "A macOS agent"], ["Store the Android release keystore", "Secure files"], ["Same CI steps in 12 repos", "A YAML template from a shared repo"], ["Pass the built app to a later stage", "Publish a pipeline artifact"], ["Run Android, iOS and web builds at the same time", "Separate jobs in one stage"]], explain: "Same building blocks, different targets." },
+      { t: "quiz", id: "git9-x1", q: "Why put shared CI steps in a template instead of copying YAML?", options: ["Templates run faster", "One reviewed source of truth: fix or improve it once, every pipeline gets it", "Required by Azure", "Copying is not allowed"], answer: 1, explain: "Copy-paste pipelines drift apart and hide old mistakes." },
+      { t: "points", items: ["Same pattern for every platform: tools → deps → test → build → sign → artifact.", "iOS needs macOS agents; signing material in secure files.", "Templates keep many pipelines consistent."] },
+      { t: "task", id: "git9-t", text: "Find out how your mobile apps are built and signed today. Is any step still done by hand on someone's laptop?" }
+    ] }
+  ] },
+{ id: "u4", title: "Unit 4 · Capstone", name: "Ship it end to end", blurb: "One story from branch to production.", badge: "Release Captain",
+  lessons: [
+  { id: "git10", title: "Capstone: from story to production", sub: "Everything, together", minutes: 20, goal: "Prove the whole flow on a real story.",
+    blocks: [
+      { t: "story", title: "Your release", text: ["Take one real user story through the full flow: branch, small commits, PR with template and linked work item, policies passing, review, squash merge, pipeline to staging, approval, production, and a tag. Then write down what slowed you down." ] },
+      { t: "order", id: "git10-o1", title: "The full flow", prompt: "Put the release flow in order.", steps: ["Create feature/<id>-name from the latest main", "Small commits; rebase on main daily", "Open a PR with template, linked work item, screenshots", "Build validation passes; reviewers approve; comments resolved", "Squash-merge to main", "Pipeline deploys to staging; smoke test", "Approval on the production environment; deploy", "Tag the release and close the work item"], hint: "Code → review → merge → deploy in stages.", explain: "That's continuous delivery with human gates where they matter." },
+      { t: "task", id: "git10-t1", text: "Do the full flow on a real story at work." },
+      { t: "task", id: "git10-t2", text: "Add one improvement to your team's setup: a PR template, a branch policy, a pipeline cache, or a shared template." },
+      { t: "task", id: "git10-t3", text: "Write three lines in your notes: what slowed the release, and how to fix it next time." },
+      { t: "quiz", id: "git10-x1", q: "After the release, a bug is found in production. With this flow, what's the safest quick fix?", options: ["Edit files on the server", "Revert the PR (or fix forward) through a new PR and the same pipeline", "Force-push main", "Disable the pipeline"], answer: 1, explain: "Every change, even an urgent one, goes through the same checked path." },
+      { t: "points", items: ["Small PRs, protected main, automated pipelines, human gates for production.", "Then continue to Unit 5 (advanced), or take the Final exam tab."] }
+    ] }
+  ] },
+{ id: "u5", title: "Unit 5 · Advanced", name: "Team-scale Git and DevOps", blurb: "Repo strategy, hooks, releases, multi-stage pipelines, quality gates and metrics.", badge: "DevOps Lead",
+  lessons: [
+  { id: "git11", title: "Monorepo or many repos?", sub: "Repo strategy, sparse checkout, LFS", minutes: 13, goal: "Choose a repo layout for a team with web, API and mobile apps.",
+    blocks: [
+      { t: "story", title: "One big house or a street of houses", text: [
+        "A <b>monorepo</b> keeps the Angular app, Node APIs and shared libraries in one repo: one PR can change the API and its client together, and shared code is easy to reuse. The cost: bigger clones, and pipelines must be smart about building only what changed.",
+        "<b>Many repos</b> (polyrepo) give each service its own history, permissions and pipeline. The cost: cross-repo changes need several PRs, and shared code travels as versioned packages." ] },
+      { t: "sort", id: "git11-s1", title: "Which fits better?", prompt: "Sort each situation.", buckets: ["Monorepo helps", "Separate repos help"], short: ["Mono", "Poly"], items: [
+        ["API and Angular client change together in most stories", 0, "One atomic PR instead of coordinated ones."],
+        ["A vendor team must only see one service", 1, "Repo-level permissions are simpler."],
+        ["Shared TypeScript DTOs used by web and API", 0, "No publish-and-bump dance."],
+        ["Android and iOS apps with totally different toolchains and release teams", 1, "Little shared code, independent release cycles."],
+        ["You want one place for lint rules and CI templates", 0, "Consistency is easier."]],
+        explain: "Both work. What matters is matching how your code actually changes together." },
+      { t: "code", title: "Make big repos fast", code: `# Clone without downloading every historical file version
+git clone --filter=blob:none https://dev.azure.com/fleetops/Fleet/_git/platform
+
+# Only check out the folders you work on
+git sparse-checkout set apps/web libs/shared
+
+# Large binaries (designs, test videos) in Git LFS, not normal git
+git lfs track "*.psd" "*.mp4"
+
+# Pipelines: build only what changed (Azure Pipelines path filters)
+trigger:
+  branches: { include: [ main ] }
+  paths: { include: [ apps/api/*, libs/shared/* ] }`, lang: "bash" },
+      { t: "quiz", id: "git11-x1", q: "In a monorepo, how do you stop every commit from rebuilding everything?", options: ["You can't", "Path filters / affected-project detection (e.g. Nx) so only changed projects build", "Disable CI", "Use bigger agents"], answer: 1, explain: "Build and test only what a change affects." },
+      { t: "points", items: ["Monorepo when code changes together; polyrepo for independence and permissions.", "Partial clone + sparse checkout for big repos.", "Git LFS for large binaries.", "Path filters so pipelines build only what changed."] },
+      { t: "task", id: "git11-t", text: "Look at your last 10 stories: how many needed PRs in more than one repo?" }
+    ] },
+  { id: "git12", title: "Hooks and commit conventions", sub: "Catch problems before the PR", minutes: 11, goal: "Automate checks on every commit and make history readable.",
+    blocks: [
+      { t: "story", title: "The checklist at the door", text: [
+        "Git hooks run scripts at moments like commit or push. A <b>pre-commit</b> hook can format and lint only the changed files in seconds, so reviewers never comment on spacing again. A <b>commit-msg</b> hook can enforce a message style.",
+        "<b>Conventional Commits</b> (<code>feat:</code>, <code>fix:</code>, <code>chore:</code>) make history scannable and let tools generate changelogs and version numbers. Hooks are a convenience; CI must still run the same checks, because hooks can be skipped." ] },
+      { t: "code", title: "husky + lint-staged + commitlint", code: `// package.json
+"scripts": { "prepare": "husky" },
+"lint-staged": {
+  "*.{ts,js}": ["eslint --fix", "prettier --write"],
+  "*.{json,md,yml}": ["prettier --write"]
+}
+
+# .husky/pre-commit
+npx lint-staged
+
+# .husky/commit-msg
+npx --no -- commitlint --edit "$1"
+
+# good messages
+feat(vessels): add flag filter to vessel list (#4521)
+fix(sync): retry noon report upload after timeout
+chore(deps): bump pg to 8.13`, lang: "js" },
+      { t: "match", id: "git12-m1", title: "Prefix → meaning", prompt: "Match each Conventional Commit type.", pairs: [["feat", "A new feature users can see"], ["fix", "A bug fix"], ["refactor", "Code change that doesn't change behaviour"], ["chore", "Tooling, deps, housekeeping"], ["feat!: or BREAKING CHANGE:", "A change that breaks existing clients"]], explain: "Tools like semantic-release turn these into version bumps and changelogs." },
+      { t: "quiz", id: "git12-x1", q: "Why must CI run lint and tests even if pre-commit hooks do?", options: ["It doesn't need to", "Hooks are local and can be skipped (--no-verify) or not installed", "CI is faster", "Hooks only work on Linux"], answer: 1, explain: "Hooks give fast feedback; CI is the guarantee." },
+      { t: "points", items: ["pre-commit: lint/format only staged files.", "Conventional Commits for readable history and changelogs.", "CI repeats every check."] },
+      { t: "task", id: "git12-t", text: "Propose lint-staged for one repo and time how long the hook takes." }
+    ] },
+  { id: "git13", title: "Releases, tags and hotfixes", sub: "Versions you can trust", minutes: 13, goal: "Release, tag and hotfix without chaos, especially for mobile apps.",
+    blocks: [
+      { t: "story", title: "Web ships daily, apps ship in versions", text: [
+        "The Angular app and APIs can deploy from main many times a day. Mobile apps go through store review and live on phones for months, so you need <b>versions</b>: a tag for every release, release notes, and a way to fix an old version without shipping half-finished work from main.",
+        "Common pattern: release from main with a <b>tag</b>; if a fix is urgent, create a short-lived <b>release branch from the tag</b>, cherry-pick the fix (which is also merged to main), and tag again." ] },
+      { t: "code", title: "Tag, then hotfix an older release", code: `# Release 3.4.0 from main
+git tag -a v3.4.0 -m "Fleet app 3.4.0"
+git push origin v3.4.0
+
+# Urgent bug in 3.4.0 while main already has 3.5 work
+git switch -c release/3.4 v3.4.0
+git cherry-pick <fix-commit-from-main>
+git tag -a v3.4.1 -m "Hotfix: noon report crash"
+git push origin release/3.4 v3.4.1
+
+# Semantic versioning: MAJOR.MINOR.PATCH
+#   breaking change -> MAJOR, new feature -> MINOR, fix -> PATCH`, lang: "bash" },
+      { t: "order", id: "git13-o1", title: "Hotfix order", prompt: "Put the hotfix steps in order.", steps: ["Fix the bug on a branch from main and merge it via PR", "Create release/3.4 from tag v3.4.0", "Cherry-pick the fix commit", "Pipeline builds and tests the release branch", "Tag v3.4.1 and ship it", "Delete the release branch when no longer needed"], hint: "Fix lands on main first, so it's never lost.", explain: "Fixing main first means the bug can't come back in the next release." },
+      { t: "quiz", id: "git13-x1", q: "Why fix on main first, then cherry-pick to the release branch?", options: ["Habit", "So the fix can't be forgotten and reappear in the next release", "Cherry-pick only works that way", "Faster builds"], answer: 1, explain: "Fixes that live only on a release branch get lost." },
+      { t: "points", items: ["Tag every release; semantic versions.", "Hotfix from the tag on a short-lived release branch.", "Fix main first, cherry-pick to the release."] },
+      { t: "task", id: "git13-t", text: "Check whether your mobile releases are tagged. Could you rebuild last month's version exactly?" }
+    ] },
+  { id: "git14", title: "Multi-stage pipelines and deployment strategies", sub: "Dev → staging → prod, safely", minutes: 14, goal: "Promote one build through environments and deploy without downtime.",
+    blocks: [
+      { t: "story", title: "Build once, deploy many", text: [
+        "Build the artifact <b>once</b>, then promote the same artifact through Dev, Staging and Production. Rebuilding per environment means production runs something you never tested.",
+        "Deployment strategies reduce risk: <b>blue-green</b> (switch traffic between two identical environments), <b>canary</b> (send a few percent of traffic to the new version first), and <b>deployment slots</b> in Azure App Service (deploy to a staging slot, warm it up, swap)." ] },
+      { t: "code", title: "Promote one artifact through stages", code: `stages:
+- stage: Build
+  jobs:
+  - job: build
+    steps:
+    - script: npm ci && npm test && npm run build
+    - publish: dist
+      artifact: api
+
+- stage: Staging
+  dependsOn: Build
+  jobs:
+  - deployment: deploy
+    environment: staging
+    strategy: { runOnce: { deploy: { steps: [ { script: ./deploy.sh staging } ] } } }
+
+- stage: Production
+  dependsOn: Staging
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  jobs:
+  - deployment: deploy
+    environment: production        # approvals + checks live here
+    strategy: { runOnce: { deploy: { steps: [ { script: ./deploy.sh production --slot staging && ./swap.sh } ] } } }`, lang: "yaml" },
+      { t: "match", id: "git14-m1", title: "Strategy → what it gives you", prompt: "Match each strategy.", pairs: [["Blue-green", "Instant switch and instant rollback between two environments"], ["Canary", "New version tried on a small share of traffic first"], ["App Service slot swap", "Warm up the new version, then swap with no cold start"], ["Feature flag", "Code deployed but feature off until you choose"]], explain: "Combine them: canary for risk, flags for release control." },
+      { t: "quiz", id: "git14-x1", q: "Why build once and promote, instead of building per environment?", options: ["Saves storage", "Production runs exactly the artifact you tested in staging", "Required by YAML", "Faster tests"], answer: 1, explain: "Rebuilds can pick up different dependencies or settings." },
+      { t: "points", items: ["Build once; promote the artifact.", "Stages per environment, approvals on production.", "Blue-green, canary, slots for safe deploys.", "Database migrations must be backward compatible for zero-downtime deploys."] },
+      { t: "task", id: "git14-t", text: "Check whether your pipeline rebuilds per environment. If yes, sketch the build-once version." }
+    ] },
+  { id: "git15", title: "Quality gates", sub: "Tests, coverage, scanning in the pipeline", minutes: 12, goal: "Make the pipeline block bad changes automatically.",
+    blocks: [
+      { t: "story", title: "Robots guarding the gate", text: [
+        "A good PR pipeline checks more than \"it compiles\": unit and integration tests, lint, type checks, dependency vulnerability scans, secret scanning, and code analysis. Results show up on the PR, and failures block the merge through the build validation policy.",
+        "Keep it fast (aim for under ~10 minutes) by running jobs in parallel and caching, or developers start working around it." ] },
+      { t: "code", title: "Parallel quality jobs", code: `stages:
+- stage: Verify
+  jobs:
+  - job: test
+    steps:
+    - script: npm ci && npm test -- --coverage
+    - task: PublishTestResults@2
+      inputs: { testResultsFiles: '**/junit.xml' }
+    - task: PublishCodeCoverageResults@2
+      inputs: { summaryFileLocation: 'coverage/cobertura-coverage.xml' }
+  - job: lint_types
+    steps:
+    - script: npm ci && npm run lint && npx tsc --noEmit
+  - job: security
+    steps:
+    - script: npm ci && npm audit --audit-level=high
+    # plus your org's scanners, e.g. GitHub Advanced Security for Azure DevOps, SonarQube`, lang: "yaml" },
+      { t: "sort", id: "git15-s1", title: "Useful gate or friction?", prompt: "Sort these pipeline rules.", buckets: ["Useful gate", "Mostly friction"], short: ["Useful", "Friction"], items: [
+        ["Tests must pass before merge", 0, "The basic guarantee."],
+        ["High-severity vulnerable dependency blocks merge", 0, "Catches known exploits early."],
+        ["Secrets detected in the diff block merge", 0, "Cheaper than rotating a leaked key."],
+        ["100% coverage required on every file", 1, "Leads to pointless tests. Look at coverage on changed code instead."],
+        ["A 45-minute pipeline for every PR", 1, "People batch changes and skip it. Parallelise and cache."]],
+        explain: "Gates should catch real problems quickly." },
+      { t: "quiz", id: "git15-x1", q: "A sensible coverage rule?", options: ["100% everywhere", "Watch coverage of new/changed code and don't let it drop", "No tests needed", "Coverage only on Fridays"], answer: 1, explain: "Focus on the code you're changing." },
+      { t: "points", items: ["Tests, lint, types, dependency and secret scanning on every PR.", "Publish results so they show in the PR.", "Fast pipelines through parallel jobs and caching."] },
+      { t: "task", id: "git15-t", text: "Time your PR pipeline. What's the slowest job and could it run in parallel?" }
+    ] },
+  { id: "git16", title: "Measuring delivery: DORA metrics", sub: "Is the team actually getting better?", minutes: 11, goal: "Track four numbers that show delivery speed and stability.",
+    blocks: [
+      { t: "story", title: "Four numbers", text: [
+        "The DORA research found four metrics that separate high-performing teams: <b>deployment frequency</b>, <b>lead time for changes</b> (commit to production), <b>change failure rate</b>, and <b>time to restore</b> service.",
+        "Speed and stability go together: teams that deploy small changes often also fail less and recover faster. Use the numbers to improve the system, never to rank individuals." ] },
+      { t: "match", id: "git16-m1", title: "Metric → how to improve it", prompt: "Match each metric to a typical improvement.", pairs: [["Deployment frequency", "Smaller PRs and automated deploys"], ["Lead time for changes", "Faster reviews and pipelines"], ["Change failure rate", "Better tests, canaries and feature flags"], ["Time to restore", "Good monitoring, easy rollback and runbooks"]], explain: "Each metric points at a different part of the process." },
+      { t: "scenario", id: "git16-c1", title: "The leaderboard idea", prompt: "A manager wants a dashboard ranking developers by commits and PRs merged. Your advice?", choices: [
+        ["Great idea, it motivates people", false, "People will split PRs artificially and avoid hard work. Gaming starts immediately."],
+        ["Track team-level DORA metrics and use them to find bottlenecks, not to rank people", true, "Measure the system. Individual activity counts measure the wrong thing."],
+        ["Don't measure anything", false, "Then you can't tell whether changes help."]] },
+      { t: "quiz", id: "git16-x1", q: "Where can much of this data come from in Azure DevOps?", options: ["Manual spreadsheets only", "Pipeline runs, environment deployments, PRs and work items", "Email", "It's impossible"], answer: 1, explain: "Deployments to environments and linked work items give most of what you need." },
+      { t: "points", items: ["Deploy frequency, lead time, change failure rate, time to restore.", "Speed and stability improve together.", "Team-level, for improvement; never for ranking people."] },
+      { t: "task", id: "git16-t", text: "Estimate your team's four numbers for last month. Which one would you improve first?" }
+    ] }
+  ] }
+  ]
+};
+
+COURSE.exam = { title: "Git + Azure DevOps final exam", pass: 80, questions: [
+  { topic: "Basics", q: "What is a Git branch?", options: ["A copy of all files", "A movable label pointing at a commit", "A server folder", "A backup"], answer: 1, explain: "That's why branches are cheap." },
+  { topic: "Basics", q: "Which command stages changes piece by piece so you can review them?", options: ["git add .", "git add -p", "git commit -a", "git push"], answer: 1, explain: "Review your own diff first." },
+  { topic: "Branching", q: "Biggest single factor for painless merges?", options: ["Fast laptops", "Short-lived branches synced with main often", "GitFlow", "Long commit messages"], answer: 1, explain: "Small, frequent integration." },
+  { topic: "Branching", q: "How do you merge unfinished work to main without users seeing it?", options: ["You can't", "A feature flag", "Comment it out", "A separate repo"], answer: 1, explain: "Deploy and release become separate." },
+  { topic: "Rebase", q: "When must you NOT rebase?", options: ["On your own local branch", "On commits others have already pulled", "Before a PR", "After git fetch"], answer: 1, explain: "Rewriting shared history breaks their clones." },
+  { topic: "Rebase", q: "Safest way to push a rebased branch you own?", options: ["git push --force", "git push --force-with-lease", "git push --delete", "Delete and recreate it"], answer: 1, explain: "It refuses to overwrite others' new commits." },
+  { topic: "Merge types", q: "Which PR merge type puts one commit on main for the whole PR?", options: ["Merge (no fast-forward)", "Squash commit", "Rebase and fast-forward", "Semi-linear"], answer: 1, explain: "Main reads like a list of finished stories." },
+  { topic: "Undo", q: "A bad commit is on main and others have pulled. Undo it with…", options: ["git reset --hard + force push", "git revert (via a PR)", "git stash", "git checkout ."], answer: 1, explain: "Revert adds an undo commit without rewriting history." },
+  { topic: "Undo", q: "You lost commits after a hard reset. Where do you find them?", options: ["They're gone", "git reflog", "git stash list", "Azure backups"], answer: 1, explain: "The reflog records where HEAD has been." },
+  { topic: "Undo", q: "Fastest way to find which of 800 commits broke a feature?", options: ["Read them all", "git bisect", "git blame on every file", "Revert them one by one"], answer: 1, explain: "Binary search: about 10 steps." },
+  { topic: "PRs", q: "Which PR is easiest to review well?", options: ["2,000 lines across 3 stories", "~200 lines, one story, clear description and test steps", "No description, many formatting changes", "Opened while the build is red"], answer: 1, explain: "Small, explained, green." },
+  { topic: "PRs", q: "Where does Azure Repos look for a default PR description template?", options: [".github/", ".azuredevops/pull_request_template.md (or the repo root/docs)", "package.json", "azure-pipelines.yml"], answer: 1, explain: "Every new PR is pre-filled from it." },
+  { topic: "Policies", q: "Which branch policy blocks merging code that fails tests?", options: ["Minimum reviewers", "Build validation", "Comment resolution", "Linked work items"], answer: 1, explain: "The PR's build must pass." },
+  { topic: "Reviews", q: "A PR renames a DTO field the mobile apps read. Review comment?", options: ["Nice rename", "Must-fix: breaking change for old app versions; add a new field instead", "Optional style note", "Approve"], answer: 1, explain: "Additive changes only for long-lived clients." },
+  { topic: "Pipelines", q: "Order from largest to smallest?", options: ["Step → job → stage → pipeline", "Pipeline → stage → job → step", "Job → stage → step → pipeline", "Stage → pipeline → job → step"], answer: 1, explain: "Stages hold jobs; jobs hold steps." },
+  { topic: "Pipelines", q: "Why npm ci in CI?", options: ["Prettier output", "Exact, reproducible installs from package-lock.json", "It skips tests", "It's the only option"], answer: 1, explain: "Same inputs, same build." },
+  { topic: "Pipelines", q: "In Azure Repos, how are PR builds triggered?", options: ["A pr: section in YAML", "The Build validation branch policy", "A cron schedule", "Manually only"], answer: 1, explain: "pr: triggers are for GitHub/Bitbucket repos." },
+  { topic: "Secrets", q: "Where should a production DB password for a pipeline live?", options: ["In the YAML", "A secret variable or a variable group linked to Key Vault", "In the README", "In a commit message"], answer: 1, explain: "Never in git." },
+  { topic: "Environments", q: "Where do you require a lead's approval before production deploys?", options: ["PR template", "On the production environment's approvals and checks", "In the branch name", "In package.json"], answer: 1, explain: "Every pipeline deploying there inherits the gate." },
+  { topic: "Mobile CI", q: "What does an iOS build need in Azure Pipelines?", options: ["A Windows agent", "A macOS agent, plus signing certificate and profile from secure files", "No agent", "Only Docker"], answer: 1, explain: "Xcode runs on macOS." },
+  { topic: "Repos", q: "Make a huge repo fast to clone and work in?", options: ["Delete history", "Partial clone (--filter=blob:none) + sparse checkout", "Zip it", "Use FTP"], answer: 1, explain: "Download and check out only what you need." },
+  { topic: "Hooks", q: "Why repeat hook checks in CI?", options: ["No reason", "Hooks are local and can be skipped", "CI is cheaper", "Hooks can't lint"], answer: 1, explain: "CI is the guarantee." },
+  { topic: "Releases", q: "Hotfixing 3.4.0 while main has unreleased 3.5 work?", options: ["Release main as 3.4.1", "Branch from tag v3.4.0, cherry-pick the fix (merged to main first), tag v3.4.1", "Edit the tag", "Force-push main back"], answer: 1, explain: "Ship only the fix." },
+  { topic: "Deploys", q: "\"Build once, promote\" means…", options: ["One build per environment", "The same tested artifact goes to staging and production", "Only build on Fridays", "No staging"], answer: 1, explain: "Production runs what you tested." },
+  { topic: "Metrics", q: "DORA metrics should be used to…", options: ["Rank developers", "Find and fix bottlenecks in the team's delivery system", "Set bonuses", "Replace reviews"], answer: 1, explain: "Measure the system, not people." }
+] };
+
+/* ================= Course engine (shared) ================= */
+const root = document.getElementById("root");
+if (COURSE.accent) {
+  const r = document.documentElement.style;
+  r.setProperty("--course-accent", COURSE.accent[0]); r.setProperty("--course-accent-soft", COURSE.accent[1]);
+  r.setProperty("--course-accent-dark", COURSE.accent[2]); r.setProperty("--course-accent-soft-dark", COURSE.accent[3]);
+}
+
+/* ---------- state ---------- */
+let S;
+try { S = JSON.parse(document.getElementById("state").textContent); } catch (e) { S = {}; }
+const DEFAULTS = { v: 2, quiz: {}, solved: {}, done: {}, tasks: {}, review: {}, exam: {}, updatedAt: 0 };
+S = Object.assign({}, DEFAULTS, COURSE.stateDefaults || {}, S);
+["quiz", "solved", "done", "tasks", "review", "exam"].forEach(function (k) { if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
+const LS_KEY = COURSE.key + "-state";
+const VIEW_KEY = COURSE.key + "-view";
+function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} }
+try {
+  const local = JSON.parse(lsGet(LS_KEY) || "null");
+  if (local && local.updatedAt > S.updatedAt) S = Object.assign(S, local);
+} catch (e) {}
+
+let view = { tab: "course", route: "home" };
+try { const sv = JSON.parse(ssGet(VIEW_KEY) || lsGet(VIEW_KEY) || "null"); if (sv) view = Object.assign(view, sv); } catch (e) {}
+readHash();
+function readHash() {
+  const h = location.hash || "";
+  let m;
+  if ((m = /^#lesson-([a-z0-9-]+)$/.exec(h))) { view.tab = "course"; view.route = m[1]; }
+  else if ((m = /^#tab-([a-z0-9-]+)$/.exec(h))) { view.tab = m[1]; }
+  else if (h === "#home") { view.tab = "course"; view.route = "home"; }
+}
+const ui = {};
+
+/* ---------- helpers ---------- */
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function codeHtml(src) {
+  return esc(src).split("\n").map(function (line) {
+    if (/^\s*(--|\/\/|#)\s/.test(line) || /^\s*(--|\/\/)$/.test(line)) return '<span class="cm">' + line + "</span>";
+    const m = /^(.*?)(\s+(?:--|\/\/)\s.*)$/.exec(line);
+    if (m && !/['"][^'"]*$/.test(m[1])) return m[1] + '<span class="cm">' + m[2] + "</span>";
+    return line;
+  }).join("\n");
+}
+function codeBlock(src, lang) {
+  return '<div class="code"><span class="lang">' + esc(lang || "") + '</span><button class="copy" type="button" data-act="copy">Copy</button><pre><code>' + codeHtml(src) + "</code></pre></div>";
+}
+function today() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function seedShuffle(arr, seedStr) {
+  let seed = 0; for (let i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) >>> 0; const j = seed % (i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  // never start already solved
+  if (a.every(function (v, i) { return v === arr[i]; }) && a.length > 1) { const t = a[0]; a[0] = a[1]; a[1] = t; }
+  return a;
+}
+function allLessons() { return COURSE.units.reduce(function (a, u) { return a.concat(u.lessons.map(function (l) { l.unit = u; return l; })); }, []); }
+const LESSONS = allLessons();
+logActivity(Object.keys(S.done).map(function (k) { return S.done[k]; }).concat(S.exam && S.exam.date ? [S.exam.date] : []));
+/* Vary answer positions: stable per block id. Exams always; lesson quizzes/scenarios when the course opts in.
+   Answers already stored under the old order are converted once, so progress and XP stay correct. */
+function permFor(n, id) {
+  let sd = 0; for (let i = 0; i < id.length; i++) sd = (sd * 31 + id.charCodeAt(i)) >>> 0;
+  const a = []; for (let i = 0; i < n; i++) a.push(i);
+  for (let i = n - 1; i > 0; i--) { sd = (sd * 1103515245 + 12345) >>> 0; const j = Math.floor((sd / 4294967296) * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+if (COURSE.exam) COURSE.exam.questions.forEach(function (q, qi) {
+  const p = permFor(q.options.length, "exam-" + COURSE.key + "-" + qi), o = q.options;
+  q.options = p.map(function (i) { return o[i]; }); q.answer = p.indexOf(q.answer);
+});
+if (COURSE.shuffleQuizzes) {
+  const migrate = !S.quizOrder;
+  LESSONS.forEach(function (l) { l.blocks.forEach(function (b) {
+    if (b.t === "quiz") {
+      const p = permFor(b.options.length, b.id), o = b.options;
+      b.options = p.map(function (i) { return o[i]; }); b.answer = p.indexOf(b.answer);
+      if (migrate && S.quiz[b.id] !== undefined) S.quiz[b.id] = p.indexOf(S.quiz[b.id]);
+    } else if (b.t === "scenario") {
+      const p = permFor(b.choices.length, b.id), c = b.choices;
+      b.choices = p.map(function (i) { return c[i]; });
+    }
+  }); });
+  if (migrate) { S.quizOrder = 1; lsSet(LS_KEY, JSON.stringify(S)); }
+}
+function findLesson(id) { return LESSONS.find(function (l) { return l.id === id; }); }
+function gameBlocks(l) { return l.blocks.filter(function (b) { return b.id && b.t !== "quiz" && b.t !== "task"; }); }
+function quizBlocks(l) { return l.blocks.filter(function (b) { return b.t === "quiz"; }); }
+
+/* ---------- XP & levels ---------- */
+function xpTotal() {
+  let x = 0;
+  LESSONS.forEach(function (l) {
+    l.blocks.forEach(function (b) {
+      if (b.t === "quiz" && S.quiz[b.id] === b.answer) x += 10;
+      else if (b.t === "task" && S.tasks[b.id]) x += 5;
+      else if (b.id && S.solved[b.id]) x += 20;
+    });
+    if (S.done[l.id]) x += 30;
+  });
+  Object.keys(S.review).forEach(function (k) { x += 2 * Math.min(5, S.review[k].hits || 0); });
+  if (COURSE.exam && S.exam.best >= (COURSE.exam.pass || 80)) x += 50;
+  if (COURSE.xpExtra) x += COURSE.xpExtra(S);
+  return x;
+}
+function levelInfo(x) {
+  const L = COURSE.levels;
+  let i = 0;
+  while (i + 1 < L.length && x >= L[i + 1].xp) i++;
+  const cur = L[i], next = L[i + 1];
+  return { n: i + 1, name: cur.name, cur: cur.xp, next: next ? next.xp : null, nextName: next ? next.name : null };
+}
+
+/* ---------- saving ---------- */
+let artifactApi = null, saveMode = "local", saveTimer = null, saveStatus = "idle";
+function persistView() { const v = JSON.stringify({ tab: view.tab, route: view.route, scrollY: view.scrollY }); ssSet(VIEW_KEY, v); lsSet(VIEW_KEY, v); }
+function buildDocument() {
+  const json = JSON.stringify(S).replace(/</g, "\\u003c");
+  return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n" + COURSE.head +
+    "\n<style id=\"css\">" + document.getElementById("css").textContent + "</style>\n</head>\n<body>\n<div id=\"root\"></div>\n" +
+    "<script id=\"state\" type=\"application/json\">" + json + "<\/script>\n" +
+    "<script id=\"app\">" + document.getElementById("app").textContent + "<\/script>\n</body>\n</html>\n";
+}
+/* Shared study activity across all courses (same browser + address): { "YYYY-MM-DD": actions }. Feeds the home page streak. */
+function logActivity(seedDays) {
+  try {
+    const act = JSON.parse(lsGet("upskill-activity") || "{}");
+    if (seedDays) seedDays.forEach(function (d) { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && !act[d]) act[d] = 1; });
+    else act[today()] = (act[today()] || 0) + 1;
+    const keys = Object.keys(act).sort(); while (keys.length > 400) delete act[keys.shift()];
+    lsSet("upskill-activity", JSON.stringify(act));
+  } catch (e) {}
+}
+function changed() {
+  S.updatedAt = Date.now();
+  logActivity();
+  lsSet(LS_KEY, JSON.stringify(S));
+  if (saveMode !== "page") { renderSave(); return; }
+  saveStatus = "pending"; renderSave();
+  schedule();
+}
+function schedule() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 4000); }
+function bump() { if (saveStatus === "pending") schedule(); }
+document.addEventListener("pointerdown", bump, true);
+document.addEventListener("keydown", bump, true);
+function flush() {
+  if (!artifactApi) return;
+  saveStatus = "saving"; renderSave();
+  view.scrollY = window.scrollY; persistView();
+  Promise.resolve().then(function () { return artifactApi.publish(buildDocument()); })
+    .then(function () { saveStatus = "saved"; renderSave(); })
+    .catch(function (err) {
+      const code = String(err && (err.code || err.name || err.message) || "");
+      if (/not_granted|not_writer/.test(code)) saveMode = "local";
+      saveStatus = "error"; renderSave();
+    });
+}
+function renderSave() {
+  const el = document.getElementById("save");
+  if (!el) return;
+  let cls = "save", txt;
+  if (saveMode === "page") {
+    if (saveStatus === "pending" || saveStatus === "saving") { cls += " busy"; txt = "Saving your progress…"; }
+    else if (saveStatus === "error") txt = "Couldn't save to the page; kept in this browser";
+    else { cls += " ok"; txt = "Progress saved to this page"; }
+  } else txt = "Progress saves in this browser";
+  el.className = cls;
+  el.innerHTML = '<span class="dot"></span>' + esc(txt);
+}
+
+/* ---------- block renderers ---------- */
+const R = {};
+R.story = function (b) {
+  return '<section class="card story"><span class="tag">' + esc(b.tag || "Story time") + "</span>" + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") +
+    '<div class="prose">' + b.text.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div></section>";
+};
+R.text = function (b) {
+  return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + '<div class="prose">' + b.text.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>" +
+    (b.code ? codeBlock(b.code, b.lang) : "") + (b.after ? '<div class="prose">' + b.after.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>" : "") + "</section>";
+};
+R.points = function (b) {
+  return '<section class="card points"><h3>' + esc(b.title || "Remember this") + "</h3><ul>" + b.items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul></section>";
+};
+R.tip = function (b) { return '<section class="card tip"><p><b>' + esc(b.label || "Pro tip") + ":</b> " + b.text + "</p></section>"; };
+R.code = function (b) { return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + (b.before ? "<p>" + b.before + "</p>" : "") + codeBlock(b.code, b.lang) + (b.note ? "<p class=\"muted\">" + b.note + "</p>" : "") + "</section>"; };
+R.table = function (b) {
+  return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + '<div class="scroll-x"><table class="tt"><thead><tr>' + b.head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") +
+    "</tr></thead><tbody>" + b.rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div></section>";
+};
+R.task = function (b) {
+  const on = !!S.tasks[b.id];
+  return '<section class="card"><span class="eyebrow">Try it for real · +5 XP</span><label class="task"><input type="checkbox" data-act="task" data-id="' + b.id + '" id="task-' + b.id + '"' + (on ? " checked" : "") + "><span>" + b.text + "</span></label></section>";
+};
+function gameShell(b, kind, inner) {
+  const solved = !!S.solved[b.id];
+  return '<section class="card game' + (solved ? " solved" : "") + '" id="g-' + b.id + '"><div class="gh"><span class="kind">' + esc(kind) + '</span><span class="pill' + (solved ? " good" : " gold") + '">' + (solved ? "Solved · +20 XP" : "+20 XP") + "</span></div>" +
+    (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + (b.prompt ? "<p>" + b.prompt + "</p>" : "") + inner + "</section>";
+}
+R.quiz = function (b) {
+  const chosen = S.quiz[b.id];
+  const answered = chosen !== undefined;
+  let h = '<section class="card game' + (answered && chosen === b.answer ? " solved" : "") + '" id="g-' + b.id + '"><div class="gh"><span class="kind">Quick quiz</span><span class="pill' + (answered ? (chosen === b.answer ? " good" : "") : " gold") + '">' +
+    (answered ? (chosen === b.answer ? "Correct · +10 XP" : "Answered") : "+10 XP · first try counts") + "</span></div><h3>" + b.q + '</h3><div class="opts">';
+  b.options.forEach(function (o, i) {
+    let cls = "opt";
+    if (answered) { if (i === b.answer) cls += " right"; else if (i === chosen) cls += " wrong"; }
+    h += '<button type="button" class="' + cls + '" data-act="quiz" data-id="' + b.id + '" data-i="' + i + '"' + (answered ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+  });
+  h += "</div>";
+  if (answered) h += '<div class="fb ' + (chosen === b.answer ? "good" : "bad") + '"><p><b>' + (chosen === b.answer ? pick(["Nice!", "Exactly.", "Spot on.", "You got it."], b.id) : "Not quite.") + "</b> " + b.explain + "</p></div>";
+  return h + "</section>";
+};
+function pick(arr, seed) { let n = 0; for (let i = 0; i < seed.length; i++) n += seed.charCodeAt(i); return arr[n % arr.length]; }
+
+R.sort = function (b) {
+  const st = ui[b.id] = ui[b.id] || { place: {}, checked: false };
+  const solved = !!S.solved[b.id];
+  let inner = '<div class="sortboard" style="--cols:' + b.buckets.length + '">';
+  b.buckets.forEach(function (name, bi) {
+    inner += '<div class="bucket"><h4>' + esc(name) + "</h4>";
+    b.items.forEach(function (it, ii) {
+      const placed = solved ? it[1] : st.place[ii];
+      if (placed !== bi) return;
+      let cls = "chipitem";
+      if (solved || st.checked) cls += (it[1] === bi ? " right" : " wrong");
+      inner += '<div class="' + cls + '"><span>' + it[0] + "</span>" + (!solved ? '<button type="button" class="mini" data-act="sort-undo" data-id="' + b.id + '" data-i="' + ii + '">↩</button>' : "") + "</div>";
+    });
+    inner += "</div>";
+  });
+  inner += "</div>";
+  if (!solved) {
+    const left = b.items.map(function (it, ii) { return ii; }).filter(function (ii) { return st.place[ii] === undefined; });
+    const order = seedShuffle(left, b.id);
+    if (order.length) {
+      inner += '<div class="pool"><span class="muted">Where does each one go?</span>';
+      order.forEach(function (ii) {
+        inner += '<div class="chipitem"><span>' + b.items[ii][0] + '</span><span class="row">' + b.buckets.map(function (name, bi) {
+          return '<button type="button" class="mini" data-act="sort-put" data-id="' + b.id + '" data-i="' + ii + '" data-b="' + bi + '">→ ' + esc(b.short ? b.short[bi] : name) + "</button>";
+        }).join("") + "</span></div>";
+      });
+      inner += "</div>";
+    } else if (!st.checked) {
+      inner += '<div class="row"><button type="button" class="btn primary" data-act="sort-check" data-id="' + b.id + '">Check my answers</button></div>';
+    }
+    if (st.checked) {
+      const wrong = b.items.filter(function (it, ii) { return st.place[ii] !== it[1]; });
+      inner += '<div class="fb bad"><p><b>' + wrong.length + " to fix.</b> " + wrong.map(function (it) { return it[2] ? it[2] : ""; }).filter(Boolean).join(" ") + '</p></div><div class="row"><button type="button" class="btn" data-act="sort-retry" data-id="' + b.id + '">Move the red ones and check again</button></div>';
+    }
+  } else {
+    inner += '<div class="fb good"><p><b>All sorted!</b> ' + (b.explain || "") + "</p></div>";
+  }
+  return gameShell(b, b.kind || "Sort it out", inner);
+};
+
+R.order = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { seq: seedShuffle(b.steps.map(function (s, i) { return i; }), b.id), checked: false, ok: false };
+  const seq = solved ? b.steps.map(function (s, i) { return i; }) : st.seq;
+  let inner = '<div class="orderlist">';
+  seq.forEach(function (si, pos) {
+    let cls = "chipitem";
+    if (solved) cls += " right"; else if (st.checked) cls += (si === pos ? " right" : " wrong");
+    inner += '<div class="' + cls + '"><span class="txt">' + b.steps[si] + "</span>" + (!solved ? '<span class="row"><button type="button" class="mini" data-act="ord-up" data-id="' + b.id + '" data-p="' + pos + '" aria-label="Move up">↑</button><button type="button" class="mini" data-act="ord-down" data-id="' + b.id + '" data-p="' + pos + '" aria-label="Move down">↓</button></span>' : "") + "</div>";
+  });
+  inner += "</div>";
+  if (!solved) {
+    inner += '<div class="row"><button type="button" class="btn primary" data-act="ord-check" data-id="' + b.id + '">Check the order</button></div>';
+    if (st.checked) inner += '<div class="fb bad"><p><b>Close, but not yet.</b> Green ones are in the right place. ' + (b.hint || "") + "</p></div>";
+  } else inner += '<div class="fb good"><p><b>Perfect order!</b> ' + (b.explain || "") + "</p></div>";
+  return gameShell(b, b.kind || "Put in order", inner);
+};
+
+R.match = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { sel: null, done: {}, wrong: null, right: seedShuffle(b.pairs.map(function (p, i) { return i; }), b.id + "r") };
+  let inner = '<div class="matchgrid"><div class="col">';
+  b.pairs.forEach(function (p, i) {
+    const d = solved || st.done[i];
+    inner += '<button type="button" class="mbtn' + (d ? " paired" : st.sel === i ? " sel" : "") + '" data-act="m-left" data-id="' + b.id + '" data-i="' + i + '"' + (d ? " disabled" : "") + ">" + p[0] + "</button>";
+  });
+  inner += '</div><div class="col">';
+  st.right.forEach(function (ri) {
+    const d = solved || st.done[ri];
+    inner += '<button type="button" class="mbtn' + (d ? " paired" : st.wrong === ri ? " shake" : "") + '" data-act="m-right" data-id="' + b.id + '" data-i="' + ri + '"' + (d ? " disabled" : "") + ">" + b.pairs[ri][1] + "</button>";
+  });
+  inner += "</div></div>";
+  if (solved) inner += '<div class="fb good"><p><b>All matched!</b> ' + (b.explain || "") + "</p></div>";
+  else inner += '<p class="muted">' + (st.wrong !== null ? "Not that one. Try another." : st.sel !== null ? "Now pick its partner on the right." : "Pick an item on the left, then its partner on the right.") + "</p>";
+  return gameShell(b, b.kind || "Match the pairs", inner);
+};
+
+R.scenario = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { tried: {} };
+  let inner = '<div class="opts">';
+  b.choices.forEach(function (c, i) {
+    let cls = "opt";
+    if (st.tried[i] || (solved && c[1])) cls += c[1] ? " right" : " wrong";
+    inner += '<button type="button" class="' + cls + '" data-act="scn" data-id="' + b.id + '" data-i="' + i + '"' + (solved ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + c[0] + "</span></button>";
+  });
+  inner += "</div>";
+  const last = st.last;
+  if (solved) {
+    const good = b.choices.find(function (c) { return c[1]; });
+    inner += '<div class="fb good"><p><b>Good call.</b> ' + good[2] + "</p></div>";
+  } else if (last !== undefined) {
+    inner += '<div class="fb bad"><p><b>Hmm, think again.</b> ' + b.choices[last][2] + "</p></div>";
+  }
+  return gameShell(b, b.kind || "What would you do?", inner);
+};
+
+R.terminal = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { n: solved ? b.steps.length : 1 };
+  const n = Math.min(st.n, b.steps.length);
+  let inner = '<div class="term" aria-live="polite">';
+  b.steps.slice(0, n).forEach(function (s) {
+    const k = Object.keys(s)[0];
+    inner += '<div class="ln ' + (k === "you" ? "you" : k === "cl" ? "cl" : k === "tool" ? "tool" : "note") + '">' + esc(s[k]) + "</div>";
+  });
+  inner += "</div>";
+  inner += '<div class="row">' + (n < b.steps.length ? '<button type="button" class="btn primary" data-act="term-next" data-id="' + b.id + '">Next step ▸</button><button type="button" class="btn" data-act="term-all" data-id="' + b.id + '">Show all</button>' : '<button type="button" class="btn" data-act="term-reset" data-id="' + b.id + '">Replay</button>') +
+    '<span class="muted">Step ' + n + " of " + b.steps.length + "</span></div>";
+  return gameShell(b, b.kind || "Watch a session", inner);
+};
+
+R.w = function (b) { return COURSE.widgets[b.w].render(b, ctx); };
+R.spot = function (b) {
+  const st = ui[b.id] = ui[b.id] || { picked: {}, checked: false };
+  const solved = !!S.solved[b.id];
+  let inner = '<div class="code" style="padding:8px"><div style="display:flex;flex-direction:column;gap:2px">';
+  b.lines.forEach(function (l, i) {
+    const on = solved ? l[1] : st.picked[i];
+    const good = (st.checked || solved) && l[1] && on;
+    inner += '<button type="button" data-act="gspot" data-id="' + b.id + '" data-i="' + i + '"' + (solved ? " disabled" : "") + ' style="text-align:left;width:100%;white-space:pre-wrap;font:12.5px/1.5 var(--font-mono);color:var(--code-ink);padding:3px 6px;border-radius:5px;cursor:pointer;background:' + (good ? "#1c3326" : on ? "#3a2420" : "transparent") + ";border:1px solid " + (good ? "#3f8a5a" : on ? "#a6493e" : "transparent") + '">' + esc(l[0] || " ") + "</button>";
+  });
+  inner += "</div></div>";
+  const real = b.lines.filter(function (l) { return l[1]; });
+  if (solved) inner += '<div class="fb good"><p><b>Sharp review!</b> ' + real.map(function (l) { return l[2]; }).join(" ") + "</p></div>";
+  else {
+    inner += '<div class="row"><button type="button" class="btn primary" data-act="gspot-check" data-id="' + b.id + '">Check my review</button><span class="muted">' + Object.keys(st.picked).filter(function (k) { return st.picked[k]; }).length + " flagged · " + real.length + " real problems hidden</span></div>";
+    if (st.checked) {
+      const missed = b.lines.filter(function (l, i) { return l[1] && !st.picked[i]; }).length, extra = b.lines.filter(function (l, i) { return !l[1] && st.picked[i]; }).length;
+      inner += '<div class="fb bad"><p>' + (missed ? "<b>" + missed + " still hiding.</b> " : "") + (extra ? "<b>" + extra + " flagged line" + (extra > 1 ? "s are" : " is") + " fine.</b> " : "") + (b.hint || "") + "</p></div>";
+    }
+  }
+  return gameShell(b, b.kind || "Spot the problems", inner);
+};
+
+
+function renderBlock(b) { const f = R[b.t]; return f ? f(b) : ""; }
+
+/* ---------- views ---------- */
+function nextLesson() { return LESSONS.find(function (l) { return !S.done[l.id]; }); }
+function render() {
+  const x = xpTotal(), lv = levelInfo(x);
+  const pct = lv.next ? Math.round(100 * (x - lv.cur) / (lv.next - lv.cur)) : 100;
+  const home = /^https?:/.test(location.protocol) ? '<a href="../" class="home-back" style="font-size:13px;text-decoration:none">← All courses</a>' : "";
+  try {
+    const nx = nextLesson();
+    lsSet("upskill-summary-" + COURSE.key, JSON.stringify({ title: COURSE.title, lessons: LESSONS.length, done: LESSONS.filter(function (l) { return S.done[l.id]; }).length, xp: x, level: lv.name, exam: S.exam.best, hasExam: !!COURSE.exam, examPass: COURSE.exam ? (COURSE.exam.pass || 80) : null, nextId: nx ? nx.id : null, nextTitle: nx ? nx.title : null, due: dueCards().length, updatedAt: S.updatedAt }));
+  } catch (e) {}
+  let h = '<div class="wrap"><header class="top"><div class="brand">' + home + '<h1>' + esc(COURSE.title) + "</h1><p>" + esc(COURSE.tagline) + '</p></div>' +
+    '<div class="row" style="gap:14px"><div class="xpbox" title="Level ' + lv.n + '"><div class="lvl">' + lv.n + '</div><div class="xpinfo"><b>' + esc(lv.name) + "</b><div class=\"bar\"><i style=\"width:" + pct + '%"></i></div><small>' + x + " XP" + (lv.next ? " · " + (lv.next - x) + " XP to " + esc(lv.nextName) : " · max level!") + '</small></div></div><div id="save" class="save"></div></div></header>';
+  h += '<nav class="tabs" role="tablist">' + [{ id: "course", label: "Course" }, { id: "review", label: "Review" + (dueCards().length ? " (" + dueCards().length + ")" : "") }].concat(COURSE.exam ? [{ id: "exam", label: "Final exam" }] : []).concat(COURSE.tabs || []).map(function (t) {
+    return '<button type="button" role="tab" data-act="tab" data-tab="' + t.id + '" aria-selected="' + (view.tab === t.id) + '">' + esc(t.label) + "</button>";
+  }).join("") + "</nav>";
+  if (view.tab === "course") h += view.route === "home" || !findLesson(view.route) ? renderHome() : renderLesson(findLesson(view.route));
+  else if (view.tab === "review") h += renderReview();
+  else if (view.tab === "exam" && COURSE.exam) h += renderExam();
+  else { const t = (COURSE.tabs || []).find(function (t) { return t.id === view.tab; }); h += t ? t.render(ctx) : ""; }
+  h += "</div>";
+  root.innerHTML = h;
+  renderSave();
+  if (COURSE.afterRender) COURSE.afterRender(ctx);
+}
+function renderRail(cur) {
+  let h = '<aside class="rail" aria-label="Lessons"><button type="button" class="lk home-link" data-act="go" data-to="home" aria-current="' + (!cur) + '"><span class="st" style="border:0">⌂</span><span class="t">Course home</span></button>';
+  COURSE.units.forEach(function (u) {
+    const d = u.lessons.filter(function (l) { return S.done[l.id]; }).length;
+    h += '<div class="unit-label"><span>' + esc(u.title) + "</span><span>" + d + "/" + u.lessons.length + "</span></div>";
+    u.lessons.forEach(function (l) {
+      h += '<button type="button" class="lk' + (S.done[l.id] ? " done" : "") + '" data-act="go" data-to="' + l.id + '" aria-current="' + (cur && cur.id === l.id) + '"><span class="st">' + (S.done[l.id] ? "✓" : "") + '</span><span class="t">' + esc(l.title) + "<small>" + esc(l.sub || "") + "</small></span></button>";
+    });
+  });
+  return h + "</aside>";
+}
+function renderHome() {
+  const nl = nextLesson();
+  const doneN = LESSONS.filter(function (l) { return S.done[l.id]; }).length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  h += '<section class="card"><div class="hero"><div><span class="eyebrow">' + esc(COURSE.heroEyebrow || "Welcome aboard") + "</span><h2>" + esc(COURSE.heroTitle) + "</h2><p>" + COURSE.heroText + '</p><div class="row" style="margin-top:14px">' +
+    (nl ? '<button type="button" class="btn primary big" data-act="go" data-to="' + nl.id + '">' + (doneN ? "Continue: " : "Start: ") + esc(nl.title) + " →</button>" : '<span class="pill good">Course complete! 🎉</span>') +
+    '</div></div><div class="prose"><p><b>' + doneN + " of " + LESSONS.length + ' lessons done</b></p><div class="bar"><i style="width:' + Math.round(100 * doneN / LESSONS.length) + '%"></i></div>' +
+    '<p class="muted">Each lesson: a short story, a mini-game or playground, a quick quiz, and one small task to try at work. About 10–15 minutes.</p></div></div></section>';
+  h += '<section class="units">';
+  COURSE.units.forEach(function (u) {
+    const d = u.lessons.filter(function (l) { return S.done[l.id]; }).length;
+    const first = u.lessons.find(function (l) { return !S.done[l.id]; }) || u.lessons[0];
+    h += '<button type="button" class="card unit" data-act="go" data-to="' + first.id + '"><span class="eyebrow">' + esc(u.title) + "</span><h3>" + esc(u.name) + "</h3><p>" + esc(u.blurb) + '</p><div class="bar"><i style="width:' + Math.round(100 * d / u.lessons.length) + '%"></i></div><small class="muted">' + d + " of " + u.lessons.length + " lessons</small></button>";
+  });
+  h += "</section>";
+  h += '<section class="card"><h3>Badges</h3><div class="badges">' + COURSE.units.map(function (u) {
+    const on = u.lessons.every(function (l) { return S.done[l.id]; });
+    return '<span class="badge' + (on ? " on" : "") + '"><i>' + (on ? "★" : "·") + "</i>" + esc(u.badge) + "</span>";
+  }).join("") + "</div></section>";
+  if (COURSE.homeExtra) h += COURSE.homeExtra(ctx);
+  h += renderBackup();
+  return h + "</main></div>";
+}
+function renderLesson(l) {
+  const idx = LESSONS.indexOf(l);
+  const quizzes = quizBlocks(l), games = gameBlocks(l);
+  const maxXp = quizzes.length * 10 + games.length * 20 + l.blocks.filter(function (b) { return b.t === "task"; }).length * 5 + 30;
+  let h = '<div class="layout">' + renderRail(l) + '<main class="stage">';
+  h += '<section class="card lesson-head"><span class="eyebrow">' + esc(l.unit.title) + " · Lesson " + (idx + 1) + " of " + LESSONS.length + "</span><h2>" + esc(l.title) + "</h2>" + (l.goal ? '<p class="muted" style="margin:6px 0 0">' + l.goal + "</p>" : "") +
+    '<div class="meta"><span class="pill">~' + (l.minutes || 12) + ' min</span><span class="pill gold">up to ' + maxXp + " XP</span>" + (S.done[l.id] ? '<span class="pill good">Completed ✓</span>' : "") + "</div></section>";
+  l.blocks.forEach(function (b) { h += renderBlock(b); });
+  const unanswered = quizzes.filter(function (b) { return S.quiz[b.id] === undefined; }).length;
+  if (S.done[l.id]) {
+    h += '<section class="card finish"><h3>Lesson complete ✓</h3><p class="muted">Finished on ' + esc(S.done[l.id]) + ". Come back any time to replay the games.</p>" + (LESSONS[idx + 1] ? '<button type="button" class="btn primary big" data-act="go" data-to="' + LESSONS[idx + 1].id + '">Next: ' + esc(LESSONS[idx + 1].title) + " →</button>" : "") + "</section>";
+  } else {
+    h += '<section class="card finish"><h3>Finished the lesson?</h3><p class="muted">' + (unanswered ? "Answer the " + unanswered + " remaining quiz question" + (unanswered > 1 ? "s" : "") + " to finish." : "Great work. Claim your XP and move on.") + '</p><button type="button" class="btn primary big" data-act="finish" data-id="' + l.id + '"' + (unanswered ? " disabled" : "") + ">Finish lesson · +30 XP</button></section>";
+  }
+  if (COURSE.deep) h += COURSE.deep(l, ctx);
+  h += '<div class="lnav">' + (LESSONS[idx - 1] ? '<button type="button" class="btn" data-act="go" data-to="' + LESSONS[idx - 1].id + '">← ' + esc(LESSONS[idx - 1].title) + "</button>" : "<span></span>") +
+    (LESSONS[idx + 1] ? '<button type="button" class="btn" data-act="go" data-to="' + LESSONS[idx + 1].id + '">' + esc(LESSONS[idx + 1].title) + " →</button>" : "<span></span>") + "</div>";
+  return h + "</main></div>";
+}
+
+function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+function rerender() { keepScroll(render); }
+
+function celebrate(title, sub) {
+  const ov = document.createElement("div");
+  ov.className = "celebrate";
+  ov.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="big">+30 XP</div><h3>' + esc(title) + '</h3><p class="muted" style="margin:0">' + esc(sub) + '</p><button type="button" class="btn primary big" id="cel-ok">Keep going</button></div>';
+  document.body.appendChild(ov);
+  const colors = ["var(--accent)", "var(--gold)", "var(--good)", "var(--bad)"];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % 4];
+    c.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
+    c.style.animationDelay = (Math.random() * .5) + "s";
+    document.body.appendChild(c);
+    setTimeout(function () { c.remove(); }, 4200);
+  }
+  const close = function () { ov.remove(); };
+  ov.addEventListener("click", function (e) { if (e.target === ov || e.target.id === "cel-ok") close(); });
+  const okb = ov.querySelector("#cel-ok"); if (okb) okb.focus();
+}
+
+/* ---------- events ---------- */
+const ctx = { S: S, ui: ui, esc: esc, codeBlock: codeBlock, changed: changed, render: render, rerender: rerender, view: view, solve: solve, today: today };
+function solve(id) { if (!S.solved[id]) { S.solved[id] = true; changed(); } }
+function findBlock(id) {
+  for (let i = 0; i < LESSONS.length; i++) { const b = LESSONS[i].blocks.find(function (x) { return x.id === id; }); if (b) return b; }
+  return null;
+}
+function go(to) {
+  view.tab = "course"; view.route = to; persistView();
+  try { history.replaceState(null, "", to === "home" ? "#home" : "#lesson-" + to); } catch (e) {}
+  render(); window.scrollTo(0, 0);
+}
+root.addEventListener("click", function (ev) {
+  const t = ev.target.closest("[data-act]");
+  if (!t || t.disabled) return;
+  const act = t.dataset.act, id = t.dataset.id, b = id ? findBlock(id) : null;
+  const st = id ? ui[id] : null;
+  switch (act) {
+    case "copy": {
+      const txt = t.parentElement.querySelector("pre").innerText;
+      try { navigator.clipboard.writeText(txt).then(function () { t.textContent = "Copied"; setTimeout(function () { t.textContent = "Copy"; }, 1200); }, function () { t.textContent = "Select & copy"; }); } catch (e) { t.textContent = "Select & copy"; }
+      return;
+    }
+    case "tab": view.tab = t.dataset.tab; persistView(); try { history.replaceState(null, "", view.tab === "course" ? "#home" : "#tab-" + view.tab); } catch (e) {} render(); return;
+    case "go": go(t.dataset.to); return;
+    case "quiz": if (S.quiz[id] === undefined) { S.quiz[id] = Number(t.dataset.i); changed(); rerender(); } return;
+    case "sort-put": st.place[t.dataset.i] = Number(t.dataset.b); st.checked = false; rerender(); return;
+    case "sort-undo": delete st.place[t.dataset.i]; st.checked = false; rerender(); return;
+    case "sort-check": {
+      const ok = b.items.every(function (it, ii) { return st.place[ii] === it[1]; });
+      if (ok) solve(id); else st.checked = true;
+      rerender(); return;
+    }
+    case "sort-retry": b.items.forEach(function (it, ii) { if (st.place[ii] !== it[1]) delete st.place[ii]; }); st.checked = false; rerender(); return;
+    case "ord-up": case "ord-down": {
+      const p = Number(t.dataset.p), q = act === "ord-up" ? p - 1 : p + 1;
+      if (q < 0 || q >= st.seq.length) return;
+      const tmp = st.seq[p]; st.seq[p] = st.seq[q]; st.seq[q] = tmp; st.checked = false; rerender(); return;
+    }
+    case "ord-check": {
+      const ok = st.seq.every(function (v, i) { return v === i; });
+      if (ok) solve(id); else st.checked = true;
+      rerender(); return;
+    }
+    case "m-left": st.sel = Number(t.dataset.i); st.wrong = null; rerender(); return;
+    case "m-right": {
+      const ri = Number(t.dataset.i);
+      if (st.sel === null) { st.wrong = null; rerender(); return; }
+      if (ri === st.sel) { st.done[ri] = true; st.sel = null; st.wrong = null; if (Object.keys(st.done).length === b.pairs.length) solve(id); }
+      else st.wrong = ri;
+      rerender(); return;
+    }
+    case "scn": { const i = Number(t.dataset.i); st.tried[i] = true; st.last = i; if (b.choices[i][1]) solve(id); rerender(); return; }
+    case "term-next": st.n++; if (st.n >= b.steps.length) solve(id); rerender(); return;
+    case "term-all": st.n = b.steps.length; solve(id); rerender(); return;
+    case "term-reset": st.n = 1; rerender(); return;
+    case "finish": {
+      const l = findLesson(id);
+      if (!S.done[id]) { S.done[id] = today(); changed(); }
+      render();
+      celebrate("Lesson complete: " + l.title, pick(COURSE.cheers, id));
+      return;
+    }
+    default:
+      if (EXTRA_ACTS[act]) { EXTRA_ACTS[act](t, ev); return; }
+      if (COURSE.acts && COURSE.acts[act]) COURSE.acts[act](t, ctx, ev);
+  }
+});
+root.addEventListener("change", function (ev) {
+  const t = ev.target;
+  if (t.id === "backup-file") { readBackup(t); return; }
+  if (t.dataset && t.dataset.act === "task") {
+    if (t.checked) S.tasks[t.dataset.id] = true; else delete S.tasks[t.dataset.id];
+    changed(); rerender(); return;
+  }
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":change"]) COURSE.acts[t.dataset.act + ":change"](t, ctx, ev);
+});
+root.addEventListener("input", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":input"]) COURSE.acts[t.dataset.act + ":input"](t, ctx, ev);
+});
+root.addEventListener("keydown", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":key"]) COURSE.acts[t.dataset.act + ":key"](t, ctx, ev);
+});
+root.addEventListener("focusout", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":blur"]) COURSE.acts[t.dataset.act + ":blur"](t, ctx, ev);
+});
+root.addEventListener("submit", function (ev) {
+  const f = ev.target;
+  if (COURSE.acts && COURSE.acts["submit:" + f.id]) { ev.preventDefault(); COURSE.acts["submit:" + f.id](f, ctx, ev); }
+});
+window.addEventListener("hashchange", function () { readHash(); persistView(); render(); });
+
+/* ================= Review (spaced repetition), Final exam, Backup ================= */
+const BOX_DAYS = [0, 1, 3, 7, 16, 35];
+function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function allQuizzes() { return LESSONS.reduce(function (a, l) { return a.concat(quizBlocks(l).map(function (q) { q.lesson = l; return q; })); }, []); }
+function dueCards() {
+  const t = today();
+  return allQuizzes().filter(function (q) {
+    if (S.quiz[q.id] === undefined) return false;
+    const r = S.review[q.id];
+    if (!r) return S.quiz[q.id] !== q.answer;
+    return r.due <= t;
+  });
+}
+function startReview(mode) {
+  let pool;
+  if (mode === "due") pool = dueCards();
+  else pool = allQuizzes().filter(function (q) { return S.quiz[q.id] !== undefined; });
+  pool = seedShuffle(pool, String(Date.now())).slice(0, 10);
+  ui.rv = { mode: mode, queue: pool.map(function (q) { return q.id; }), i: 0, pick: null, right: 0 };
+}
+function renderReview() {
+  const rv = ui.rv;
+  const answered = allQuizzes().filter(function (q) { return S.quiz[q.id] !== undefined; }).length;
+  const due = dueCards().length;
+  const learned = Object.keys(S.review).filter(function (k) { return S.review[k].box >= 3; }).length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  if (!rv || rv.i >= rv.queue.length) {
+    if (rv && rv.queue.length) h += '<section class="card finish"><h3>Review done: ' + rv.right + " of " + rv.queue.length + ' right</h3><p class="muted">Cards you missed come back tomorrow. Cards you knew come back later and later: 1, 3, 7, 16, then 35 days.</p></section>';
+    h += '<section class="card"><span class="eyebrow">Review · spaced repetition</span><h2>Make it stick</h2><p>Questions you got wrong come back until you know them. Each time you answer one right, it waits longer before it returns. This is the most reliable way to remember what you learn.</p>' +
+      '<div class="row"><span class="pill gold">' + due + " due today</span><span class=\"pill\">" + answered + ' answered</span><span class="pill good">' + learned + " well learned</span></div>" +
+      '<div class="row"><button type="button" class="btn primary big" data-act="rv-start" data-mode="due"' + (due ? "" : " disabled") + ">Review " + Math.min(10, due) + " due card" + (due === 1 ? "" : "s") + '</button><button type="button" class="btn big" data-act="rv-start" data-mode="mix"' + (answered ? "" : " disabled") + ">Practise 10 random questions</button></div>" +
+      (answered ? "" : '<p class="muted">Answer some lesson quizzes first; they become your review cards.</p>') + "</section>";
+    return h + "</main></div>";
+  }
+  const q = findBlock(rv.queue[rv.i]);
+  const picked = rv.pick !== null;
+  h += '<section class="card game"><div class="gh"><span class="kind">Card ' + (rv.i + 1) + " of " + rv.queue.length + '</span><span class="pill">' + esc(q.lesson.title) + "</span></div><h3>" + q.q + '</h3><div class="opts">';
+  q.options.forEach(function (o, i) {
+    let cls = "opt";
+    if (picked) { if (i === q.answer) cls += " right"; else if (i === rv.pick) cls += " wrong"; }
+    h += '<button type="button" class="' + cls + '" data-act="rv-pick" data-i="' + i + '"' + (picked ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+  });
+  h += "</div>";
+  if (picked) h += '<div class="fb ' + (rv.pick === q.answer ? "good" : "bad") + '"><p><b>' + (rv.pick === q.answer ? "Correct." : "Not this time.") + "</b> " + q.explain + '</p></div><div class="row"><button type="button" class="btn primary" data-act="rv-next">' + (rv.i + 1 < rv.queue.length ? "Next card →" : "Finish review") + "</button></div>";
+  return h + "</section></main></div>";
+}
+function examQuestions() { return COURSE.exam.questions; }
+function renderExam() {
+  const E = COURSE.exam, ex = ui.ex = ui.ex || { answers: {}, submitted: false };
+  const pass = E.pass || 80, n = examQuestions().length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  if (!ex.started) {
+    const best = S.exam.best;
+    h += '<section class="card"><span class="eyebrow">Final exam</span><h2>' + esc(E.title) + "</h2><p>" + n + " questions across the whole course. Pass mark: " + pass + "%. Take it as many times as you like; your best score counts. Passing earns +50 XP and your certificate.</p>" +
+      (best !== undefined ? '<p><span class="pill ' + (best >= pass ? "good" : "gold") + '">Best score: ' + best + "%" + (best >= pass ? " · Passed" : "") + "</span></p>" : "") +
+      '<div class="row"><button type="button" class="btn primary big" data-act="ex-start">' + (best !== undefined ? "Retake the exam" : "Start the exam") + "</button>" + (best >= pass ? '<button type="button" class="btn big" data-act="ex-cert">View certificate</button>' : "") + "</div></section>";
+    if (ex.cert) h += renderCert();
+    return h + "</main></div>";
+  }
+  const done = Object.keys(ex.answers).length;
+  examQuestions().forEach(function (q, qi) {
+    const a = ex.answers[qi];
+    h += '<section class="card game"><div class="gh"><span class="kind">Question ' + (qi + 1) + " of " + n + "</span>" + (q.topic ? '<span class="pill">' + esc(q.topic) + "</span>" : "") + "</div><h3>" + q.q + '</h3><div class="opts">';
+    q.options.forEach(function (o, i) {
+      let cls = "opt";
+      if (ex.submitted) { if (i === q.answer) cls += " right"; else if (i === a) cls += " wrong"; }
+      else if (a === i) cls += " right";
+      h += '<button type="button" class="' + cls + '" data-act="ex-pick" data-q="' + qi + '" data-i="' + i + '"' + (ex.submitted ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+    });
+    h += "</div>" + (ex.submitted ? '<div class="fb ' + (a === q.answer ? "good" : "bad") + '"><p>' + q.explain + "</p></div>" : "") + "</section>";
+  });
+  if (!ex.submitted) h += '<section class="card finish"><p class="muted">' + done + " of " + n + ' answered</p><button type="button" class="btn primary big" data-act="ex-submit"' + (done < n ? " disabled" : "") + ">Submit my answers</button></section>";
+  else {
+    const score = ex.score;
+    h += '<section class="card finish"><h3>Your score: ' + score + "%</h3><p class=\"muted\">" + (score >= pass ? "You passed! Every question you missed is above with its explanation." : "Not yet: you need " + pass + "%. Read the explanations above, review the lessons for the topics you missed, and try again.") + '</p><div class="row"><button type="button" class="btn" data-act="ex-reset">Back to exam page</button>' + (score >= pass ? '<button type="button" class="btn primary" data-act="ex-cert">View certificate</button>' : "") + "</div></section>";
+  }
+  return h + "</main></div>";
+}
+function renderCert() {
+  const name = S.certName || "";
+  return '<section class="card cert" style="text-align:center;border:3px double var(--gold);padding:34px 24px;gap:10px"><span class="eyebrow" style="color:var(--gold)">Certificate of completion</span><h2 style="font-size:30px">' + esc(COURSE.title) + '</h2><p class="muted" style="margin:0 auto">This certifies that</p>' +
+    '<input type="text" id="cert-name" data-act="certname" value="' + esc(name) + '" placeholder="Type your name" aria-label="Your name" style="text-align:center;font:600 24px var(--font-display);border:0;border-bottom:1px solid var(--line);background:transparent;max-width:420px;margin:0 auto;width:100%">' +
+    '<p style="margin:0 auto;max-width:60ch">passed the final exam with a best score of <b>' + S.exam.best + "%</b> on " + esc(S.exam.date || today()) + ", and has completed <b>" + LESSONS.filter(function (l) { return S.done[l.id]; }).length + " of " + LESSONS.length + '</b> lessons.</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-act="print">Print or save as PDF</button></div></section>';
+}
+function renderBackup() {
+  return '<section class="card"><h3>Back up your progress</h3><p class="muted" style="margin:0">Progress is stored in this browser. Download a backup file now and then (keep it in your upskill folder), and restore it if you switch browsers or clear your data.</p><div class="row"><button type="button" class="btn" data-act="bk-export">Download backup</button><label class="btn" for="backup-file" style="cursor:pointer">Restore from file…</label><input type="file" id="backup-file" accept=".json,application/json" style="display:none"></div>' +
+    (ui.bk ? ui.bk : "") + "</section>";
+}
+function readBackup(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = function () {
+    try {
+      const data = JSON.parse(String(r.result));
+      if (data.course !== COURSE.key || !data.state) throw new Error("This backup is for a different course.");
+      ui.pendingRestore = data.state;
+      const n = Object.keys(data.state.done || {}).length;
+      ui.bk = '<div class="fb info"><p>Backup from ' + esc(String(data.exportedAt || "").slice(0, 10)) + " with <b>" + n + ' lessons done</b>. Replace your current progress with it?</p><div class="row"><button type="button" class="btn primary" data-act="bk-restore">Replace my progress</button><button type="button" class="btn" data-act="bk-cancel">Cancel</button></div></div>';
+    } catch (e) { ui.bk = '<div class="fb bad"><p>' + esc(e.message || "That file isn’t a valid backup.") + "</p></div>"; }
+    rerender();
+  };
+  r.readAsText(f);
+}
+const EXTRA_ACTS = {
+  "gspot": function (t) { const st = ui[t.dataset.id]; st.picked[t.dataset.i] = !st.picked[t.dataset.i]; st.checked = false; rerender(); },
+  "gspot-check": function (t) {
+    const b = findBlock(t.dataset.id), st = ui[t.dataset.id];
+    if (b.lines.every(function (l, i) { return !!st.picked[i] === l[1]; })) solve(t.dataset.id); else st.checked = true;
+    rerender();
+  },
+  "rv-start": function (t) { startReview(t.dataset.mode); rerender(); },
+  "rv-pick": function (t) {
+    const rv = ui.rv; if (rv.pick !== null) return;
+    rv.pick = Number(t.dataset.i);
+    const q = findBlock(rv.queue[rv.i]), ok = rv.pick === q.answer;
+    const r = S.review[q.id] || { box: 0, hits: 0 };
+    if (ok) { rv.right++; r.hits = (r.hits || 0) + 1; r.box = Math.min(5, (r.box || 0) + 1); r.due = addDays(BOX_DAYS[r.box]); }
+    else { r.box = 0; r.due = addDays(1); }
+    S.review[q.id] = r;
+    changed(); rerender();
+  },
+  "rv-next": function () { ui.rv.i++; ui.rv.pick = null; render(); window.scrollTo(0, 0); },
+  "ex-start": function () { ui.ex = { answers: {}, submitted: false, started: true }; render(); window.scrollTo(0, 0); },
+  "ex-pick": function (t) { ui.ex.answers[t.dataset.q] = Number(t.dataset.i); rerender(); },
+  "ex-submit": function () {
+    const qs = examQuestions(), ex = ui.ex;
+    const right = qs.filter(function (q, i) { return ex.answers[i] === q.answer; }).length;
+    ex.score = Math.round(100 * right / qs.length); ex.submitted = true;
+    if (S.exam.best === undefined || ex.score > S.exam.best) { S.exam.best = ex.score; S.exam.date = today(); }
+    S.exam.last = ex.score; changed();
+    render(); window.scrollTo(0, document.body.scrollHeight);
+    if (ex.score >= (COURSE.exam.pass || 80)) celebrateExam(ex.score);
+  },
+  "ex-reset": function () { ui.ex = { answers: {}, submitted: false }; render(); window.scrollTo(0, 0); },
+  "ex-cert": function () { ui.ex = { answers: {}, submitted: false, cert: true }; render(); setTimeout(function () { const c = document.getElementById("cert-name"); if (c) c.scrollIntoView({ block: "center" }); }, 30); },
+  "print": function () { try { window.print(); } catch (e) {} },
+  "bk-export": function () {
+    const data = JSON.stringify({ course: COURSE.key, title: COURSE.title, exportedAt: new Date().toISOString(), state: S }, null, 2);
+    try {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+      a.download = COURSE.key + "-progress-" + today() + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      ui.bk = '<div class="fb good"><p>Backup downloaded. Move it into your upskill folder to keep it safe.</p></div>';
+    } catch (e) { ui.bk = '<div class="fb bad"><p>Your browser blocked the download.</p></div>'; }
+    rerender();
+  },
+  "bk-restore": function () {
+    const st = ui.pendingRestore; if (!st) return;
+    Object.keys(S).forEach(function (k) { delete S[k]; });
+    Object.assign(S, DEFAULTS, COURSE.stateDefaults || {}, st);
+    ["quiz", "solved", "done", "tasks", "review", "exam"].forEach(function (k) { if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
+    ui.pendingRestore = null; ui.bk = '<div class="fb good"><p>Progress restored.</p></div>';
+    changed(); render();
+  },
+  "bk-cancel": function () { ui.pendingRestore = null; ui.bk = ""; rerender(); }
+};
+COURSE.acts = COURSE.acts || {};
+COURSE.acts["certname:input"] = function (t) { S.certName = t.value; };
+COURSE.acts["certname:blur"] = function () { changed(); };
+function celebrateExam(score) {
+  const ov = document.createElement("div");
+  ov.className = "celebrate";
+  ov.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="Exam passed"><div class="big">' + score + '%</div><h3>You passed the final exam!</h3><p class="muted" style="margin:0">+50 XP and a certificate with your name on it.</p><button type="button" class="btn primary big" id="cel-ok">See my certificate</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click", function (e) { if (e.target === ov || e.target.id === "cel-ok") { ov.remove(); if (e.target.id === "cel-ok") EXTRA_ACTS["ex-cert"](); } });
+}
+
+/* ---------- boot ---------- */
+render();
+if (typeof view.scrollY === "number") { const y = view.scrollY; view.scrollY = undefined; persistView(); setTimeout(function () { window.scrollTo(0, y); }, 60); }
+if (window.claude && typeof window.claude.use === "function") {
+  window.claude.use("artifact").then(function (api) {
+    if (!api) return;
+    artifactApi = api; saveMode = "page"; renderSave();
+  }).catch(function () {});
+}
+
+
+})();
+</script>
+</body>
+</html>

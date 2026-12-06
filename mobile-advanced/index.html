@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android + iOS Advanced</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style id="css">/* Layout: XP header strip, lesson rail on the left, lesson stage on the right. Friendly but tidy: rounded cards, one accent, playful game colors. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #15212e;
+  --muted: #5b6b7b;
+  --line: #dce3ea;
+  --accent: var(--course-accent, #1f62a3);
+  --accent-soft: var(--course-accent-soft, #e2edf8);
+  --code-bg: #0f1a24;
+  --code-ink: #dbe6ef;
+  --good: #2b7a4b; --good-soft: #e1f2e7;
+  --warn: #9a6400; --warn-soft: #f8ecd6;
+  --bad: #b0362c; --bad-soft: #f8e1de;
+  --gold: #b7791f;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c131a; --surface: #131d27; --ink: #e3eaf0; --muted: #93a3b2; --line: #24323f;
+    --accent: var(--course-accent-dark, #6fa9df); --accent-soft: var(--course-accent-soft-dark, #1a2c3d);
+    --code-bg: #091018; --code-ink: #d6e2ec;
+    --good: #5cc28a; --good-soft: #15291e; --warn: #e0a948; --warn-soft: #2c2312; --bad: #ec7a6f; --bad-soft: #301a18; --gold: #e3b257;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c131a; --surface: #131d27; --ink: #e3eaf0; --muted: #93a3b2; --line: #24323f;
+  --accent: var(--course-accent-dark, #6fa9df); --accent-soft: var(--course-accent-soft-dark, #1a2c3d);
+  --code-bg: #091018; --code-ink: #d6e2ec;
+  --good: #5cc28a; --good-soft: #15291e; --warn: #e0a948; --warn-soft: #2c2312; --bad: #ec7a6f; --bad-soft: #301a18; --gold: #e3b257;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15.5px/1.65 var(--font-body); }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+a { color: var(--accent); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+.wrap { max-width: 1220px; margin: 0 auto; padding: 20px 18px 72px; display: flex; flex-direction: column; gap: 18px; }
+.muted { color: var(--muted); }
+
+/* Header */
+header.top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.brand h1 { font-size: 28px; }
+.brand p { margin: 2px 0 0; color: var(--muted); }
+.xpbox { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 300px; }
+.lvl { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 18px; flex: none; }
+.xpinfo { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.xpinfo b { font-family: var(--font-display); font-size: 15px; }
+.xpinfo small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 7px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.save { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.save .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.save.ok .dot { background: var(--good); } .save.busy .dot { background: var(--warn); }
+
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 9px 14px; cursor: pointer; color: var(--muted); font-weight: 500; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+aside.rail { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.unit-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 10px 8px 4px; display: flex; justify-content: space-between; }
+.lk { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: center; text-align: left; background: none; border: 0; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
+.lk:hover { background: var(--accent-soft); }
+.lk[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.lk .st { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; color: #fff; }
+.lk.done .st { background: var(--good); border-color: var(--good); }
+.lk .t { font-size: 14px; line-height: 1.3; }
+.lk .t small { display: block; color: var(--muted); font-size: 12px; }
+.home-link { font-weight: 600; }
+
+main.stage { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.card > p, .prose p { margin: 0; max-width: 72ch; }
+.prose { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); font-weight: 600; }
+.lesson-head h2 { font-size: 28px; margin-top: 4px; }
+.lesson-head .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.pill.gold { background: var(--warn-soft); color: var(--gold); }
+.pill.good { background: var(--good-soft); color: var(--good); }
+
+.story { border-left: 4px solid var(--gold); background: linear-gradient(0deg, var(--surface), var(--surface)); }
+.story .tag { font-size: 12px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .07em; }
+.story h3 { font-size: 19px; }
+.points { border-left: 4px solid var(--accent); }
+.points ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.tip { background: var(--accent-soft); border: 0; }
+.tip p { margin: 0; }
+
+.code { position: relative; background: var(--code-bg); color: var(--code-ink); border-radius: 9px; }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 13px/1.55 var(--font-mono); }
+.code pre code { background: none; padding: 0; color: inherit; font: inherit; }
+.code .lang { position: absolute; top: 8px; right: 70px; font-size: 11px; color: #7f93a6; font-family: var(--font-mono); }
+.code .copy { position: absolute; top: 6px; right: 8px; font-size: 12px; background: #1e2d3b; color: #cfdbe6; border: 1px solid #2c3e50; border-radius: 5px; padding: 2px 8px; cursor: pointer; }
+.code .cm { color: #7f93a6; }
+
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 13px; cursor: pointer; font-size: 14px; font-weight: 500; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.big { padding: 10px 18px; font-size: 15px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Game cards */
+.game { border-top: 4px solid var(--accent); }
+.game .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.game .gh .kind { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+.game.solved { border-top-color: var(--good); }
+.fb { border-radius: 8px; padding: 10px 12px; }
+.fb.good { background: var(--good-soft); color: var(--ink); border-left: 4px solid var(--good); }
+.fb.bad { background: var(--bad-soft); color: var(--ink); border-left: 4px solid var(--bad); }
+.fb.info { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+.fb p { margin: 0; }
+
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 9px; padding: 10px 12px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-size: 12px; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; margin-top: 1px; }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+
+.sortboard { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; }
+.bucket { border: 1.5px dashed var(--line); border-radius: 10px; padding: 10px; min-height: 80px; display: flex; flex-direction: column; gap: 6px; }
+.bucket h4 { font-size: 14px; }
+.chipitem { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 10px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.chipitem.right { border-color: var(--good); background: var(--good-soft); }
+.chipitem.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.pool { display: flex; flex-direction: column; gap: 8px; }
+.pool .chipitem { flex-wrap: wrap; }
+.pool .chipitem .row { gap: 6px; }
+.mini { font-size: 12.5px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.mini:hover { border-color: var(--accent); }
+
+.orderlist { display: flex; flex-direction: column; gap: 6px; counter-reset: ord; }
+.orderlist .chipitem::before { counter-increment: ord; content: counter(ord); font-family: var(--font-mono); font-size: 12px; color: var(--accent); margin-right: 8px; }
+.orderlist .chipitem span.txt { flex: 1; }
+
+.matchgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.matchgrid .col { display: flex; flex-direction: column; gap: 8px; }
+.mbtn { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 14px; }
+.mbtn.sel { border-color: var(--accent); background: var(--accent-soft); }
+.mbtn.paired { border-color: var(--good); background: var(--good-soft); cursor: default; }
+.mbtn.shake { border-color: var(--bad); background: var(--bad-soft); }
+
+.term { background: #0b1118; color: #d5e2ec; border-radius: 10px; padding: 14px 16px; font: 13px/1.6 var(--font-mono); display: flex; flex-direction: column; gap: 10px; }
+.term .ln { white-space: pre-wrap; }
+.term .you { color: #8fd3ff; }
+.term .you::before { content: "you › "; color: #5f8fb3; }
+.term .cl { color: #e8eef3; }
+.term .cl::before { content: "claude › "; color: #c9a86a; }
+.term .tool { color: #9db08f; }
+.term .tool::before { content: "  ⎿ "; color: #6f8062; }
+.term .note { font-family: var(--font-body); font-size: 13.5px; background: #182635; color: #d5e2ec; border-left: 3px solid #c9a86a; padding: 8px 10px; border-radius: 6px; }
+
+.meter { height: 22px; border-radius: 11px; background: var(--line); overflow: hidden; position: relative; }
+.meter > i { display: block; height: 100%; transition: width .4s ease; }
+.meter > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink); mix-blend-mode: normal; }
+
+/* Playground */
+.pg textarea { width: 100%; min-height: 110px; font: 13.5px/1.5 var(--font-mono); background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 9px; padding: 12px; resize: vertical; tab-size: 2; }
+.result { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; max-height: 320px; overflow-y: auto; }
+table.rt { border-collapse: collapse; font-size: 13.5px; min-width: 100%; }
+table.rt th, table.rt td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.rt th { background: var(--accent-soft); font-size: 12.5px; position: sticky; top: 0; }
+pre.json { margin: 0; padding: 10px 12px; font: 12.5px/1.5 var(--font-mono); white-space: pre-wrap; }
+.err { color: var(--bad); font-family: var(--font-mono); font-size: 13px; }
+
+table.tt { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+table.tt th, table.tt td { text-align: left; padding: 7px 10px; border: 1px solid var(--line); vertical-align: top; }
+table.tt th { background: var(--accent-soft); font-size: 13px; }
+.scroll-x { overflow-x: auto; }
+
+.task { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.task input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); flex: none; }
+
+.finish { align-items: center; text-align: center; background: var(--accent-soft); border: 0; }
+.finish h3 { font-size: 20px; }
+.lnav { display: flex; justify-content: space-between; gap: 10px; }
+
+/* Home */
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: center; }
+.hero h2 { font-size: 30px; }
+.hero p { margin: 8px 0 0; color: var(--muted); max-width: 60ch; }
+.units { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.unit { cursor: pointer; text-align: left; }
+.unit:hover { border-color: var(--accent); }
+.unit h3 { font-size: 17px; }
+.unit p { margin: 0; color: var(--muted); font-size: 14px; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; }
+.badge { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 6px; font-size: 13.5px; background: var(--surface); }
+.badge i { width: 24px; height: 24px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-style: normal; font-size: 12px; color: #fff; font-weight: 700; }
+.badge.on i { background: var(--gold); }
+.badge:not(.on) { color: var(--muted); }
+
+/* Celebration */
+.celebrate { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(10, 18, 26, .45); z-index: 50; }
+.celebrate .box { background: var(--surface); border-radius: 16px; padding: 26px 30px; text-align: center; max-width: 380px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.celebrate div.big { font-family: var(--font-display); font-size: 40px; color: var(--gold); }
+.confetti { position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; z-index: 51; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } .meter > i { transition: none; } }
+
+/* Log (DB) */
+form.log { display: grid; grid-template-columns: 150px 110px 1fr; gap: 10px; align-items: end; }
+form.log label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+form.log input, form.log select { border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; background: var(--bg); }
+form.log .full { grid-column: 1 / -1; }
+.heat { display: grid; grid-template-columns: repeat(28, 1fr); gap: 3px; }
+.heat i { aspect-ratio: 1; border-radius: 3px; background: var(--line); }
+.heat i.l1 { background: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.heat i.l2 { background: color-mix(in srgb, var(--accent) 65%, var(--line)); }
+.heat i.l3 { background: var(--accent); }
+details.deep { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+details.deep > summary { cursor: pointer; padding: 14px 18px; font-family: var(--font-display); font-size: 17px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+details.deep > summary::after { content: "Show ▾"; font-family: var(--font-body); font-size: 13px; color: var(--accent); font-weight: 500; }
+details.deep[open] > summary::after { content: "Hide ▴"; }
+details.deep > .deep-body { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+.ex { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.ex[data-level="easy"] { border-left: 4px solid var(--good); }
+.ex[data-level="medium"] { border-left: 4px solid var(--warn); }
+.ex[data-level="hard"] { border-left: 4px solid var(--bad); }
+.ex-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px 0; }
+.ex-body { padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+.ex-body p { margin: 0; }
+.chip { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 3px 8px; border-radius: 999px; }
+.chip.easy { background: var(--good-soft); color: var(--good); } .chip.medium { background: var(--warn-soft); color: var(--warn); } .chip.hard { background: var(--bad-soft); color: var(--bad); }
+.chip.eng { background: var(--accent-soft); color: var(--accent); }
+.why { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.why p { margin: 0; }
+textarea.notes { width: 100%; min-height: 80px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--bg); resize: vertical; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  aside.rail { position: static; max-height: none; }
+  .hero { grid-template-columns: 1fr; }
+  .sortboard { grid-template-columns: 1fr; }
+  .matchgrid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) { form.log { grid-template-columns: 1fr 1fr; } .xpbox { min-width: 0; width: 100%; } }
+
+@media print {
+  header.top, nav.tabs, aside.rail, .celebrate, .confetti { display: none !important; }
+  .layout { display: block; }
+  main.stage > .card:not(.cert) { display: none; }
+  body { background: #fff; }
+  .cert input { border: 0 !important; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script id="state" type="application/json">{"v":2}</script>
+<script id="app">
+(function () {
+"use strict";
+/* ================= Android + iOS Advanced: course content ================= */
+const COURSE = {
+  key: "mob-course",
+  title: "Android + iOS Advanced",
+  tagline: "Concurrency, offline-first, performance and testing on both platforms",
+  accent: ["#2457c5", "#e1eafb", "#7ea3ee", "#14213d"],
+  head: '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Android + iOS Advanced</title>',
+  heroEyebrow: "Senior mobile",
+  heroTitle: "Apps that work at sea",
+  heroText: "16 lessons comparing Kotlin and Swift side by side: coroutines, Flow, Swift concurrency, offline storage, background sync, performance, testing, architecture and releases. Built around a vessel app with weak connectivity.",
+  cheers: ["Works offline, works everywhere.", "No more main-thread jank.", "Both platforms, one mental model.", "Structured concurrency: no leaks."],
+  levels: [{ name: "App Builder", xp: 0 }, { name: "Async Apprentice", xp: 120 }, { name: "Flow Navigator", xp: 280 }, { name: "Offline Engineer", xp: 450 }, { name: "Performance Pro", xp: 650 }, { name: "Mobile Lead", xp: 850 }],
+  shuffleQuizzes: true,
+  widgets: {},
+  acts: {},
+  units: [
+{ id: "u1", title: "Unit 1 · Concurrency", name: "Async on both platforms", blurb: "Kotlin coroutines, Flow, Swift concurrency.", badge: "Async Master",
+  lessons: [
+  { id: "mob1", title: "Kotlin coroutines done right", sub: "Scopes, dispatchers, cancellation", minutes: 14, goal: "Write coroutines that never leak and never block the main thread.",
+    blocks: [
+      { t: "story", title: "Structured concurrency", text: [
+        "Every coroutine lives inside a <b>scope</b>. When the scope ends (a ViewModel is cleared, a screen closes), all its coroutines are cancelled. That's <b>structured concurrency</b>: no orphaned work, no leaks.",
+        "Use <code>viewModelScope</code> and <code>lifecycleScope</code>. Avoid <code>GlobalScope</code>. Switch to <code>Dispatchers.IO</code> for blocking I/O and <code>Default</code> for CPU work, ideally inside the repository so callers don't need to care." ] },
+      { t: "code", title: "A ViewModel loading in parallel", code: `class VesselViewModel(private val repo: VesselRepository) : ViewModel() {
+    private val _state = MutableStateFlow<UiState>(UiState.Loading)
+    val state: StateFlow<UiState> = _state.asStateFlow()
+
+    fun load(id: String) = viewModelScope.launch {
+        try {
+            val (vessel, certs) = coroutineScope {
+                val v = async { repo.vessel(id) }
+                val c = async { repo.certificates(id) }
+                v.await() to c.await()            // parallel; if one fails, the other is cancelled
+            }
+            _state.value = UiState.Ready(vessel, certs)
+        } catch (e: CancellationException) {
+            throw e                                // never swallow cancellation
+        } catch (e: Exception) {
+            _state.value = UiState.Error(e.message)
+        }
+    }
+}
+
+class VesselRepository(private val dao: VesselDao, private val io: CoroutineDispatcher = Dispatchers.IO) {
+    suspend fun vessel(id: String) = withContext(io) { dao.byId(id) }   // main-safe
+}`, lang: "kotlin" },
+      { t: "spot", id: "mob1-sp", title: "Spot the coroutine bugs", prompt: "Click every problem line.", hint: "Scopes, threads, and cancellation.", lines: [
+        ["GlobalScope.launch { repo.sync() }", true, "Not tied to any lifecycle: leaks and can't be cancelled. Use an injected app scope or WorkManager."],
+        ["viewModelScope.launch { _state.value = repo.load() }", false, ""],
+        ["runBlocking { api.fetchVessels() }   // in onCreate", true, "Blocks the main thread until the network returns: ANR risk."],
+        ["catch (e: Exception) { log(e) }   // around a suspend call, no rethrow", true, "Catches CancellationException too, so cancelled work keeps running. Rethrow it."],
+        ["withContext(Dispatchers.IO) { file.readText() }", false, ""],
+        ["Thread.sleep(500)   // inside a coroutine", true, "Blocks the thread. Use delay(500)."]] },
+      { t: "quiz", id: "mob1-x1", q: "In <code>coroutineScope { async{A}; async{B} }</code>, A throws. What happens to B?", options: ["Keeps running", "It's cancelled and the error propagates", "It retries", "Nothing"], answer: 1, explain: "Structured concurrency: a failing child cancels its siblings. Use supervisorScope if they should be independent." },
+      { t: "points", items: ["Always a lifecycle-bound scope; never GlobalScope.", "Repos are main-safe with withContext.", "Rethrow CancellationException.", "delay, not Thread.sleep."] },
+      { t: "task", id: "mob1-t", text: "Search your Android code for GlobalScope, runBlocking and catch (e: Exception) around suspend calls." }
+    ] },
+  { id: "mob2", title: "Kotlin Flow", sub: "Cold, hot, StateFlow, operators", minutes: 14, goal: "Model streams of data and collect them safely in the UI.",
+    blocks: [
+      { t: "story", title: "Taps and pipes", text: [
+        "A <b>cold Flow</b> is a recipe: it does nothing until someone collects, and each collector gets its own run (like a Room query). A <b>StateFlow</b> is hot: it always holds a current value, which is perfect for UI state. <b>SharedFlow</b> broadcasts events.",
+        "Collect in the UI with lifecycle awareness (<code>collectAsStateWithLifecycle</code> in Compose, <code>repeatOnLifecycle</code> in views), so you stop collecting when the app is in the background." ] },
+      { t: "code", title: "Search + offline data as UI state", code: `val query = MutableStateFlow("")
+
+val uiState: StateFlow<SearchUi> = query
+    .debounce(300)
+    .distinctUntilChanged()
+    .flatMapLatest { q -> repo.searchVessels(q) }      // cancels the previous search
+    .map { SearchUi.Results(it) }
+    .catch { emit(SearchUi.Error(it.message)) }
+    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchUi.Loading)
+
+// Compose
+val state by viewModel.uiState.collectAsStateWithLifecycle()`, lang: "kotlin", note: "WhileSubscribed(5000) keeps the upstream alive through a rotation but stops it 5 s after the UI goes away." },
+      { t: "match", id: "mob2-m1", title: "Pick the tool", prompt: "Match each need.", pairs: [["Current screen state the UI always needs", "StateFlow"], ["Room query that emits when the table changes", "Cold Flow from the DAO"], ["Only the latest search matters", "flatMapLatest"], ["Combine filters + data into one state", "combine"], ["Stop collecting in the background", "collectAsStateWithLifecycle / repeatOnLifecycle"]], explain: "Flow mirrors RxJS: flatMapLatest ≈ switchMap." },
+      { t: "quiz", id: "mob2-x1", q: "Why use <code>stateIn</code> on a ViewModel flow?", options: ["Makes it cold", "Shares one upstream across collectors and keeps the latest value for new ones (e.g. after rotation)", "Encrypts it", "Runs on IO"], answer: 1, explain: "One query, many observers, instant last value." },
+      { t: "points", items: ["Cold Flow = recipe; StateFlow = current state; SharedFlow = events.", "flatMapLatest for latest-wins.", "stateIn(WhileSubscribed) in ViewModels.", "Lifecycle-aware collection in UI."] },
+      { t: "task", id: "mob2-t", text: "Find a LiveData or callback-based screen and sketch it as a StateFlow." }
+    ] },
+  { id: "mob3", title: "Swift concurrency", sub: "async/await, Task, actors, MainActor, Sendable", minutes: 15, goal: "Use Swift's structured concurrency and data-race safety.",
+    blocks: [
+      { t: "story", title: "Same ideas, Swift spelling", text: [
+        "Swift has the same model as Kotlin: <code>async</code> functions, structured child tasks (<code>async let</code>, task groups), and automatic cancellation through the task tree. SwiftUI's <code>.task</code> modifier is like <code>lifecycleScope</code>: it cancels when the view disappears.",
+        "Swift adds compile-time data-race safety: <b>actors</b> protect mutable state, <code>@MainActor</code> marks UI code, and <code>Sendable</code> marks types safe to share between tasks. Swift 6 language mode turns many of these checks into errors." ] },
+      { t: "table", title: "Kotlin ↔ Swift", head: ["Kotlin", "Swift", "Idea"], rows: [
+        ["<code>suspend fun</code>", "<code>func … async</code>", "Can pause without blocking"],
+        ["<code>viewModelScope.launch</code>", "<code>Task { }</code> / <code>.task { }</code>", "Start work tied to an owner"],
+        ["<code>async/await</code> in coroutineScope", "<code>async let</code> / <code>withThrowingTaskGroup</code>", "Parallel children"],
+        ["<code>Dispatchers.Main</code>", "<code>@MainActor</code>", "UI thread"],
+        ["<code>Mutex</code> / confined state", "<code>actor</code>", "Safe mutable state"],
+        ["<code>Flow</code>", "<code>AsyncSequence</code> / <code>AsyncStream</code>", "Values over time"]] },
+      { t: "code", title: "A view model and an actor cache", code: `actor ImageCache {
+    private var store: [URL: Data] = [:]
+    func data(for url: URL) async throws -> Data {
+        if let d = store[url] { return d }
+        let (d, _) = try await URLSession.shared.data(from: url)
+        store[url] = d                     // actor: no data race
+        return d
+    }
+}
+
+@MainActor @Observable
+final class VesselModel {
+    var vessel: Vessel?
+    var certificates: [Certificate] = []
+    var error: String?
+
+    func load(id: String, api: FleetAPI) async {
+        do {
+            async let v = api.vessel(id)
+            async let c = api.certificates(id)
+            (vessel, certificates) = try await (v, c)       // parallel
+        } catch is CancellationError {
+            // view went away: do nothing
+        } catch { self.error = error.localizedDescription }
+    }
+}
+// SwiftUI: .task(id: vesselId) { await model.load(id: vesselId, api: api) }`, lang: "swift" },
+      { t: "quiz", id: "mob3-x1", q: "Why is <code>.task(id:)</code> better than <code>onAppear { Task { … } }</code>?", options: ["Shorter", "It cancels automatically when the view disappears or the id changes", "Runs faster", "Required for iOS 13"], answer: 1, explain: "An unstructured Task in onAppear keeps running after the view is gone." },
+      { t: "quiz", id: "mob3-x2", q: "What does an actor guarantee?", options: ["Runs on the main thread", "Only one task touches its mutable state at a time", "Faster networking", "Persistence"], answer: 1, explain: "Data-race safety for shared mutable state." },
+      { t: "points", items: ["Same model as coroutines: structured tasks, cancellation.", "@MainActor for UI state; actors for shared mutable state.", ".task for view-bound work.", "Enable strict concurrency checking step by step."] },
+      { t: "task", id: "mob3-t", text: "Turn on strict concurrency checking (or Swift 6 mode) for one module and count the warnings." }
+    ] }
+  ] },
+{ id: "u2", title: "Unit 2 · Offline first", name: "Works at sea", blurb: "Local storage and background sync.", badge: "Offline Engineer",
+  lessons: [
+  { id: "mob4", title: "Offline storage", sub: "Room, SwiftData/Core Data, single source of truth", minutes: 14, goal: "Make the local database the source of truth for the UI.",
+    blocks: [
+      { t: "story", title: "The ship has no Wi-Fi", text: [
+        "On a vessel, connectivity is slow, expensive and sometimes absent. An <b>offline-first</b> app reads from its <b>local database</b>, always. The network only updates that database in the background.",
+        "The UI observes the database (Room Flow, SwiftData/Core Data fetches), so when sync writes new data, the screen updates on its own. User edits are written locally first, then queued for upload." ] },
+      { t: "code", title: "Single source of truth (Android)", code: `@Dao interface ReportDao {
+    @Query("SELECT * FROM noon_report WHERE vesselId = :id ORDER BY reportedAt DESC")
+    fun observe(id: String): Flow<List<NoonReportEntity>>
+    @Upsert suspend fun upsert(r: NoonReportEntity)
+}
+
+class ReportRepository(private val dao: ReportDao, private val outbox: OutboxDao) {
+    fun reports(id: String) = dao.observe(id)               // UI only ever reads this
+
+    suspend fun submit(r: NoonReport) {
+        val entity = r.toEntity(syncState = SyncState.PENDING, localId = UUID.randomUUID().toString())
+        dao.upsert(entity)                                   // visible immediately, offline
+        outbox.enqueue(OutboxItem(entity.localId, "noon_report"))
+    }
+}`, lang: "kotlin", note: "Same pattern on iOS: SwiftData @Query or a Core Data fetched results controller observes local data; the network only writes into the store." },
+      { t: "sort", id: "mob4-s1", title: "Offline-first or not?", prompt: "Sort these designs.", buckets: ["Offline-first", "Breaks offline"], short: ["Offline", "Breaks"], items: [
+        ["Screen calls the API and shows a spinner until it answers", 1, "No network, no screen."],
+        ["Screen observes Room; a sync job refreshes Room", 0, "Always shows the last known data."],
+        ["Form submits directly to the API and shows an error offline", 1, "The crew loses their work."],
+        ["Edit saved locally with a 'pending' badge, uploaded later", 0, "User keeps working; status is visible."],
+        ["Client-generated UUIDs for new records", 0, "Records have stable ids before the server sees them."],
+        ["Server-generated auto-increment ids needed before saving locally", 1, "Can't create anything offline."]],
+        explain: "Local DB first, network second." },
+      { t: "quiz", id: "mob4-x1", q: "Why generate ids on the device (UUIDs)?", options: ["Shorter ids", "Records can be created and referenced offline, and retries don't create duplicates", "Required by Room", "Better sorting"], answer: 1, explain: "The id doubles as an idempotency key." },
+      { t: "points", items: ["The local DB is the UI's single source of truth.", "Write locally first, then sync.", "Client-generated UUIDs.", "Show sync status to users."] },
+      { t: "task", id: "mob4-t", text: "Turn on airplane mode and use your app for 5 minutes. Note every screen that breaks." }
+    ] },
+  { id: "mob5", title: "Background sync and conflicts", sub: "WorkManager, BGTaskScheduler, outbox, conflicts", minutes: 14, goal: "Sync reliably when the OS allows, and resolve conflicts on purpose.",
+    blocks: [
+      { t: "story", title: "The OS decides when you run", text: [
+        "Phones save battery by limiting background work. On Android, <b>WorkManager</b> runs work reliably with constraints (network connected, battery not low) and retries with backoff. On iOS, <b>BGTaskScheduler</b> asks the system for time, but iOS decides when, so also sync when the app opens and on pull-to-refresh.",
+        "When two people edit the same record offline you get a <b>conflict</b>. Decide the rule per entity: last-write-wins, field-level merge, or show both to the user." ] },
+      { t: "code", title: "Outbox upload with WorkManager", code: `class SyncWorker(ctx: Context, params: WorkerParameters, private val sync: SyncService)
+    : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result = try {
+        sync.pushOutbox()      // PUT each pending item with its UUID: idempotent on the server
+        sync.pullChanges(since = sync.lastCursor())
+        Result.success()
+    } catch (e: IOException) { Result.retry() }
+}
+
+val request = PeriodicWorkRequestBuilder<SyncWorker>(30, TimeUnit.MINUTES)
+    .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
+    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
+    .build()
+WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("sync", ExistingPeriodicWorkPolicy.KEEP, request)`, lang: "kotlin" },
+      { t: "match", id: "mob5-m1", title: "Conflict rule → when it fits", prompt: "Match each strategy to a good use.", pairs: [["Last write wins (server timestamp)", "A vessel's current position"], ["Field-level merge", "Crew profile: one person edits phone, another edits address"], ["Append-only (no conflicts)", "Noon reports and log entries"], ["Ask the user", "Two officers edited the same inspection finding text"]], explain: "Choose per entity; append-only designs avoid most conflicts." },
+      { t: "quiz", id: "mob5-x1", q: "Why sync by \"changes since cursor\" instead of downloading everything?", options: ["Simpler server", "Far less data over expensive satellite links, and faster syncs", "Required by WorkManager", "Better security"], answer: 1, explain: "Delta sync matters a lot at sea." },
+      { t: "points", items: ["WorkManager with constraints and backoff; BGTaskScheduler + sync on open for iOS.", "Outbox of pending writes, idempotent uploads by UUID.", "Delta sync with a cursor.", "A conflict rule per entity."] },
+      { t: "task", id: "mob5-t", text: "List your app's entities and write the conflict rule for each." }
+    ] }
+  ] },
+{ id: "u3", title: "Unit 3 · Quality", name: "Fast, tested, well structured", blurb: "Performance, testing, architecture.", badge: "Performance Pro",
+  lessons: [
+  { id: "mob6", title: "Performance", sub: "Startup, jank, memory, battery", minutes: 14, goal: "Find and fix what makes an app feel slow.",
+    blocks: [
+      { t: "story", title: "16 milliseconds", text: [
+        "At 60 fps each frame has about 16 ms. Any main-thread work longer than that drops frames (jank). The usual suspects: disk or network on the main thread, heavy layouts, decoding big images, and too much recomposition or view updating.",
+        "Measure with the right tools: Android Studio Profiler, Macrobenchmark, Baseline Profiles and Compose recomposition counts; on iOS, Instruments (Time Profiler, Allocations, Leaks, Hangs) and MetricKit for real-user data." ] },
+      { t: "sort", id: "mob6-s1", title: "Helps or hurts?", prompt: "Sort these.", buckets: ["Helps", "Hurts"], short: ["Helps", "Hurts"], items: [
+        ["Decoding full-resolution photos into a list of thumbnails", 1, "Huge memory and CPU. Downsample (Coil/Glide, or ImageIO thumbnails)."],
+        ["Baseline Profiles for the startup path (Android)", 0, "Precompiles hot code: faster startup."],
+        ["Reading SharedPreferences/UserDefaults with large blobs at startup", 1, "Main-thread I/O on launch. Use DataStore / files off-main."],
+        ["Stable keys in LazyColumn / ForEach with id", 0, "Avoids rebuilding rows."],
+        ["Passing unstable lambdas/objects that cause recomposition of a whole list", 1, "Compose re-runs more than needed."],
+        ["Lazy-initialising SDKs that aren't needed for the first screen", 0, "Faster cold start."],
+        ["A closure capturing self strongly in a long-lived callback (iOS)", 1, "Retain cycle: memory leak."]],
+        explain: "Startup, smooth scrolling and memory are where users feel it." },
+      { t: "code", title: "Measure, don't guess", code: `// Android: macrobenchmark for cold start
+@Test fun coldStart() = benchmarkRule.measureRepeated(
+    packageName = "com.fleetops.fleet",
+    metrics = listOf(StartupTimingMetric()),
+    iterations = 10,
+    startupMode = StartupMode.COLD,
+) { pressHome(); startActivityAndWait() }
+
+// iOS: signposts show up in Instruments
+let log = OSLog(subsystem: "com.fleetops.fleet", category: .pointsOfInterest)
+os_signpost(.begin, log: log, name: "LoadVesselList")
+// ...work...
+os_signpost(.end, log: log, name: "LoadVesselList")`, lang: "kotlin" },
+      { t: "quiz", id: "mob6-x1", q: "What's the best source for how the app performs for real crews on real devices?", options: ["The emulator", "Field data: Android vitals / Play Console and MetricKit / Xcode Organizer", "Your own phone", "Unit tests"], answer: 1, explain: "Real devices at sea are older and slower than yours." },
+      { t: "points", items: ["Nothing slow on the main thread.", "Downsample images; stable list keys.", "Baseline Profiles + lazy SDK init for startup.", "Measure with profilers, benchmarks and field data."] },
+      { t: "task", id: "mob6-t", text: "Check Android vitals and Xcode Organizer for your app's ANRs, hangs and slow starts." }
+    ] },
+  { id: "mob7", title: "Testing mobile apps", sub: "Unit, UI, fakes, coroutine/async tests", minutes: 13, goal: "Test ViewModels and async code deterministically.",
+    blocks: [
+      { t: "story", title: "Fast tests where the logic is", text: [
+        "Put logic in ViewModels and repositories, not Activities or Views, and you can unit-test it in milliseconds. Replace real networks and databases with <b>fakes</b> (simple in-memory implementations).",
+        "Async code needs deterministic tests: <code>runTest</code> with a test dispatcher on Android (virtual time, so delays are instant), and <code>async</code> tests in XCTest or Swift Testing on iOS. Add a few UI tests (Compose testing, XCUITest) for critical flows." ] },
+      { t: "code", title: "Android: ViewModel test with Turbine", code: `@Test fun search_showsResults() = runTest {
+    val repo = FakeVesselRepository(listOf(Vessel("1", "Ever Given")))
+    val vm = SearchViewModel(repo)
+
+    vm.uiState.test {                         // Turbine
+        assertEquals(SearchUi.Loading, awaitItem())
+        vm.query.value = "ever"
+        advanceTimeBy(301)                    // skip the debounce instantly
+        assertEquals(SearchUi.Results(listOf(Vessel("1", "Ever Given"))), awaitItem())
+    }
+}`, lang: "kotlin", note: "Inject dispatchers (and set Dispatchers.Main to a test dispatcher) so tests control time." },
+      { t: "code", title: "iOS: Swift Testing", code: `@Test @MainActor
+func loadsVesselAndCertificates() async throws {
+    let api = FakeFleetAPI(vessel: .sample, certificates: [.sample])
+    let model = VesselModel()
+    await model.load(id: "1", api: api)
+    #expect(model.vessel?.name == "Ever Given")
+    #expect(model.certificates.count == 1)
+}`, lang: "swift" },
+      { t: "quiz", id: "mob7-x1", q: "Why use fakes rather than the real API in unit tests?", options: ["Fakes are required", "Fast, deterministic, and they work offline in CI", "They test the server", "Mocks are deprecated"], answer: 1, explain: "Test your logic, not the network." },
+      { t: "points", items: ["Logic in ViewModels/repos → unit-testable.", "Fakes for network and DB.", "Virtual time (runTest) and async tests.", "A few UI tests for critical flows."] },
+      { t: "task", id: "mob7-t", text: "Write one ViewModel test on each platform for a screen you own." }
+    ] },
+  { id: "mob8", title: "Architecture across both apps", sub: "UDF, modules, sharing logic", minutes: 13, goal: "Keep Android and iOS consistent and maintainable.",
+    blocks: [
+      { t: "story", title: "Same shape on both platforms", text: [
+        "Use <b>unidirectional data flow</b> on both: the UI sends events to a ViewModel, the ViewModel exposes one state object, the UI renders it. Same layers on both apps (UI → ViewModel → Repository → data sources) makes cross-platform reviews and bug fixes much easier.",
+        "Split big apps into <b>feature modules</b> (Gradle modules, Swift packages) for faster builds and clear boundaries. If both apps duplicate lots of business logic, <b>Kotlin Multiplatform</b> can share the data and domain layers while keeping native UIs. Evaluate it on one module first." ] },
+      { t: "code", title: "One state, one event entry point", code: `data class InspectionUi(
+    val items: List<Finding> = emptyList(),
+    val saving: Boolean = false,
+    val error: String? = null,
+)
+sealed interface InspectionEvent {
+    data class Toggle(val id: String) : InspectionEvent
+    data object Save : InspectionEvent
+}
+class InspectionViewModel(...) : ViewModel() {
+    val state: StateFlow<InspectionUi> = ...
+    fun onEvent(e: InspectionEvent) { when (e) { ... } }
+}
+// Swift: struct InspectionUI + enum InspectionEvent + @Observable model.send(_:)`, lang: "kotlin" },
+      { t: "match", id: "mob8-m1", title: "Which layer?", prompt: "Match each responsibility.", pairs: [["Rendering a list and forwarding taps", "UI (Compose / SwiftUI)"], ["Turning repo data into screen state; handling events", "ViewModel"], ["Deciding local DB vs network; sync", "Repository"], ["Room DAO / Core Data / URLSession calls", "Data sources"]], explain: "Each layer only talks to the one below it." },
+      { t: "quiz", id: "mob8-x1", q: "What does Kotlin Multiplatform typically share between Android and iOS?", options: ["Everything including UI, always", "Business logic and data layers, with native UIs on each side (sharing UI is optional)", "Only images", "Nothing useful"], answer: 1, explain: "Share logic first; UI sharing is a separate choice." },
+      { t: "points", items: ["UDF: events in, one state out.", "Same layers on both platforms.", "Feature modules for build speed and boundaries.", "Consider KMP for duplicated logic, one module at a time."] },
+      { t: "task", id: "mob8-t", text: "Pick one feature that exists on both apps and compare their layers. Where do they differ?" }
+    ] },
+  { id: "mob9", title: "Release with confidence", sub: "Flags, staged rollouts, crashes, versions", minutes: 12, goal: "Ship mobile releases safely when you can't roll back instantly.",
+    blocks: [
+      { t: "story", title: "You can't hotfix a phone", text: [
+        "A bad web deploy is reverted in minutes. A bad app release sits on phones for weeks, and ships may update even later. So mobile releases need extra safety: <b>feature flags</b>, <b>staged rollouts</b>, <b>crash monitoring</b>, and a <b>minimum supported version</b> check.",
+        "And the backend must keep serving old app versions: additive API changes only." ] },
+      { t: "sort", id: "mob9-s1", title: "Safe release practice?", prompt: "Sort these.", buckets: ["Safe", "Risky"], short: ["Safe", "Risky"], items: [
+        ["Play staged rollout 5% → 20% → 100% watching crash-free rate", 0, "Limits blast radius."],
+        ["iOS phased release over 7 days", 0, "Same idea on the App Store."],
+        ["New sync engine behind a remote flag, enabled per fleet", 0, "Turn it off without a release."],
+        ["Removing an API field the current app still reads", 1, "Old apps break until users update."],
+        ["No crash reporting \"for privacy\"", 1, "Use privacy-respecting crash reporting; flying blind is worse."],
+        ["Forced-update screen for versions below the minimum supported", 0, "A safety valve for critical fixes."]],
+        explain: "Assume old versions live for months." },
+      { t: "quiz", id: "mob9-x1", q: "A crash spike appears at 10% rollout. Best move?", options: ["Push to 100% and hotfix", "Halt the rollout, turn off the flag if one is involved, fix, and release again", "Delete the app", "Wait a month"], answer: 1, explain: "Halting stops new installs of the bad version." },
+      { t: "points", items: ["Feature flags + staged/phased rollouts.", "Crash-free rate as a release gate.", "Minimum supported version + forced update.", "Backend changes stay backward compatible."] },
+      { t: "task", id: "mob9-t", text: "Find your app's current crash-free users rate and its oldest version still in use." }
+    ] }
+  ] },
+{ id: "u4", title: "Unit 4 · Capstone", name: "Offline feature, both apps", blurb: "Everything together.", badge: "Mobile Lead",
+  lessons: [
+  { id: "mob10", title: "Capstone: an offline-ready feature", sub: "Everything, together", minutes: 20, goal: "Design and build one feature that works at sea on both platforms.",
+    blocks: [
+      { t: "story", title: "Your feature", text: ["Pick a feature crews use on board (noon report, checklist, defect report). Make it fully offline-capable on Android and iOS, with tests and a safe rollout." ] },
+      { t: "order", id: "mob10-o1", title: "Build order", prompt: "Put the steps in order.", steps: ["Agree the entity, ids (UUID) and conflict rule with the backend team", "Local storage + repository that the UI observes", "ViewModel with one UI state; screen renders it on both platforms", "Outbox + background sync (WorkManager / BGTaskScheduler + sync on open)", "Unit tests with fakes and virtual time; one UI test", "Profile on an older device; fix main-thread work", "Ship behind a flag with a staged rollout; watch crash-free rate"], hint: "Data contract → local → UI → sync → tests → perf → release.", explain: "The contract with the backend comes first, because ids and conflicts shape everything." },
+      { t: "task", id: "mob10-t1", text: "Build it (or plan it in detail with your team)." },
+      { t: "task", id: "mob10-t2", text: "Test it in airplane mode, then on a throttled connection." },
+      { t: "quiz", id: "mob10-x1", q: "Which decision is hardest to change later?", options: ["Button colour", "Id strategy and conflict rules shared with the backend", "Log messages", "Test names"], answer: 1, explain: "Data contracts outlive UI code." },
+      { t: "points", items: ["Contract → local first → sync → tests → perf → careful release.", "Then continue to Unit 5 (advanced), or take the Final exam tab."] }
+    ] }
+  ] },
+{ id: "u5", title: "Unit 5 · Advanced", name: "Senior mobile topics", blurb: "Declarative UI performance, navigation and deep links, push, app security, modularisation and Kotlin Multiplatform.", badge: "Mobile Architect",
+  lessons: [
+  { id: "mob11", title: "Compose and SwiftUI performance", sub: "Recomposition and view updates", minutes: 14, goal: "Stop declarative UIs from doing unnecessary work.",
+    blocks: [
+      { t: "story", title: "Redraw only what changed", text: [
+        "Compose and SwiftUI rebuild UI when state changes. That's cheap when only the affected parts update, and slow when a small change makes a whole screen or list rebuild.",
+        "In Compose: read state as late as possible, use stable/immutable data, give lazy lists keys, and use <code>derivedStateOf</code> for values that change less often than their inputs. In SwiftUI: keep views small, use <code>@Observable</code> (it tracks the exact properties each view reads), and give <code>ForEach</code> stable ids." ] },
+      { t: "spot", id: "mob11-sp", title: "Spot the recomposition problems", prompt: "Click every line that causes extra work.", hint: "Keys, allocations in composition, and reading state too early.", lines: [
+        ["LazyColumn { items(vessels) { v -> VesselRow(v) } }", true, "No key: inserting at the top recomposes and rebinds every row. Use items(vessels, key = { it.id })."],
+        ["val sorted = vessels.sortedBy { it.name }   // inside the composable body", true, "Re-sorts on every recomposition. Use remember(vessels) { ... } or do it in the ViewModel."],
+        ["val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }", false, ""],
+        ["Modifier.offset(y = scroll.value.dp)", true, "Reads scroll state during composition: recomposes every frame. Use the lambda version Modifier.offset { IntOffset(0, scroll.value) }."],
+        ["data class VesselUi(val id: String, val name: String)   // immutable", false, ""],
+        ["ForEach(vessels, id: \\.self) { VesselRow(vessel: $0) }   // SwiftUI, big structs", true, "Hashing whole structs as identity is slow and unstable. Use id: \\.id."]] },
+      { t: "code", title: "Measure it", code: `// Android: Layout Inspector shows recomposition counts per composable
+// Compose compiler reports show unstable classes:
+composeCompiler { reportsDestination = layout.buildDirectory.dir("compose_reports") }
+
+// SwiftUI: print why a view body re-ran (debug only)
+var body: some View {
+    let _ = Self._printChanges()
+    ...
+}`, lang: "kotlin" },
+      { t: "quiz", id: "mob11-x1", q: "What does <code>derivedStateOf</code> solve?", options: ["Threading", "Recomposing only when a derived value changes, not on every input change", "Saving state across process death", "Animations"], answer: 1, explain: "E.g. scroll position changes constantly, 'show button' rarely." },
+      { t: "points", items: ["Stable keys in lazy lists / ForEach ids.", "No heavy work in composable/view bodies.", "Read fast-changing state late (lambda modifiers).", "Measure recomposition counts and _printChanges."] },
+      { t: "task", id: "mob11-t", text: "Open Layout Inspector on your busiest list and check recomposition counts while scrolling." }
+    ] },
+  { id: "mob12", title: "Navigation and deep links", sub: "Links from emails, push and other apps", minutes: 12, goal: "Open the right screen from a link, safely, on both platforms.",
+    blocks: [
+      { t: "story", title: "Tap the email, land on the certificate", text: [
+        "\"Certificate expiring\" emails and push notifications should open the exact screen. <b>App Links</b> (Android) and <b>Universal Links</b> (iOS) use normal https URLs verified against your domain, so they open the app if installed and the website otherwise.",
+        "Deep links are input from outside: validate parameters, check the user is logged in and allowed to see that record, and build a sensible back stack." ] },
+      { t: "code", title: "Both platforms", code: `// Android (Navigation Compose)
+composable("certificate/{id}",
+    deepLinks = listOf(navDeepLink { uriPattern = "https://fleet.example/certificates/{id}" })
+) { entry -> CertificateScreen(entry.arguments?.getString("id")!!) }
+// + <intent-filter android:autoVerify="true"> in the manifest
+// + /.well-known/assetlinks.json on the domain
+
+// iOS (SwiftUI)
+.onOpenURL { url in
+    guard url.host == "fleet.example",
+          url.pathComponents.count == 3, url.pathComponents[1] == "certificates" else { return }
+    router.open(.certificate(id: url.pathComponents[2]))   // router checks login + permission
+}
+// + Associated Domains entitlement: applinks:fleet.example
+// + /.well-known/apple-app-site-association on the domain`, lang: "kotlin" },
+      { t: "sort", id: "mob12-s1", title: "Good deep-link handling?", prompt: "Sort these.", buckets: ["Good", "Problem"], short: ["Good", "Problem"], items: [
+        ["Verified https links (App Links / Universal Links)", 0, "Other apps can't hijack them."],
+        ["Custom scheme <code>fleetapp://pay?amount=…</code> that performs the action immediately", 1, "Any website could trigger it. Deep links should navigate, not act."],
+        ["Redirect to login, then continue to the linked screen", 0, "Good UX and safe."],
+        ["Trusting the id in the link without a permission check", 1, "Same IDOR risk as any API input."],
+        ["Back button from a deep-linked screen goes to a sensible parent", 0, "Users aren't stranded."]],
+        explain: "Treat links as untrusted input that only navigates." },
+      { t: "quiz", id: "mob12-x1", q: "Why prefer verified https links over custom URL schemes?", options: ["Prettier", "Ownership is verified, so other apps can't claim them, and they fall back to the web", "Faster", "Required for push"], answer: 1, explain: "Any app can register a custom scheme." },
+      { t: "points", items: ["App Links / Universal Links with domain verification.", "Validate params; check auth and permission.", "Links navigate; they never perform actions.", "Sensible back stack."] },
+      { t: "task", id: "mob12-t", text: "Send yourself a link to a specific record in your app. Does it open the right screen on both platforms?" }
+    ] },
+  { id: "mob13", title: "Push notifications", sub: "FCM, APNs, and doing it respectfully", minutes: 12, goal: "Deliver useful notifications reliably on both platforms.",
+    blocks: [
+      { t: "story", title: "A tap on the shoulder", text: [
+        "Push goes through Firebase Cloud Messaging (Android, and optionally iOS) and Apple Push Notification service. Your backend stores each device's token per user and sends through these services.",
+        "Good push is relevant, actionable and rare. Use channels/categories so users can mute types, never put sensitive data in the payload (it can show on lock screens), and treat a push as a hint: the app fetches the real data on open." ] },
+      { t: "code", title: "Backend send with token cleanup (firebase-admin)", code: `const res = await admin.messaging().sendEachForMulticast({
+  tokens: user.deviceTokens,
+  notification: { title: 'Certificate expiring', body: 'One certificate expires in 30 days' },
+  data: { link: 'https://fleet.example/certificates/' + cert.id },   // ids only, no personal data
+  android: { notification: { channelId: 'certificates' } },
+  apns: { payload: { aps: { 'thread-id': 'certificates' } } },
+});
+// remove tokens that are no longer valid
+res.responses.forEach((r, i) => {
+  if (r.error?.code === 'messaging/registration-token-not-registered') removeToken(user.deviceTokens[i]);
+});`, lang: "js" },
+      { t: "sort", id: "mob13-s1", title: "Good push practice?", prompt: "Sort these.", buckets: ["Good", "Bad"], short: ["Good", "Bad"], items: [
+        ["Ask for notification permission when the user turns on alerts, with an explanation", 0, "Context increases opt-in."],
+        ["Ask for permission on first launch before anything else", 1, "Users decline without context."],
+        ["Full crew medical details in the notification body", 1, "Shows on lock screens; sensitive data."],
+        ["Separate channels: certificates, voyages, chat", 0, "Users mute what they don't need."],
+        ["Deleting tokens the service reports as invalid", 0, "Keeps sends clean and fast."]],
+        explain: "Relevant, controllable, and never sensitive in the payload." },
+      { t: "quiz", id: "mob13-x1", q: "Why treat push as a hint and fetch data on open?", options: ["Push is slow", "Delivery isn't guaranteed and payloads are limited and visible; the server has the truth", "Required by Apple", "Saves battery"], answer: 1, explain: "Push can be delayed, dropped or collapsed." },
+      { t: "points", items: ["Store tokens per user/device; clean invalid ones.", "Channels/categories; ask permission in context.", "No sensitive data in payloads; ids + deep link only.", "Fetch real data on open."] },
+      { t: "task", id: "mob13-t", text: "List every push type your apps send. Could any expose sensitive data on a lock screen?" }
+    ] },
+  { id: "mob14", title: "Mobile app security", sub: "Storage, network, tampering", minutes: 13, goal: "Protect data on the device and in transit.",
+    blocks: [
+      { t: "story", title: "Phones get lost", text: [
+        "Phones are lost, shared and sometimes rooted. Keep tokens in the <b>Keystore/Keychain</b>, encrypt sensitive local databases, require HTTPS everywhere, and never ship secrets in the app (anything in the binary can be extracted).",
+        "For high-value apps, add <b>app integrity</b> checks (Play Integrity API, App Attest) verified on the server, and consider certificate pinning carefully (it can lock out users when certificates rotate)." ] },
+      { t: "match", id: "mob14-m1", title: "Risk → defence", prompt: "Match each.", pairs: [["Stolen refresh token from app storage", "Keystore / Keychain"], ["Sensitive crew data in the local DB", "Encrypted database (e.g. SQLCipher) with key in Keystore/Keychain"], ["API key in the app binary", "Move it to the backend; the app calls your API"], ["Modified or fake app calling your API", "Play Integrity / App Attest verified server-side"], ["Data in screenshots/app switcher", "FLAG_SECURE / hide sensitive views when backgrounded"]], explain: "Assume the device and the binary can be inspected." },
+      { t: "code", title: "Platform basics", code: `<!-- Android: res/xml/network_security_config.xml: no cleartext traffic -->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="false" />
+</network-security-config>
+
+// Android: block screenshots on sensitive screens
+window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+
+// iOS: Keychain item only available when unlocked, never synced/migrated
+kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly`, lang: "xml" },
+      { t: "quiz", id: "mob14-x1", q: "A third-party API key is needed by the app. Safest approach?", options: ["Obfuscate it in the binary", "Keep it on your backend and proxy the calls", "Put it in BuildConfig", "Store it in the Keychain at install"], answer: 1, explain: "Anything shipped can be extracted." },
+      { t: "points", items: ["Tokens in Keystore/Keychain; encrypt sensitive local data.", "No secrets in the binary.", "HTTPS only; integrity checks for high-value APIs.", "Protect sensitive screens from screenshots."] },
+      { t: "task", id: "mob14-t", text: "Decompile your own APK (jadx) or inspect your IPA strings. Is anything secret in there?" }
+    ] },
+  { id: "mob15", title: "Modularisation and build speed", sub: "Gradle modules, Swift packages", minutes: 12, goal: "Split large apps for faster builds and clearer ownership.",
+    blocks: [
+      { t: "story", title: "Five-minute builds kill flow", text: [
+        "In a single-module app, changing one line can recompile everything. Splitting into <b>feature modules</b> (feature:vessels, feature:crew) and <b>core modules</b> (core:network, core:database, core:ui) means only changed modules rebuild, and boundaries become enforced by the compiler.",
+        "On iOS, local <b>Swift packages</b> give the same effect. Add build caching (Gradle configuration and build cache) and keep an eye on build times like any other metric." ] },
+      { t: "code", title: "A typical layout", code: `:app                     // wiring only
+:feature:vessels          // UI + ViewModels for vessels
+:feature:crew
+:core:ui                  // design system components
+:core:data                // repositories
+:core:database            // Room
+:core:network             // Retrofit/Ktor
+:core:testing             // fakes shared by tests
+
+# gradle.properties
+org.gradle.caching=true
+org.gradle.configuration-cache=true
+org.gradle.parallel=true`, lang: "kotlin", note: "Rule: features never depend on other features; they talk through core modules or navigation." },
+      { t: "quiz", id: "mob15-x1", q: "Why shouldn't feature:vessels depend on feature:crew?", options: ["Gradle forbids it", "It recreates a tangled monolith: changes ripple, builds slow down, ownership blurs", "It uses more memory", "Tests fail"], answer: 1, explain: "Share via core modules instead." },
+      { t: "points", items: ["Feature + core modules; features independent.", "Swift packages on iOS.", "Build cache, configuration cache, parallel builds.", "Track build time."] },
+      { t: "task", id: "mob15-t", text: "Run a build scan (Gradle --scan) and find the slowest task." }
+    ] },
+  { id: "mob16", title: "Kotlin Multiplatform in practice", sub: "Share logic, keep native UI", minutes: 13, goal: "Decide whether and how to share code between your Android and iOS apps.",
+    blocks: [
+      { t: "story", title: "Write the rules once", text: [
+        "Your Android and iOS apps probably implement the same sync rules, validation, date maths and API models twice, with subtly different bugs. <b>Kotlin Multiplatform</b> (KMP) compiles shared Kotlin for Android and as a framework for iOS, so business logic can be written once while each app keeps its native UI.",
+        "Start small: one module (models + API client, or the sync engine), consumed by both apps. Compose Multiplatform can share UI too, but that's a separate decision." ] },
+      { t: "code", title: "Shared module, platform-specific bits", code: `// shared/src/commonMain/kotlin
+class NoonReportValidator {
+    fun validate(r: NoonReport): List<String> = buildList {
+        if (r.fuelMt < 0) add("Fuel can't be negative")
+        if (r.etd < r.eta) add("ETD must be after ETA")
+    }
+}
+expect fun platformName(): String
+
+// shared/src/androidMain/kotlin
+actual fun platformName() = "Android"
+// shared/src/iosMain/kotlin
+actual fun platformName() = "iOS"
+
+// Swift
+let errors = NoonReportValidator().validate(r: report)`, lang: "kotlin", note: "Ktor (networking), SQLDelight or Room KMP (storage) and kotlinx.serialization are common shared libraries." },
+      { t: "sort", id: "mob16-s1", title: "Good first thing to share?", prompt: "Sort these.", buckets: ["Good to share first", "Keep native (for now)"], short: ["Share", "Native"], items: [
+        ["Validation rules for noon reports", 0, "Pure logic, identical on both platforms."],
+        ["API models and client", 0, "One contract implementation."],
+        ["Offline sync and conflict rules", 0, "Complex, bug-prone, worth writing once."],
+        ["Camera and document-scanner UI", 1, "Heavily platform-specific."],
+        ["Platform-specific push handling", 1, "Different APIs; small code."]],
+        explain: "Share pure, duplicated, bug-prone logic first." },
+      { t: "quiz", id: "mob16-x1", q: "Best way to start with KMP?", options: ["Rewrite both apps", "One shared module (e.g. models + validation) used by both apps, then expand", "Share UI first", "Only on Android"], answer: 1, explain: "Prove the workflow on something small and valuable." },
+      { t: "points", items: ["KMP shares logic; UIs stay native unless you choose otherwise.", "expect/actual for platform differences.", "Start with one high-value module."] },
+      { t: "task", id: "mob16-t", text: "List logic duplicated in both apps. Which piece caused the most cross-platform bugs?" }
+    ] }
+  ] }
+  ]
+};
+
+COURSE.exam = { title: "Android + iOS Advanced final exam", pass: 80, questions: [
+  { topic: "Coroutines", q: "Why avoid GlobalScope?", options: ["It's slow", "Work isn't tied to a lifecycle: leaks and can't be cancelled", "Deprecated syntax", "Only for iOS"], answer: 1, explain: "Use structured scopes." },
+  { topic: "Coroutines", q: "Catching Exception around suspend calls without rethrowing CancellationException…", options: ["Is fine", "Breaks cancellation", "Speeds up code", "Is required"], answer: 1, explain: "Rethrow it." },
+  { topic: "Coroutines", q: "Where should withContext(Dispatchers.IO) usually live?", options: ["In every Composable", "Inside the repository, making it main-safe", "In onCreate", "Nowhere"], answer: 1, explain: "Callers don't need to care." },
+  { topic: "Coroutines", q: "One async child in coroutineScope fails. Siblings?", options: ["Keep running", "Are cancelled", "Retry", "Become daemons"], answer: 1, explain: "Use supervisorScope for independence." },
+  { topic: "Flow", q: "UI state in a ViewModel is best exposed as…", options: ["A cold Flow", "StateFlow (via stateIn)", "LiveData only", "A callback"], answer: 1, explain: "Always has a current value." },
+  { topic: "Flow", q: "Latest-search-wins in Flow?", options: ["flatMapConcat", "flatMapLatest", "flatMapMerge", "zip"], answer: 1, explain: "Cancels the previous." },
+  { topic: "Flow", q: "Why collectAsStateWithLifecycle?", options: ["Prettier", "Stops collecting when the app is in the background", "Faster", "Required by Room"], answer: 1, explain: "Saves work and battery." },
+  { topic: "Swift", q: "Why .task(id:) in SwiftUI?", options: ["Shorter", "Auto-cancels when the view disappears or id changes", "Runs on a background thread", "Needed for previews"], answer: 1, explain: "Structured, view-bound." },
+  { topic: "Swift", q: "What protects shared mutable state from data races in Swift?", options: ["@State", "An actor", "A struct", "DispatchQueue.main.sync"], answer: 1, explain: "One task at a time." },
+  { topic: "Swift", q: "Parallel child tasks in Swift?", options: ["Two Task {} calls", "async let or a task group", "DispatchGroup only", "Not possible"], answer: 1, explain: "Structured parallelism." },
+  { topic: "Offline", q: "In offline-first apps, the UI reads from…", options: ["The API", "The local database", "A cache that expires", "UserDefaults"], answer: 1, explain: "Single source of truth." },
+  { topic: "Offline", q: "Why client-generated UUIDs?", options: ["Shorter", "Create offline and make retries idempotent", "Required by SQL", "Sorting"], answer: 1, explain: "Stable ids before the server sees them." },
+  { topic: "Sync", q: "Reliable background sync on Android uses…", options: ["A Service with a while loop", "WorkManager with constraints and backoff", "AlarmManager every minute", "A foreground notification always"], answer: 1, explain: "OS-friendly and retried." },
+  { topic: "Sync", q: "On iOS, BGTaskScheduler…", options: ["Runs exactly on schedule", "Runs when the system decides, so also sync on app open", "Isn't available", "Runs forever"], answer: 1, explain: "Plan for the OS deciding." },
+  { topic: "Conflicts", q: "Best conflict strategy for noon reports?", options: ["Last write wins", "Append-only (no edits in place)", "Ask the user", "Delete both"], answer: 1, explain: "No conflicts by design." },
+  { topic: "Performance", q: "Main cause of jank?", options: ["Too many tests", "Long work on the main thread (>16 ms frames)", "Dark mode", "Using Kotlin"], answer: 1, explain: "Keep the main thread light." },
+  { topic: "Performance", q: "Faster Android cold start?", options: ["Bigger APK", "Baseline Profiles and lazy SDK init", "More logging", "Splash delay"], answer: 1, explain: "Precompile hot paths; defer the rest." },
+  { topic: "Testing", q: "Deterministic coroutine tests use…", options: ["Thread.sleep", "runTest with a test dispatcher (virtual time)", "Real network", "GlobalScope"], answer: 1, explain: "Delays are instant." },
+  { topic: "Architecture", q: "UDF means…", options: ["Two-way binding everywhere", "Events go up to the ViewModel; one state flows down to the UI", "No ViewModels", "Global singletons"], answer: 1, explain: "Predictable state." },
+  { topic: "Release", q: "Crash spike at 10% staged rollout?", options: ["Go to 100%", "Halt the rollout, flag off, fix, re-release", "Ignore", "Remove crash reporting"], answer: 1, explain: "Limit the blast radius." },
+  { topic: "Compose", q: "LazyColumn items without keys cause…", options: ["Nothing", "Extra recomposition/rebinding when the list changes", "Crashes", "Memory leaks only"], answer: 1, explain: "Use key = { it.id }." },
+  { topic: "Deep links", q: "Why verified https links instead of custom schemes?", options: ["Prettier", "Other apps can't claim them; web fallback", "Faster", "Required by Play"], answer: 1, explain: "Domain verification." },
+  { topic: "Push", q: "What belongs in a push payload?", options: ["Full personal details", "A short message and ids/deep link; fetch data on open", "Passwords", "The whole record"], answer: 1, explain: "Payloads show on lock screens." },
+  { topic: "Security", q: "A third-party API key the app needs should…", options: ["Be obfuscated in the binary", "Stay on your backend, which proxies calls", "Go in BuildConfig", "Be in strings.xml"], answer: 1, explain: "Binaries can be extracted." },
+  { topic: "KMP", q: "Best first module to share with Kotlin Multiplatform?", options: ["Camera UI", "Validation and models duplicated in both apps", "Push handling", "Everything at once"], answer: 1, explain: "Pure, duplicated logic." }
+] };
+
+/* ================= Course engine (shared) ================= */
+const root = document.getElementById("root");
+if (COURSE.accent) {
+  const r = document.documentElement.style;
+  r.setProperty("--course-accent", COURSE.accent[0]); r.setProperty("--course-accent-soft", COURSE.accent[1]);
+  r.setProperty("--course-accent-dark", COURSE.accent[2]); r.setProperty("--course-accent-soft-dark", COURSE.accent[3]);
+}
+
+/* ---------- state ---------- */
+let S;
+try { S = JSON.parse(document.getElementById("state").textContent); } catch (e) { S = {}; }
+const DEFAULTS = { v: 2, quiz: {}, solved: {}, done: {}, tasks: {}, review: {}, exam: {}, updatedAt: 0 };
+S = Object.assign({}, DEFAULTS, COURSE.stateDefaults || {}, S);
+["quiz", "solved", "done", "tasks", "review", "exam"].forEach(function (k) { if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
+const LS_KEY = COURSE.key + "-state";
+const VIEW_KEY = COURSE.key + "-view";
+function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} }
+try {
+  const local = JSON.parse(lsGet(LS_KEY) || "null");
+  if (local && local.updatedAt > S.updatedAt) S = Object.assign(S, local);
+} catch (e) {}
+
+let view = { tab: "course", route: "home" };
+try { const sv = JSON.parse(ssGet(VIEW_KEY) || lsGet(VIEW_KEY) || "null"); if (sv) view = Object.assign(view, sv); } catch (e) {}
+readHash();
+function readHash() {
+  const h = location.hash || "";
+  let m;
+  if ((m = /^#lesson-([a-z0-9-]+)$/.exec(h))) { view.tab = "course"; view.route = m[1]; }
+  else if ((m = /^#tab-([a-z0-9-]+)$/.exec(h))) { view.tab = m[1]; }
+  else if (h === "#home") { view.tab = "course"; view.route = "home"; }
+}
+const ui = {};
+
+/* ---------- helpers ---------- */
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function codeHtml(src) {
+  return esc(src).split("\n").map(function (line) {
+    if (/^\s*(--|\/\/|#)\s/.test(line) || /^\s*(--|\/\/)$/.test(line)) return '<span class="cm">' + line + "</span>";
+    const m = /^(.*?)(\s+(?:--|\/\/)\s.*)$/.exec(line);
+    if (m && !/['"][^'"]*$/.test(m[1])) return m[1] + '<span class="cm">' + m[2] + "</span>";
+    return line;
+  }).join("\n");
+}
+function codeBlock(src, lang) {
+  return '<div class="code"><span class="lang">' + esc(lang || "") + '</span><button class="copy" type="button" data-act="copy">Copy</button><pre><code>' + codeHtml(src) + "</code></pre></div>";
+}
+function today() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function seedShuffle(arr, seedStr) {
+  let seed = 0; for (let i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) >>> 0; const j = seed % (i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  // never start already solved
+  if (a.every(function (v, i) { return v === arr[i]; }) && a.length > 1) { const t = a[0]; a[0] = a[1]; a[1] = t; }
+  return a;
+}
+function allLessons() { return COURSE.units.reduce(function (a, u) { return a.concat(u.lessons.map(function (l) { l.unit = u; return l; })); }, []); }
+const LESSONS = allLessons();
+logActivity(Object.keys(S.done).map(function (k) { return S.done[k]; }).concat(S.exam && S.exam.date ? [S.exam.date] : []));
+/* Vary answer positions: stable per block id. Exams always; lesson quizzes/scenarios when the course opts in.
+   Answers already stored under the old order are converted once, so progress and XP stay correct. */
+function permFor(n, id) {
+  let sd = 0; for (let i = 0; i < id.length; i++) sd = (sd * 31 + id.charCodeAt(i)) >>> 0;
+  const a = []; for (let i = 0; i < n; i++) a.push(i);
+  for (let i = n - 1; i > 0; i--) { sd = (sd * 1103515245 + 12345) >>> 0; const j = Math.floor((sd / 4294967296) * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+if (COURSE.exam) COURSE.exam.questions.forEach(function (q, qi) {
+  const p = permFor(q.options.length, "exam-" + COURSE.key + "-" + qi), o = q.options;
+  q.options = p.map(function (i) { return o[i]; }); q.answer = p.indexOf(q.answer);
+});
+if (COURSE.shuffleQuizzes) {
+  const migrate = !S.quizOrder;
+  LESSONS.forEach(function (l) { l.blocks.forEach(function (b) {
+    if (b.t === "quiz") {
+      const p = permFor(b.options.length, b.id), o = b.options;
+      b.options = p.map(function (i) { return o[i]; }); b.answer = p.indexOf(b.answer);
+      if (migrate && S.quiz[b.id] !== undefined) S.quiz[b.id] = p.indexOf(S.quiz[b.id]);
+    } else if (b.t === "scenario") {
+      const p = permFor(b.choices.length, b.id), c = b.choices;
+      b.choices = p.map(function (i) { return c[i]; });
+    }
+  }); });
+  if (migrate) { S.quizOrder = 1; lsSet(LS_KEY, JSON.stringify(S)); }
+}
+function findLesson(id) { return LESSONS.find(function (l) { return l.id === id; }); }
+function gameBlocks(l) { return l.blocks.filter(function (b) { return b.id && b.t !== "quiz" && b.t !== "task"; }); }
+function quizBlocks(l) { return l.blocks.filter(function (b) { return b.t === "quiz"; }); }
+
+/* ---------- XP & levels ---------- */
+function xpTotal() {
+  let x = 0;
+  LESSONS.forEach(function (l) {
+    l.blocks.forEach(function (b) {
+      if (b.t === "quiz" && S.quiz[b.id] === b.answer) x += 10;
+      else if (b.t === "task" && S.tasks[b.id]) x += 5;
+      else if (b.id && S.solved[b.id]) x += 20;
+    });
+    if (S.done[l.id]) x += 30;
+  });
+  Object.keys(S.review).forEach(function (k) { x += 2 * Math.min(5, S.review[k].hits || 0); });
+  if (COURSE.exam && S.exam.best >= (COURSE.exam.pass || 80)) x += 50;
+  if (COURSE.xpExtra) x += COURSE.xpExtra(S);
+  return x;
+}
+function levelInfo(x) {
+  const L = COURSE.levels;
+  let i = 0;
+  while (i + 1 < L.length && x >= L[i + 1].xp) i++;
+  const cur = L[i], next = L[i + 1];
+  return { n: i + 1, name: cur.name, cur: cur.xp, next: next ? next.xp : null, nextName: next ? next.name : null };
+}
+
+/* ---------- saving ---------- */
+let artifactApi = null, saveMode = "local", saveTimer = null, saveStatus = "idle";
+function persistView() { const v = JSON.stringify({ tab: view.tab, route: view.route, scrollY: view.scrollY }); ssSet(VIEW_KEY, v); lsSet(VIEW_KEY, v); }
+function buildDocument() {
+  const json = JSON.stringify(S).replace(/</g, "\\u003c");
+  return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n" + COURSE.head +
+    "\n<style id=\"css\">" + document.getElementById("css").textContent + "</style>\n</head>\n<body>\n<div id=\"root\"></div>\n" +
+    "<script id=\"state\" type=\"application/json\">" + json + "<\/script>\n" +
+    "<script id=\"app\">" + document.getElementById("app").textContent + "<\/script>\n</body>\n</html>\n";
+}
+/* Shared study activity across all courses (same browser + address): { "YYYY-MM-DD": actions }. Feeds the home page streak. */
+function logActivity(seedDays) {
+  try {
+    const act = JSON.parse(lsGet("upskill-activity") || "{}");
+    if (seedDays) seedDays.forEach(function (d) { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && !act[d]) act[d] = 1; });
+    else act[today()] = (act[today()] || 0) + 1;
+    const keys = Object.keys(act).sort(); while (keys.length > 400) delete act[keys.shift()];
+    lsSet("upskill-activity", JSON.stringify(act));
+  } catch (e) {}
+}
+function changed() {
+  S.updatedAt = Date.now();
+  logActivity();
+  lsSet(LS_KEY, JSON.stringify(S));
+  if (saveMode !== "page") { renderSave(); return; }
+  saveStatus = "pending"; renderSave();
+  schedule();
+}
+function schedule() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 4000); }
+function bump() { if (saveStatus === "pending") schedule(); }
+document.addEventListener("pointerdown", bump, true);
+document.addEventListener("keydown", bump, true);
+function flush() {
+  if (!artifactApi) return;
+  saveStatus = "saving"; renderSave();
+  view.scrollY = window.scrollY; persistView();
+  Promise.resolve().then(function () { return artifactApi.publish(buildDocument()); })
+    .then(function () { saveStatus = "saved"; renderSave(); })
+    .catch(function (err) {
+      const code = String(err && (err.code || err.name || err.message) || "");
+      if (/not_granted|not_writer/.test(code)) saveMode = "local";
+      saveStatus = "error"; renderSave();
+    });
+}
+function renderSave() {
+  const el = document.getElementById("save");
+  if (!el) return;
+  let cls = "save", txt;
+  if (saveMode === "page") {
+    if (saveStatus === "pending" || saveStatus === "saving") { cls += " busy"; txt = "Saving your progress…"; }
+    else if (saveStatus === "error") txt = "Couldn't save to the page; kept in this browser";
+    else { cls += " ok"; txt = "Progress saved to this page"; }
+  } else txt = "Progress saves in this browser";
+  el.className = cls;
+  el.innerHTML = '<span class="dot"></span>' + esc(txt);
+}
+
+/* ---------- block renderers ---------- */
+const R = {};
+R.story = function (b) {
+  return '<section class="card story"><span class="tag">' + esc(b.tag || "Story time") + "</span>" + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") +
+    '<div class="prose">' + b.text.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div></section>";
+};
+R.text = function (b) {
+  return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + '<div class="prose">' + b.text.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>" +
+    (b.code ? codeBlock(b.code, b.lang) : "") + (b.after ? '<div class="prose">' + b.after.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>" : "") + "</section>";
+};
+R.points = function (b) {
+  return '<section class="card points"><h3>' + esc(b.title || "Remember this") + "</h3><ul>" + b.items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul></section>";
+};
+R.tip = function (b) { return '<section class="card tip"><p><b>' + esc(b.label || "Pro tip") + ":</b> " + b.text + "</p></section>"; };
+R.code = function (b) { return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + (b.before ? "<p>" + b.before + "</p>" : "") + codeBlock(b.code, b.lang) + (b.note ? "<p class=\"muted\">" + b.note + "</p>" : "") + "</section>"; };
+R.table = function (b) {
+  return '<section class="card">' + (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + '<div class="scroll-x"><table class="tt"><thead><tr>' + b.head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") +
+    "</tr></thead><tbody>" + b.rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div></section>";
+};
+R.task = function (b) {
+  const on = !!S.tasks[b.id];
+  return '<section class="card"><span class="eyebrow">Try it for real · +5 XP</span><label class="task"><input type="checkbox" data-act="task" data-id="' + b.id + '" id="task-' + b.id + '"' + (on ? " checked" : "") + "><span>" + b.text + "</span></label></section>";
+};
+function gameShell(b, kind, inner) {
+  const solved = !!S.solved[b.id];
+  return '<section class="card game' + (solved ? " solved" : "") + '" id="g-' + b.id + '"><div class="gh"><span class="kind">' + esc(kind) + '</span><span class="pill' + (solved ? " good" : " gold") + '">' + (solved ? "Solved · +20 XP" : "+20 XP") + "</span></div>" +
+    (b.title ? "<h3>" + esc(b.title) + "</h3>" : "") + (b.prompt ? "<p>" + b.prompt + "</p>" : "") + inner + "</section>";
+}
+R.quiz = function (b) {
+  const chosen = S.quiz[b.id];
+  const answered = chosen !== undefined;
+  let h = '<section class="card game' + (answered && chosen === b.answer ? " solved" : "") + '" id="g-' + b.id + '"><div class="gh"><span class="kind">Quick quiz</span><span class="pill' + (answered ? (chosen === b.answer ? " good" : "") : " gold") + '">' +
+    (answered ? (chosen === b.answer ? "Correct · +10 XP" : "Answered") : "+10 XP · first try counts") + "</span></div><h3>" + b.q + '</h3><div class="opts">';
+  b.options.forEach(function (o, i) {
+    let cls = "opt";
+    if (answered) { if (i === b.answer) cls += " right"; else if (i === chosen) cls += " wrong"; }
+    h += '<button type="button" class="' + cls + '" data-act="quiz" data-id="' + b.id + '" data-i="' + i + '"' + (answered ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+  });
+  h += "</div>";
+  if (answered) h += '<div class="fb ' + (chosen === b.answer ? "good" : "bad") + '"><p><b>' + (chosen === b.answer ? pick(["Nice!", "Exactly.", "Spot on.", "You got it."], b.id) : "Not quite.") + "</b> " + b.explain + "</p></div>";
+  return h + "</section>";
+};
+function pick(arr, seed) { let n = 0; for (let i = 0; i < seed.length; i++) n += seed.charCodeAt(i); return arr[n % arr.length]; }
+
+R.sort = function (b) {
+  const st = ui[b.id] = ui[b.id] || { place: {}, checked: false };
+  const solved = !!S.solved[b.id];
+  let inner = '<div class="sortboard" style="--cols:' + b.buckets.length + '">';
+  b.buckets.forEach(function (name, bi) {
+    inner += '<div class="bucket"><h4>' + esc(name) + "</h4>";
+    b.items.forEach(function (it, ii) {
+      const placed = solved ? it[1] : st.place[ii];
+      if (placed !== bi) return;
+      let cls = "chipitem";
+      if (solved || st.checked) cls += (it[1] === bi ? " right" : " wrong");
+      inner += '<div class="' + cls + '"><span>' + it[0] + "</span>" + (!solved ? '<button type="button" class="mini" data-act="sort-undo" data-id="' + b.id + '" data-i="' + ii + '">↩</button>' : "") + "</div>";
+    });
+    inner += "</div>";
+  });
+  inner += "</div>";
+  if (!solved) {
+    const left = b.items.map(function (it, ii) { return ii; }).filter(function (ii) { return st.place[ii] === undefined; });
+    const order = seedShuffle(left, b.id);
+    if (order.length) {
+      inner += '<div class="pool"><span class="muted">Where does each one go?</span>';
+      order.forEach(function (ii) {
+        inner += '<div class="chipitem"><span>' + b.items[ii][0] + '</span><span class="row">' + b.buckets.map(function (name, bi) {
+          return '<button type="button" class="mini" data-act="sort-put" data-id="' + b.id + '" data-i="' + ii + '" data-b="' + bi + '">→ ' + esc(b.short ? b.short[bi] : name) + "</button>";
+        }).join("") + "</span></div>";
+      });
+      inner += "</div>";
+    } else if (!st.checked) {
+      inner += '<div class="row"><button type="button" class="btn primary" data-act="sort-check" data-id="' + b.id + '">Check my answers</button></div>';
+    }
+    if (st.checked) {
+      const wrong = b.items.filter(function (it, ii) { return st.place[ii] !== it[1]; });
+      inner += '<div class="fb bad"><p><b>' + wrong.length + " to fix.</b> " + wrong.map(function (it) { return it[2] ? it[2] : ""; }).filter(Boolean).join(" ") + '</p></div><div class="row"><button type="button" class="btn" data-act="sort-retry" data-id="' + b.id + '">Move the red ones and check again</button></div>';
+    }
+  } else {
+    inner += '<div class="fb good"><p><b>All sorted!</b> ' + (b.explain || "") + "</p></div>";
+  }
+  return gameShell(b, b.kind || "Sort it out", inner);
+};
+
+R.order = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { seq: seedShuffle(b.steps.map(function (s, i) { return i; }), b.id), checked: false, ok: false };
+  const seq = solved ? b.steps.map(function (s, i) { return i; }) : st.seq;
+  let inner = '<div class="orderlist">';
+  seq.forEach(function (si, pos) {
+    let cls = "chipitem";
+    if (solved) cls += " right"; else if (st.checked) cls += (si === pos ? " right" : " wrong");
+    inner += '<div class="' + cls + '"><span class="txt">' + b.steps[si] + "</span>" + (!solved ? '<span class="row"><button type="button" class="mini" data-act="ord-up" data-id="' + b.id + '" data-p="' + pos + '" aria-label="Move up">↑</button><button type="button" class="mini" data-act="ord-down" data-id="' + b.id + '" data-p="' + pos + '" aria-label="Move down">↓</button></span>' : "") + "</div>";
+  });
+  inner += "</div>";
+  if (!solved) {
+    inner += '<div class="row"><button type="button" class="btn primary" data-act="ord-check" data-id="' + b.id + '">Check the order</button></div>';
+    if (st.checked) inner += '<div class="fb bad"><p><b>Close, but not yet.</b> Green ones are in the right place. ' + (b.hint || "") + "</p></div>";
+  } else inner += '<div class="fb good"><p><b>Perfect order!</b> ' + (b.explain || "") + "</p></div>";
+  return gameShell(b, b.kind || "Put in order", inner);
+};
+
+R.match = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { sel: null, done: {}, wrong: null, right: seedShuffle(b.pairs.map(function (p, i) { return i; }), b.id + "r") };
+  let inner = '<div class="matchgrid"><div class="col">';
+  b.pairs.forEach(function (p, i) {
+    const d = solved || st.done[i];
+    inner += '<button type="button" class="mbtn' + (d ? " paired" : st.sel === i ? " sel" : "") + '" data-act="m-left" data-id="' + b.id + '" data-i="' + i + '"' + (d ? " disabled" : "") + ">" + p[0] + "</button>";
+  });
+  inner += '</div><div class="col">';
+  st.right.forEach(function (ri) {
+    const d = solved || st.done[ri];
+    inner += '<button type="button" class="mbtn' + (d ? " paired" : st.wrong === ri ? " shake" : "") + '" data-act="m-right" data-id="' + b.id + '" data-i="' + ri + '"' + (d ? " disabled" : "") + ">" + b.pairs[ri][1] + "</button>";
+  });
+  inner += "</div></div>";
+  if (solved) inner += '<div class="fb good"><p><b>All matched!</b> ' + (b.explain || "") + "</p></div>";
+  else inner += '<p class="muted">' + (st.wrong !== null ? "Not that one. Try another." : st.sel !== null ? "Now pick its partner on the right." : "Pick an item on the left, then its partner on the right.") + "</p>";
+  return gameShell(b, b.kind || "Match the pairs", inner);
+};
+
+R.scenario = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { tried: {} };
+  let inner = '<div class="opts">';
+  b.choices.forEach(function (c, i) {
+    let cls = "opt";
+    if (st.tried[i] || (solved && c[1])) cls += c[1] ? " right" : " wrong";
+    inner += '<button type="button" class="' + cls + '" data-act="scn" data-id="' + b.id + '" data-i="' + i + '"' + (solved ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + c[0] + "</span></button>";
+  });
+  inner += "</div>";
+  const last = st.last;
+  if (solved) {
+    const good = b.choices.find(function (c) { return c[1]; });
+    inner += '<div class="fb good"><p><b>Good call.</b> ' + good[2] + "</p></div>";
+  } else if (last !== undefined) {
+    inner += '<div class="fb bad"><p><b>Hmm, think again.</b> ' + b.choices[last][2] + "</p></div>";
+  }
+  return gameShell(b, b.kind || "What would you do?", inner);
+};
+
+R.terminal = function (b) {
+  const solved = !!S.solved[b.id];
+  const st = ui[b.id] = ui[b.id] || { n: solved ? b.steps.length : 1 };
+  const n = Math.min(st.n, b.steps.length);
+  let inner = '<div class="term" aria-live="polite">';
+  b.steps.slice(0, n).forEach(function (s) {
+    const k = Object.keys(s)[0];
+    inner += '<div class="ln ' + (k === "you" ? "you" : k === "cl" ? "cl" : k === "tool" ? "tool" : "note") + '">' + esc(s[k]) + "</div>";
+  });
+  inner += "</div>";
+  inner += '<div class="row">' + (n < b.steps.length ? '<button type="button" class="btn primary" data-act="term-next" data-id="' + b.id + '">Next step ▸</button><button type="button" class="btn" data-act="term-all" data-id="' + b.id + '">Show all</button>' : '<button type="button" class="btn" data-act="term-reset" data-id="' + b.id + '">Replay</button>') +
+    '<span class="muted">Step ' + n + " of " + b.steps.length + "</span></div>";
+  return gameShell(b, b.kind || "Watch a session", inner);
+};
+
+R.w = function (b) { return COURSE.widgets[b.w].render(b, ctx); };
+R.spot = function (b) {
+  const st = ui[b.id] = ui[b.id] || { picked: {}, checked: false };
+  const solved = !!S.solved[b.id];
+  let inner = '<div class="code" style="padding:8px"><div style="display:flex;flex-direction:column;gap:2px">';
+  b.lines.forEach(function (l, i) {
+    const on = solved ? l[1] : st.picked[i];
+    const good = (st.checked || solved) && l[1] && on;
+    inner += '<button type="button" data-act="gspot" data-id="' + b.id + '" data-i="' + i + '"' + (solved ? " disabled" : "") + ' style="text-align:left;width:100%;white-space:pre-wrap;font:12.5px/1.5 var(--font-mono);color:var(--code-ink);padding:3px 6px;border-radius:5px;cursor:pointer;background:' + (good ? "#1c3326" : on ? "#3a2420" : "transparent") + ";border:1px solid " + (good ? "#3f8a5a" : on ? "#a6493e" : "transparent") + '">' + esc(l[0] || " ") + "</button>";
+  });
+  inner += "</div></div>";
+  const real = b.lines.filter(function (l) { return l[1]; });
+  if (solved) inner += '<div class="fb good"><p><b>Sharp review!</b> ' + real.map(function (l) { return l[2]; }).join(" ") + "</p></div>";
+  else {
+    inner += '<div class="row"><button type="button" class="btn primary" data-act="gspot-check" data-id="' + b.id + '">Check my review</button><span class="muted">' + Object.keys(st.picked).filter(function (k) { return st.picked[k]; }).length + " flagged · " + real.length + " real problems hidden</span></div>";
+    if (st.checked) {
+      const missed = b.lines.filter(function (l, i) { return l[1] && !st.picked[i]; }).length, extra = b.lines.filter(function (l, i) { return !l[1] && st.picked[i]; }).length;
+      inner += '<div class="fb bad"><p>' + (missed ? "<b>" + missed + " still hiding.</b> " : "") + (extra ? "<b>" + extra + " flagged line" + (extra > 1 ? "s are" : " is") + " fine.</b> " : "") + (b.hint || "") + "</p></div>";
+    }
+  }
+  return gameShell(b, b.kind || "Spot the problems", inner);
+};
+
+
+function renderBlock(b) { const f = R[b.t]; return f ? f(b) : ""; }
+
+/* ---------- views ---------- */
+function nextLesson() { return LESSONS.find(function (l) { return !S.done[l.id]; }); }
+function render() {
+  const x = xpTotal(), lv = levelInfo(x);
+  const pct = lv.next ? Math.round(100 * (x - lv.cur) / (lv.next - lv.cur)) : 100;
+  const home = /^https?:/.test(location.protocol) ? '<a href="../" class="home-back" style="font-size:13px;text-decoration:none">← All courses</a>' : "";
+  try {
+    const nx = nextLesson();
+    lsSet("upskill-summary-" + COURSE.key, JSON.stringify({ title: COURSE.title, lessons: LESSONS.length, done: LESSONS.filter(function (l) { return S.done[l.id]; }).length, xp: x, level: lv.name, exam: S.exam.best, hasExam: !!COURSE.exam, examPass: COURSE.exam ? (COURSE.exam.pass || 80) : null, nextId: nx ? nx.id : null, nextTitle: nx ? nx.title : null, due: dueCards().length, updatedAt: S.updatedAt }));
+  } catch (e) {}
+  let h = '<div class="wrap"><header class="top"><div class="brand">' + home + '<h1>' + esc(COURSE.title) + "</h1><p>" + esc(COURSE.tagline) + '</p></div>' +
+    '<div class="row" style="gap:14px"><div class="xpbox" title="Level ' + lv.n + '"><div class="lvl">' + lv.n + '</div><div class="xpinfo"><b>' + esc(lv.name) + "</b><div class=\"bar\"><i style=\"width:" + pct + '%"></i></div><small>' + x + " XP" + (lv.next ? " · " + (lv.next - x) + " XP to " + esc(lv.nextName) : " · max level!") + '</small></div></div><div id="save" class="save"></div></div></header>';
+  h += '<nav class="tabs" role="tablist">' + [{ id: "course", label: "Course" }, { id: "review", label: "Review" + (dueCards().length ? " (" + dueCards().length + ")" : "") }].concat(COURSE.exam ? [{ id: "exam", label: "Final exam" }] : []).concat(COURSE.tabs || []).map(function (t) {
+    return '<button type="button" role="tab" data-act="tab" data-tab="' + t.id + '" aria-selected="' + (view.tab === t.id) + '">' + esc(t.label) + "</button>";
+  }).join("") + "</nav>";
+  if (view.tab === "course") h += view.route === "home" || !findLesson(view.route) ? renderHome() : renderLesson(findLesson(view.route));
+  else if (view.tab === "review") h += renderReview();
+  else if (view.tab === "exam" && COURSE.exam) h += renderExam();
+  else { const t = (COURSE.tabs || []).find(function (t) { return t.id === view.tab; }); h += t ? t.render(ctx) : ""; }
+  h += "</div>";
+  root.innerHTML = h;
+  renderSave();
+  if (COURSE.afterRender) COURSE.afterRender(ctx);
+}
+function renderRail(cur) {
+  let h = '<aside class="rail" aria-label="Lessons"><button type="button" class="lk home-link" data-act="go" data-to="home" aria-current="' + (!cur) + '"><span class="st" style="border:0">⌂</span><span class="t">Course home</span></button>';
+  COURSE.units.forEach(function (u) {
+    const d = u.lessons.filter(function (l) { return S.done[l.id]; }).length;
+    h += '<div class="unit-label"><span>' + esc(u.title) + "</span><span>" + d + "/" + u.lessons.length + "</span></div>";
+    u.lessons.forEach(function (l) {
+      h += '<button type="button" class="lk' + (S.done[l.id] ? " done" : "") + '" data-act="go" data-to="' + l.id + '" aria-current="' + (cur && cur.id === l.id) + '"><span class="st">' + (S.done[l.id] ? "✓" : "") + '</span><span class="t">' + esc(l.title) + "<small>" + esc(l.sub || "") + "</small></span></button>";
+    });
+  });
+  return h + "</aside>";
+}
+function renderHome() {
+  const nl = nextLesson();
+  const doneN = LESSONS.filter(function (l) { return S.done[l.id]; }).length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  h += '<section class="card"><div class="hero"><div><span class="eyebrow">' + esc(COURSE.heroEyebrow || "Welcome aboard") + "</span><h2>" + esc(COURSE.heroTitle) + "</h2><p>" + COURSE.heroText + '</p><div class="row" style="margin-top:14px">' +
+    (nl ? '<button type="button" class="btn primary big" data-act="go" data-to="' + nl.id + '">' + (doneN ? "Continue: " : "Start: ") + esc(nl.title) + " →</button>" : '<span class="pill good">Course complete! 🎉</span>') +
+    '</div></div><div class="prose"><p><b>' + doneN + " of " + LESSONS.length + ' lessons done</b></p><div class="bar"><i style="width:' + Math.round(100 * doneN / LESSONS.length) + '%"></i></div>' +
+    '<p class="muted">Each lesson: a short story, a mini-game or playground, a quick quiz, and one small task to try at work. About 10–15 minutes.</p></div></div></section>';
+  h += '<section class="units">';
+  COURSE.units.forEach(function (u) {
+    const d = u.lessons.filter(function (l) { return S.done[l.id]; }).length;
+    const first = u.lessons.find(function (l) { return !S.done[l.id]; }) || u.lessons[0];
+    h += '<button type="button" class="card unit" data-act="go" data-to="' + first.id + '"><span class="eyebrow">' + esc(u.title) + "</span><h3>" + esc(u.name) + "</h3><p>" + esc(u.blurb) + '</p><div class="bar"><i style="width:' + Math.round(100 * d / u.lessons.length) + '%"></i></div><small class="muted">' + d + " of " + u.lessons.length + " lessons</small></button>";
+  });
+  h += "</section>";
+  h += '<section class="card"><h3>Badges</h3><div class="badges">' + COURSE.units.map(function (u) {
+    const on = u.lessons.every(function (l) { return S.done[l.id]; });
+    return '<span class="badge' + (on ? " on" : "") + '"><i>' + (on ? "★" : "·") + "</i>" + esc(u.badge) + "</span>";
+  }).join("") + "</div></section>";
+  if (COURSE.homeExtra) h += COURSE.homeExtra(ctx);
+  h += renderBackup();
+  return h + "</main></div>";
+}
+function renderLesson(l) {
+  const idx = LESSONS.indexOf(l);
+  const quizzes = quizBlocks(l), games = gameBlocks(l);
+  const maxXp = quizzes.length * 10 + games.length * 20 + l.blocks.filter(function (b) { return b.t === "task"; }).length * 5 + 30;
+  let h = '<div class="layout">' + renderRail(l) + '<main class="stage">';
+  h += '<section class="card lesson-head"><span class="eyebrow">' + esc(l.unit.title) + " · Lesson " + (idx + 1) + " of " + LESSONS.length + "</span><h2>" + esc(l.title) + "</h2>" + (l.goal ? '<p class="muted" style="margin:6px 0 0">' + l.goal + "</p>" : "") +
+    '<div class="meta"><span class="pill">~' + (l.minutes || 12) + ' min</span><span class="pill gold">up to ' + maxXp + " XP</span>" + (S.done[l.id] ? '<span class="pill good">Completed ✓</span>' : "") + "</div></section>";
+  l.blocks.forEach(function (b) { h += renderBlock(b); });
+  const unanswered = quizzes.filter(function (b) { return S.quiz[b.id] === undefined; }).length;
+  if (S.done[l.id]) {
+    h += '<section class="card finish"><h3>Lesson complete ✓</h3><p class="muted">Finished on ' + esc(S.done[l.id]) + ". Come back any time to replay the games.</p>" + (LESSONS[idx + 1] ? '<button type="button" class="btn primary big" data-act="go" data-to="' + LESSONS[idx + 1].id + '">Next: ' + esc(LESSONS[idx + 1].title) + " →</button>" : "") + "</section>";
+  } else {
+    h += '<section class="card finish"><h3>Finished the lesson?</h3><p class="muted">' + (unanswered ? "Answer the " + unanswered + " remaining quiz question" + (unanswered > 1 ? "s" : "") + " to finish." : "Great work. Claim your XP and move on.") + '</p><button type="button" class="btn primary big" data-act="finish" data-id="' + l.id + '"' + (unanswered ? " disabled" : "") + ">Finish lesson · +30 XP</button></section>";
+  }
+  if (COURSE.deep) h += COURSE.deep(l, ctx);
+  h += '<div class="lnav">' + (LESSONS[idx - 1] ? '<button type="button" class="btn" data-act="go" data-to="' + LESSONS[idx - 1].id + '">← ' + esc(LESSONS[idx - 1].title) + "</button>" : "<span></span>") +
+    (LESSONS[idx + 1] ? '<button type="button" class="btn" data-act="go" data-to="' + LESSONS[idx + 1].id + '">' + esc(LESSONS[idx + 1].title) + " →</button>" : "<span></span>") + "</div>";
+  return h + "</main></div>";
+}
+
+function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+function rerender() { keepScroll(render); }
+
+function celebrate(title, sub) {
+  const ov = document.createElement("div");
+  ov.className = "celebrate";
+  ov.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="big">+30 XP</div><h3>' + esc(title) + '</h3><p class="muted" style="margin:0">' + esc(sub) + '</p><button type="button" class="btn primary big" id="cel-ok">Keep going</button></div>';
+  document.body.appendChild(ov);
+  const colors = ["var(--accent)", "var(--gold)", "var(--good)", "var(--bad)"];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % 4];
+    c.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
+    c.style.animationDelay = (Math.random() * .5) + "s";
+    document.body.appendChild(c);
+    setTimeout(function () { c.remove(); }, 4200);
+  }
+  const close = function () { ov.remove(); };
+  ov.addEventListener("click", function (e) { if (e.target === ov || e.target.id === "cel-ok") close(); });
+  const okb = ov.querySelector("#cel-ok"); if (okb) okb.focus();
+}
+
+/* ---------- events ---------- */
+const ctx = { S: S, ui: ui, esc: esc, codeBlock: codeBlock, changed: changed, render: render, rerender: rerender, view: view, solve: solve, today: today };
+function solve(id) { if (!S.solved[id]) { S.solved[id] = true; changed(); } }
+function findBlock(id) {
+  for (let i = 0; i < LESSONS.length; i++) { const b = LESSONS[i].blocks.find(function (x) { return x.id === id; }); if (b) return b; }
+  return null;
+}
+function go(to) {
+  view.tab = "course"; view.route = to; persistView();
+  try { history.replaceState(null, "", to === "home" ? "#home" : "#lesson-" + to); } catch (e) {}
+  render(); window.scrollTo(0, 0);
+}
+root.addEventListener("click", function (ev) {
+  const t = ev.target.closest("[data-act]");
+  if (!t || t.disabled) return;
+  const act = t.dataset.act, id = t.dataset.id, b = id ? findBlock(id) : null;
+  const st = id ? ui[id] : null;
+  switch (act) {
+    case "copy": {
+      const txt = t.parentElement.querySelector("pre").innerText;
+      try { navigator.clipboard.writeText(txt).then(function () { t.textContent = "Copied"; setTimeout(function () { t.textContent = "Copy"; }, 1200); }, function () { t.textContent = "Select & copy"; }); } catch (e) { t.textContent = "Select & copy"; }
+      return;
+    }
+    case "tab": view.tab = t.dataset.tab; persistView(); try { history.replaceState(null, "", view.tab === "course" ? "#home" : "#tab-" + view.tab); } catch (e) {} render(); return;
+    case "go": go(t.dataset.to); return;
+    case "quiz": if (S.quiz[id] === undefined) { S.quiz[id] = Number(t.dataset.i); changed(); rerender(); } return;
+    case "sort-put": st.place[t.dataset.i] = Number(t.dataset.b); st.checked = false; rerender(); return;
+    case "sort-undo": delete st.place[t.dataset.i]; st.checked = false; rerender(); return;
+    case "sort-check": {
+      const ok = b.items.every(function (it, ii) { return st.place[ii] === it[1]; });
+      if (ok) solve(id); else st.checked = true;
+      rerender(); return;
+    }
+    case "sort-retry": b.items.forEach(function (it, ii) { if (st.place[ii] !== it[1]) delete st.place[ii]; }); st.checked = false; rerender(); return;
+    case "ord-up": case "ord-down": {
+      const p = Number(t.dataset.p), q = act === "ord-up" ? p - 1 : p + 1;
+      if (q < 0 || q >= st.seq.length) return;
+      const tmp = st.seq[p]; st.seq[p] = st.seq[q]; st.seq[q] = tmp; st.checked = false; rerender(); return;
+    }
+    case "ord-check": {
+      const ok = st.seq.every(function (v, i) { return v === i; });
+      if (ok) solve(id); else st.checked = true;
+      rerender(); return;
+    }
+    case "m-left": st.sel = Number(t.dataset.i); st.wrong = null; rerender(); return;
+    case "m-right": {
+      const ri = Number(t.dataset.i);
+      if (st.sel === null) { st.wrong = null; rerender(); return; }
+      if (ri === st.sel) { st.done[ri] = true; st.sel = null; st.wrong = null; if (Object.keys(st.done).length === b.pairs.length) solve(id); }
+      else st.wrong = ri;
+      rerender(); return;
+    }
+    case "scn": { const i = Number(t.dataset.i); st.tried[i] = true; st.last = i; if (b.choices[i][1]) solve(id); rerender(); return; }
+    case "term-next": st.n++; if (st.n >= b.steps.length) solve(id); rerender(); return;
+    case "term-all": st.n = b.steps.length; solve(id); rerender(); return;
+    case "term-reset": st.n = 1; rerender(); return;
+    case "finish": {
+      const l = findLesson(id);
+      if (!S.done[id]) { S.done[id] = today(); changed(); }
+      render();
+      celebrate("Lesson complete: " + l.title, pick(COURSE.cheers, id));
+      return;
+    }
+    default:
+      if (EXTRA_ACTS[act]) { EXTRA_ACTS[act](t, ev); return; }
+      if (COURSE.acts && COURSE.acts[act]) COURSE.acts[act](t, ctx, ev);
+  }
+});
+root.addEventListener("change", function (ev) {
+  const t = ev.target;
+  if (t.id === "backup-file") { readBackup(t); return; }
+  if (t.dataset && t.dataset.act === "task") {
+    if (t.checked) S.tasks[t.dataset.id] = true; else delete S.tasks[t.dataset.id];
+    changed(); rerender(); return;
+  }
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":change"]) COURSE.acts[t.dataset.act + ":change"](t, ctx, ev);
+});
+root.addEventListener("input", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":input"]) COURSE.acts[t.dataset.act + ":input"](t, ctx, ev);
+});
+root.addEventListener("keydown", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":key"]) COURSE.acts[t.dataset.act + ":key"](t, ctx, ev);
+});
+root.addEventListener("focusout", function (ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.act && COURSE.acts && COURSE.acts[t.dataset.act + ":blur"]) COURSE.acts[t.dataset.act + ":blur"](t, ctx, ev);
+});
+root.addEventListener("submit", function (ev) {
+  const f = ev.target;
+  if (COURSE.acts && COURSE.acts["submit:" + f.id]) { ev.preventDefault(); COURSE.acts["submit:" + f.id](f, ctx, ev); }
+});
+window.addEventListener("hashchange", function () { readHash(); persistView(); render(); });
+
+/* ================= Review (spaced repetition), Final exam, Backup ================= */
+const BOX_DAYS = [0, 1, 3, 7, 16, 35];
+function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function allQuizzes() { return LESSONS.reduce(function (a, l) { return a.concat(quizBlocks(l).map(function (q) { q.lesson = l; return q; })); }, []); }
+function dueCards() {
+  const t = today();
+  return allQuizzes().filter(function (q) {
+    if (S.quiz[q.id] === undefined) return false;
+    const r = S.review[q.id];
+    if (!r) return S.quiz[q.id] !== q.answer;
+    return r.due <= t;
+  });
+}
+function startReview(mode) {
+  let pool;
+  if (mode === "due") pool = dueCards();
+  else pool = allQuizzes().filter(function (q) { return S.quiz[q.id] !== undefined; });
+  pool = seedShuffle(pool, String(Date.now())).slice(0, 10);
+  ui.rv = { mode: mode, queue: pool.map(function (q) { return q.id; }), i: 0, pick: null, right: 0 };
+}
+function renderReview() {
+  const rv = ui.rv;
+  const answered = allQuizzes().filter(function (q) { return S.quiz[q.id] !== undefined; }).length;
+  const due = dueCards().length;
+  const learned = Object.keys(S.review).filter(function (k) { return S.review[k].box >= 3; }).length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  if (!rv || rv.i >= rv.queue.length) {
+    if (rv && rv.queue.length) h += '<section class="card finish"><h3>Review done: ' + rv.right + " of " + rv.queue.length + ' right</h3><p class="muted">Cards you missed come back tomorrow. Cards you knew come back later and later: 1, 3, 7, 16, then 35 days.</p></section>';
+    h += '<section class="card"><span class="eyebrow">Review · spaced repetition</span><h2>Make it stick</h2><p>Questions you got wrong come back until you know them. Each time you answer one right, it waits longer before it returns. This is the most reliable way to remember what you learn.</p>' +
+      '<div class="row"><span class="pill gold">' + due + " due today</span><span class=\"pill\">" + answered + ' answered</span><span class="pill good">' + learned + " well learned</span></div>" +
+      '<div class="row"><button type="button" class="btn primary big" data-act="rv-start" data-mode="due"' + (due ? "" : " disabled") + ">Review " + Math.min(10, due) + " due card" + (due === 1 ? "" : "s") + '</button><button type="button" class="btn big" data-act="rv-start" data-mode="mix"' + (answered ? "" : " disabled") + ">Practise 10 random questions</button></div>" +
+      (answered ? "" : '<p class="muted">Answer some lesson quizzes first; they become your review cards.</p>') + "</section>";
+    return h + "</main></div>";
+  }
+  const q = findBlock(rv.queue[rv.i]);
+  const picked = rv.pick !== null;
+  h += '<section class="card game"><div class="gh"><span class="kind">Card ' + (rv.i + 1) + " of " + rv.queue.length + '</span><span class="pill">' + esc(q.lesson.title) + "</span></div><h3>" + q.q + '</h3><div class="opts">';
+  q.options.forEach(function (o, i) {
+    let cls = "opt";
+    if (picked) { if (i === q.answer) cls += " right"; else if (i === rv.pick) cls += " wrong"; }
+    h += '<button type="button" class="' + cls + '" data-act="rv-pick" data-i="' + i + '"' + (picked ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+  });
+  h += "</div>";
+  if (picked) h += '<div class="fb ' + (rv.pick === q.answer ? "good" : "bad") + '"><p><b>' + (rv.pick === q.answer ? "Correct." : "Not this time.") + "</b> " + q.explain + '</p></div><div class="row"><button type="button" class="btn primary" data-act="rv-next">' + (rv.i + 1 < rv.queue.length ? "Next card →" : "Finish review") + "</button></div>";
+  return h + "</section></main></div>";
+}
+function examQuestions() { return COURSE.exam.questions; }
+function renderExam() {
+  const E = COURSE.exam, ex = ui.ex = ui.ex || { answers: {}, submitted: false };
+  const pass = E.pass || 80, n = examQuestions().length;
+  let h = '<div class="layout">' + renderRail(null) + '<main class="stage">';
+  if (!ex.started) {
+    const best = S.exam.best;
+    h += '<section class="card"><span class="eyebrow">Final exam</span><h2>' + esc(E.title) + "</h2><p>" + n + " questions across the whole course. Pass mark: " + pass + "%. Take it as many times as you like; your best score counts. Passing earns +50 XP and your certificate.</p>" +
+      (best !== undefined ? '<p><span class="pill ' + (best >= pass ? "good" : "gold") + '">Best score: ' + best + "%" + (best >= pass ? " · Passed" : "") + "</span></p>" : "") +
+      '<div class="row"><button type="button" class="btn primary big" data-act="ex-start">' + (best !== undefined ? "Retake the exam" : "Start the exam") + "</button>" + (best >= pass ? '<button type="button" class="btn big" data-act="ex-cert">View certificate</button>' : "") + "</div></section>";
+    if (ex.cert) h += renderCert();
+    return h + "</main></div>";
+  }
+  const done = Object.keys(ex.answers).length;
+  examQuestions().forEach(function (q, qi) {
+    const a = ex.answers[qi];
+    h += '<section class="card game"><div class="gh"><span class="kind">Question ' + (qi + 1) + " of " + n + "</span>" + (q.topic ? '<span class="pill">' + esc(q.topic) + "</span>" : "") + "</div><h3>" + q.q + '</h3><div class="opts">';
+    q.options.forEach(function (o, i) {
+      let cls = "opt";
+      if (ex.submitted) { if (i === q.answer) cls += " right"; else if (i === a) cls += " wrong"; }
+      else if (a === i) cls += " right";
+      h += '<button type="button" class="' + cls + '" data-act="ex-pick" data-q="' + qi + '" data-i="' + i + '"' + (ex.submitted ? " disabled" : "") + '><span class="k">' + "ABCDEF"[i] + "</span><span>" + o + "</span></button>";
+    });
+    h += "</div>" + (ex.submitted ? '<div class="fb ' + (a === q.answer ? "good" : "bad") + '"><p>' + q.explain + "</p></div>" : "") + "</section>";
+  });
+  if (!ex.submitted) h += '<section class="card finish"><p class="muted">' + done + " of " + n + ' answered</p><button type="button" class="btn primary big" data-act="ex-submit"' + (done < n ? " disabled" : "") + ">Submit my answers</button></section>";
+  else {
+    const score = ex.score;
+    h += '<section class="card finish"><h3>Your score: ' + score + "%</h3><p class=\"muted\">" + (score >= pass ? "You passed! Every question you missed is above with its explanation." : "Not yet: you need " + pass + "%. Read the explanations above, review the lessons for the topics you missed, and try again.") + '</p><div class="row"><button type="button" class="btn" data-act="ex-reset">Back to exam page</button>' + (score >= pass ? '<button type="button" class="btn primary" data-act="ex-cert">View certificate</button>' : "") + "</div></section>";
+  }
+  return h + "</main></div>";
+}
+function renderCert() {
+  const name = S.certName || "";
+  return '<section class="card cert" style="text-align:center;border:3px double var(--gold);padding:34px 24px;gap:10px"><span class="eyebrow" style="color:var(--gold)">Certificate of completion</span><h2 style="font-size:30px">' + esc(COURSE.title) + '</h2><p class="muted" style="margin:0 auto">This certifies that</p>' +
+    '<input type="text" id="cert-name" data-act="certname" value="' + esc(name) + '" placeholder="Type your name" aria-label="Your name" style="text-align:center;font:600 24px var(--font-display);border:0;border-bottom:1px solid var(--line);background:transparent;max-width:420px;margin:0 auto;width:100%">' +
+    '<p style="margin:0 auto;max-width:60ch">passed the final exam with a best score of <b>' + S.exam.best + "%</b> on " + esc(S.exam.date || today()) + ", and has completed <b>" + LESSONS.filter(function (l) { return S.done[l.id]; }).length + " of " + LESSONS.length + '</b> lessons.</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-act="print">Print or save as PDF</button></div></section>';
+}
+function renderBackup() {
+  return '<section class="card"><h3>Back up your progress</h3><p class="muted" style="margin:0">Progress is stored in this browser. Download a backup file now and then (keep it in your upskill folder), and restore it if you switch browsers or clear your data.</p><div class="row"><button type="button" class="btn" data-act="bk-export">Download backup</button><label class="btn" for="backup-file" style="cursor:pointer">Restore from file…</label><input type="file" id="backup-file" accept=".json,application/json" style="display:none"></div>' +
+    (ui.bk ? ui.bk : "") + "</section>";
+}
+function readBackup(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = function () {
+    try {
+      const data = JSON.parse(String(r.result));
+      if (data.course !== COURSE.key || !data.state) throw new Error("This backup is for a different course.");
+      ui.pendingRestore = data.state;
+      const n = Object.keys(data.state.done || {}).length;
+      ui.bk = '<div class="fb info"><p>Backup from ' + esc(String(data.exportedAt || "").slice(0, 10)) + " with <b>" + n + ' lessons done</b>. Replace your current progress with it?</p><div class="row"><button type="button" class="btn primary" data-act="bk-restore">Replace my progress</button><button type="button" class="btn" data-act="bk-cancel">Cancel</button></div></div>';
+    } catch (e) { ui.bk = '<div class="fb bad"><p>' + esc(e.message || "That file isn’t a valid backup.") + "</p></div>"; }
+    rerender();
+  };
+  r.readAsText(f);
+}
+const EXTRA_ACTS = {
+  "gspot": function (t) { const st = ui[t.dataset.id]; st.picked[t.dataset.i] = !st.picked[t.dataset.i]; st.checked = false; rerender(); },
+  "gspot-check": function (t) {
+    const b = findBlock(t.dataset.id), st = ui[t.dataset.id];
+    if (b.lines.every(function (l, i) { return !!st.picked[i] === l[1]; })) solve(t.dataset.id); else st.checked = true;
+    rerender();
+  },
+  "rv-start": function (t) { startReview(t.dataset.mode); rerender(); },
+  "rv-pick": function (t) {
+    const rv = ui.rv; if (rv.pick !== null) return;
+    rv.pick = Number(t.dataset.i);
+    const q = findBlock(rv.queue[rv.i]), ok = rv.pick === q.answer;
+    const r = S.review[q.id] || { box: 0, hits: 0 };
+    if (ok) { rv.right++; r.hits = (r.hits || 0) + 1; r.box = Math.min(5, (r.box || 0) + 1); r.due = addDays(BOX_DAYS[r.box]); }
+    else { r.box = 0; r.due = addDays(1); }
+    S.review[q.id] = r;
+    changed(); rerender();
+  },
+  "rv-next": function () { ui.rv.i++; ui.rv.pick = null; render(); window.scrollTo(0, 0); },
+  "ex-start": function () { ui.ex = { answers: {}, submitted: false, started: true }; render(); window.scrollTo(0, 0); },
+  "ex-pick": function (t) { ui.ex.answers[t.dataset.q] = Number(t.dataset.i); rerender(); },
+  "ex-submit": function () {
+    const qs = examQuestions(), ex = ui.ex;
+    const right = qs.filter(function (q, i) { return ex.answers[i] === q.answer; }).length;
+    ex.score = Math.round(100 * right / qs.length); ex.submitted = true;
+    if (S.exam.best === undefined || ex.score > S.exam.best) { S.exam.best = ex.score; S.exam.date = today(); }
+    S.exam.last = ex.score; changed();
+    render(); window.scrollTo(0, document.body.scrollHeight);
+    if (ex.score >= (COURSE.exam.pass || 80)) celebrateExam(ex.score);
+  },
+  "ex-reset": function () { ui.ex = { answers: {}, submitted: false }; render(); window.scrollTo(0, 0); },
+  "ex-cert": function () { ui.ex = { answers: {}, submitted: false, cert: true }; render(); setTimeout(function () { const c = document.getElementById("cert-name"); if (c) c.scrollIntoView({ block: "center" }); }, 30); },
+  "print": function () { try { window.print(); } catch (e) {} },
+  "bk-export": function () {
+    const data = JSON.stringify({ course: COURSE.key, title: COURSE.title, exportedAt: new Date().toISOString(), state: S }, null, 2);
+    try {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+      a.download = COURSE.key + "-progress-" + today() + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      ui.bk = '<div class="fb good"><p>Backup downloaded. Move it into your upskill folder to keep it safe.</p></div>';
+    } catch (e) { ui.bk = '<div class="fb bad"><p>Your browser blocked the download.</p></div>'; }
+    rerender();
+  },
+  "bk-restore": function () {
+    const st = ui.pendingRestore; if (!st) return;
+    Object.keys(S).forEach(function (k) { delete S[k]; });
+    Object.assign(S, DEFAULTS, COURSE.stateDefaults || {}, st);
+    ["quiz", "solved", "done", "tasks", "review", "exam"].forEach(function (k) { if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
+    ui.pendingRestore = null; ui.bk = '<div class="fb good"><p>Progress restored.</p></div>';
+    changed(); render();
+  },
+  "bk-cancel": function () { ui.pendingRestore = null; ui.bk = ""; rerender(); }
+};
+COURSE.acts = COURSE.acts || {};
+COURSE.acts["certname:input"] = function (t) { S.certName = t.value; };
+COURSE.acts["certname:blur"] = function () { changed(); };
+function celebrateExam(score) {
+  const ov = document.createElement("div");
+  ov.className = "celebrate";
+  ov.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="Exam passed"><div class="big">' + score + '%</div><h3>You passed the final exam!</h3><p class="muted" style="margin:0">+50 XP and a certificate with your name on it.</p><button type="button" class="btn primary big" id="cel-ok">See my certificate</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click", function (e) { if (e.target === ov || e.target.id === "cel-ok") { ov.remove(); if (e.target.id === "cel-ok") EXTRA_ACTS["ex-cert"](); } });
+}
+
+/* ---------- boot ---------- */
+render();
+if (typeof view.scrollY === "number") { const y = view.scrollY; view.scrollY = undefined; persistView(); setTimeout(function () { window.scrollTo(0, y); }, 60); }
+if (window.claude && typeof window.claude.use === "function") {
+  window.claude.use("artifact").then(function (api) {
+    if (!api) return;
+    artifactApi = api; saveMode = "page"; renderSave();
+  }).catch(function () {});
+}
+
+
+})();
+</script>
+</body>
+</html>

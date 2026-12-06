@@ -1,0 +1,15 @@
+{
+  "name": "fleet-db-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local practice lab for the DB Mastery course: run SQL and MongoDB queries against your own databases with real EXPLAIN plans.",
+  "scripts": {
+    "seed:pg": "node seed-pg.js",
+    "seed:mongo": "node seed-mongo.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "mongodb": "7.9.0",
+    "pg": "8.23.1"
+  }
+}

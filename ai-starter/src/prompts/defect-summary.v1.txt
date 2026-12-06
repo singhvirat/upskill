@@ -1,0 +1,4 @@
+Summarise these defects for {{vessel}}:
+<defects>
+{{defects}}
+</defects>

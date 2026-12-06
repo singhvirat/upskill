@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet AI starter</title>
+<style>
+/* Plain, self-contained UI for the starter project: company switcher, vessel list, AI summary with sources, feedback, trace. */
+:root { --bg: #f4f6f9; --surface: #fff; --ink: #15212e; --muted: #5b6b7b; --line: #dce3ea; --accent: #0f766e; --soft: #d9f2ee; --warn: #9a6400; --warn-soft: #f8ecd6; --bad: #b42318; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c131a; --surface: #131d27; --ink: #e3eaf0; --muted: #93a3b2; --line: #24323f; --accent: #4fc2b1; --soft: #11302c; --warn: #e0a948; --warn-soft: #2c2312; --bad: #f08a7e; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+h1 { font-size: 22px; margin: 0; } h2 { font-size: 16px; margin: 0 0 8px; }
+.muted { color: var(--muted); font-size: 13px; }
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+select, button, textarea { font: inherit; }
+select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+.vessel { display: block; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; margin-bottom: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.vessel[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); }
+.vessel small { display: block; color: var(--muted); }
+.pill { font-size: 12px; padding: 1px 7px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.ai-label { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.summary { white-space: pre-wrap; background: var(--bg); border-radius: 10px; padding: 12px; margin: 8px 0; min-height: 60px; }
+.summary a { color: var(--accent); font-weight: 600; }
+.defect { border-left: 3px solid var(--accent); padding: 8px 10px; margin-top: 8px; background: var(--bg); border-radius: 6px; font-size: 14px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.trace { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); margin-top: 10px; }
+.error { color: var(--bad); }
+.tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
+.tab { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 5px 11px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+textarea, .q { width: 100%; font: inherit; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.step { font-family: ui-monospace, monospace; font-size: 12.5px; padding: 4px 8px; border-left: 3px solid var(--line); margin: 3px 0; }
+.step.bad { border-color: var(--bad); }
+.req .row { flex-wrap: nowrap; }
+.req { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; margin-top: 6px; font-size: 14px; }
+@media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Fleet AI starter</h1><div class="muted" id="meta">AI starter project</div></div>
+    <label class="row">Signed in as (fake login): <select id="company" aria-label="Company"></select></label>
+  </header>
+  <div class="layout">
+    <section class="card" aria-labelledby="v-h"><h2 id="v-h">Vessels</h2><div id="vessels" class="muted">Loading…</div></section>
+    <section class="card" aria-labelledby="s-h">
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" class="tab" role="tab" data-tab="summary" aria-selected="true">1 · Defect summary</button>
+        <button type="button" class="tab" role="tab" data-tab="ask" aria-selected="false">2 · Ask the procedures</button>
+        <button type="button" class="tab" role="tab" data-tab="agent" aria-selected="false">3 · Assistant</button>
+      </div>
+      <h2 id="s-h" class="sr-only" style="position:absolute;left:-9999px">Feature</h2>
+      <div id="panel" class="muted">Pick a vessel, then summarise its open defects.</div>
+    </section>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  let company = "", vessel = null, last = null, tab = "summary", askRes = null, agentRes = null;
+  const api = async (method, url, body) => {
+    const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "x-company-id": company }, body: body ? JSON.stringify(body) : undefined });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "HTTP " + r.status);
+    return data;
+  };
+
+  async function init() {
+    const meta = await api("GET", "/api/meta");
+    $("meta").textContent = "Model: " + meta.model + " · code: " + meta.impl + "/ · prompt " + meta.promptVersion;
+    const cs = await api("GET", "/api/companies");
+    $("company").innerHTML = cs.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>").join("");
+    company = cs[0] ? cs[0].id : "";
+    loadVessels();
+  }
+  async function loadVessels() {
+    vessel = null; last = null; askRes = null; agentRes = null;
+    if (tab === "ask") renderAsk(); else $("panel").innerHTML = '<span class="muted">Pick a vessel first.</span>';
+    const vs = await api("GET", "/api/vessels");
+    $("vessels").innerHTML = vs.map((v) => '<button type="button" class="vessel" data-id="' + esc(v.id) + '" aria-pressed="false"><b>' + esc(v.name) + "</b><small>" + esc(v.type) + " · " + v.open_defects + " open" + (Number(v.critical) ? ' · <span class="pill">' + v.critical + " critical</span>" : "") + "</small></button>").join("");
+  }
+  function render(extra) { if (tab === "ask") return renderAsk(extra); if (tab === "agent") return renderAgent(extra); return renderPanel(extra); }
+  function renderAsk(extra) {
+    let h = '<p class="muted" style="margin-top:0">Questions about your company\'s (fictional) procedures, answered from the documents with sources.</p>' +
+      '<form id="askform" class="row"><input class="q" id="question" style="flex:1" value="How often must the emergency generator be tested?" aria-label="Question"><button class="btn primary">Ask</button></form>';
+    if (askRes) {
+      const text = esc(askRes.answer).replace(/\[([A-Z]{2,4}-[A-Z0-9-]+(?:#\d+)?)\]/g, '[<b>$1</b>]');
+      h += '<div class="ai-label" style="margin-top:12px">AI-generated · check the sources</div><div class="summary">' + text + "</div>" +
+        '<details><summary class="muted">Sources sent to the model (' + askRes.sources.length + ")</summary>" + askRes.sources.map((x) => '<div class="defect"><b>' + esc(x.id) + "</b> · " + esc(x.companyId) + "<br>" + esc(x.text) + "</div>").join("") + "</details>";
+    }
+    $("panel").innerHTML = h + (extra || "");
+  }
+  async function renderAgent(extra) {
+    if (!vessel) { $("panel").innerHTML = '<span class="muted">Pick a vessel first.</span>'; return; }
+    let h = '<form id="agentform" class="row"><input class="q" id="aq" style="flex:1" value="What needs attention on this vessel this week?" aria-label="Question for the assistant"><button class="btn primary">Ask the assistant</button></form>';
+    if (agentRes) {
+      h += '<div style="margin-top:10px"><b>What it did</b>' + agentRes.steps.map((x) => '<div class="step' + (x.output && x.output.error ? " bad" : "") + '">' + esc(x.tool) + "(" + esc(JSON.stringify(x.input)) + ") → " + esc(Array.isArray(x.output) ? x.output.length + " rows" : JSON.stringify(x.output)) + "</div>").join("") +
+        (agentRes.runId ? '<div class="trace">run ' + esc(agentRes.runId) + " · logged to agent_audit</div>" : '<div class="trace">not audited yet (part 3, step 4)</div>') + "</div>" +
+        '<div class="ai-label" style="margin-top:10px">AI-generated</div><div class="summary">' + esc(agentRes.answer) + "</div>";
+    }
+    try {
+      const reqs = await api("GET", "/api/requisitions");
+      h += '<h2 style="margin-top:14px">Requisitions</h2>' + (reqs.length ? reqs.map((r) => '<div class="req"><span>#' + r.id + " · " + esc(r.vessel) + " · " + esc(r.items) + ' · <b>' + esc(r.status) + "</b></span>" +
+        (r.status === "pending_approval" ? '<span class="row"><button type="button" class="btn" data-req="' + r.id + '" data-do="approve">Approve</button><button type="button" class="btn" data-req="' + r.id + '" data-do="reject">Reject</button></span>' : "") + "</div>").join("") : '<p class="muted">None yet.</p>');
+    } catch (e) { h += '<p class="error">' + esc(e.message) + "</p>"; }
+    $("panel").innerHTML = h + (extra || "");
+  }
+  function renderPanel(extra) {
+    if (!vessel) return;
+    let h = '<div class="row"><b>' + esc(vessel.name) + '</b><button type="button" class="btn primary" id="go">Summarise open defects</button></div>';
+    if (last) {
+      // Turn [D-123] citations into links that show the source defect
+      const text = esc(last.text).replace(/\[(D-\d+)\]/g, '[<a href="#" data-defect="$1">$1</a>]');
+      h += '<div class="ai-label" style="margin-top:12px">AI-generated · check the sources</div><div class="summary">' + text + "</div>" +
+        '<div id="defect"></div>' +
+        '<div class="row" style="margin-top:8px"><span class="muted">Was this useful?</span><button type="button" class="btn" data-rate="up" aria-label="Useful">👍</button><button type="button" class="btn" data-rate="down" aria-label="Not useful">👎</button><span id="fb" class="muted"></span></div>' +
+        '<div class="trace">' + (last.trace ? "trace #" + last.trace.id + " · prompt " + esc(last.trace.promptVersion) + " · " + esc(last.trace.model || "no model call") + " · " + last.trace.inputTokens + " in / " + last.trace.outputTokens + " out tokens · " + last.trace.latencyMs + " ms · $" + last.trace.costUsd + " · validation: " + esc(last.trace.validation) : "no trace logged yet (step 6) · " + last.defectsSent + " defects sent") + "</div>";
+    }
+    $("panel").innerHTML = h + (extra || "");
+  }
+
+  $("company").addEventListener("change", (e) => { company = e.target.value; loadVessels(); });
+  $("vessels").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-id]"); if (!b) return;
+    document.querySelectorAll(".vessel").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    vessel = { id: b.dataset.id, name: b.querySelector("b").textContent }; last = null; agentRes = null; render();
+  });
+  $("tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tab]"); if (!b) return;
+    tab = b.dataset.tab; document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", x === b));
+    if (tab === "summary" && !vessel) $("panel").innerHTML = '<span class="muted">Pick a vessel, then summarise its open defects.</span>'; else render();
+  });
+  $("panel").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button"); btn.disabled = true; btn.textContent = "Working…";
+    try {
+      if (e.target.id === "askform") { askRes = await api("POST", "/api/ask", { question: $("question").value }); renderAsk(); }
+      if (e.target.id === "agentform") { agentRes = await api("POST", "/api/agent", { vesselId: vessel.id, question: $("aq").value }); renderAgent(); }
+    } catch (err) { render('<p class="error">' + esc(err.message) + "</p>"); }
+  });
+  $("panel").addEventListener("click", async (e) => {
+    const rq = e.target.closest("[data-req]");
+    if (rq) { try { await api("POST", "/api/requisitions/" + rq.dataset.req + "/" + rq.dataset.do); } catch (err) { alert(err.message); } return renderAgent(); }
+    if (e.target.id === "go") {
+      e.target.disabled = true; e.target.textContent = "Summarising…";
+      try { last = await api("POST", "/api/vessels/" + encodeURIComponent(vessel.id) + "/summary"); renderPanel(); }
+      catch (err) { renderPanel('<p class="error">' + esc(err.message) + "</p>"); }
+      return;
+    }
+    const d = e.target.closest("[data-defect]");
+    if (d) {
+      e.preventDefault();
+      try { const x = await api("GET", "/api/defects/" + d.dataset.defect); $("defect").innerHTML = '<div class="defect"><b>' + esc(x.id) + " · " + esc(x.system) + " · " + esc(x.priority) + " · " + esc(x.status) + "</b><br>" + esc(x.title) + "<br>" + esc(x.description) + '<br><span class="muted">Reported ' + esc(String(x.reported_on).slice(0, 10)) + "</span></div>"; }
+      catch (err) { $("defect").innerHTML = '<div class="defect error">' + esc(d.dataset.defect) + ": " + esc(err.message) + " (the model may have invented this id: step 4)</div>"; }
+      return;
+    }
+    const r = e.target.closest("[data-rate]");
+    if (r) {
+      if (!last || !last.trace) { $("fb").textContent = "Needs a trace first (step 6)."; return; }
+      const comment = r.dataset.rate === "down" ? (prompt("What was wrong? (optional)") || "") : "";
+      try { await api("POST", "/api/feedback", { traceId: last.trace.id, rating: r.dataset.rate, comment }); $("fb").textContent = "Thanks, saved."; }
+      catch (err) { $("fb").textContent = err.message; }
+    }
+  });
+  init().catch((e) => { $("vessels").innerHTML = '<span class="error">' + esc(e.message) + " · is the database set up? (npm run setup)</span>"; });
+})();
+</script>
+</body>
+</html>

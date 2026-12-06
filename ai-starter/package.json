@@ -1,0 +1,25 @@
+{
+  "name": "ai-starter-defect-summary",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Starter project: build an AI defect summary for a ship management app, step by step, with evals.",
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "start": "node src/server.js",
+    "index": "node scripts/index-procedures.js",
+    "eval": "node evals/run.js",
+    "eval:solution": "node evals/run.js --impl=solutions",
+    "eval:rag": "node evals/run-rag.js",
+    "eval:rag:solution": "node evals/run-rag.js --impl=solutions",
+    "eval:agent": "node evals/run-agent.js",
+    "eval:agent:solution": "node evals/run-agent.js --impl=solutions",
+    "eval:all": "node evals/run.js; node evals/run-rag.js; node evals/run-agent.js; node scripts/certificate.js",
+    "certificate": "node scripts/certificate.js",
+    "feedback": "node scripts/feedback.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  }
+}
