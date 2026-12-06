@@ -6,7 +6,7 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const out = path.join(root, "team-site");
-const COURSES = ["claude-code-academy", "db-mastery", "secure-dev", "system-design", "git-azure-devops", "angular-depth", "node-backend", "mobile-advanced", "tech-lead", "ai-product", "maritime-primer", "fundamentals", "cloud-azure"];
+const COURSES = ["claude-code-academy", "db-mastery", "secure-dev", "system-design", "git-azure-devops", "angular-depth", "node-backend", "mobile-advanced", "tech-lead", "ai-product", /* "maritime-primer", */ "fundamentals", "cloud-azure"];
 
 require(path.join(root, "src", "build.js"));        // make sure the course pages are fresh
 

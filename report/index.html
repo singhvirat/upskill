@@ -76,7 +76,7 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   "use strict";
   const COURSES = [
     ["cc-course", "Claude Code Academy", 21], ["db-course", "DB Mastery", 19], ["sec-course", "Secure Dev Academy", 18], ["sd-course", "System Design Studio", 19],
-    ["git-course", "Git + Azure DevOps", 16], ["ai-course", "AI Product Engineering", 24], ["mar-course", "Maritime Domain Primer", 11], ["fund-course", "Programming Fundamentals", 14], ["cloud-course", "Cloud & DevOps on Azure", 14], ["ng-course", "Angular in Depth", 16], ["node-course", "Node.js Backend", 16], ["mob-course", "Android + iOS Advanced", 16], ["lead-course", "Tech Lead Track", 14]
+    ["git-course", "Git + Azure DevOps", 16], ["ai-course", "AI Product Engineering", 24], /* ["mar-course", "Maritime Domain Primer", 11], */ ["fund-course", "Programming Fundamentals", 14], ["cloud-course", "Cloud & DevOps on Azure", 14], ["ng-course", "Angular in Depth", 16], ["node-course", "Node.js Backend", 16], ["mob-course", "Android + iOS Advanced", 16], ["lead-course", "Tech Lead Track", 14]
   ];
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (e) { return d; } };
   const setS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
