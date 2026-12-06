@@ -1,18 +1,23 @@
 # Upskill courses
 
-Thirteen interactive, self-paced courses plus a hands-on database lab, all in one local app: a four-course learning path, four core-stack courses for the tools you use every day, a Tech Lead Track, AI Product Engineering, a Maritime Domain Primer, Programming Fundamentals and Cloud & DevOps on Azure.
+> **Live site (no cloning or setup needed):** **https://singhvirat.github.io/upskill/**  
+> Open it directly in your browser to take all interactive courses, run SQL/MongoDB playgrounds, earn XP, use spaced-repetition reviews, and export your progress report. Everything saves locally in your browser.  
+> *(Cloning this repo is only needed if you want to run the 1M-row **Fleet DB Lab** against local PostgreSQL/MongoDB or work through the **AI Starter** project.)*
+
+Interactive, self-paced engineering courses plus a hands-on database lab and AI starter project: a four-course learning path, four core-stack courses for the tools you use every day, a Tech Lead Track, AI Product Engineering, Programming Fundamentals, and Cloud & DevOps on Azure.
 
 ## Where to start
 
-1. Run the app (below) and open the home page. **Today** shows your next lesson.
+1. Open **[https://singhvirat.github.io/upskill/](https://singhvirat.github.io/upskill/)** (or run the local app below). **Today** shows your next lesson, or use **Find any topic or lesson** to search across all courses.
 2. Follow **the path** for the foundations: Claude Code Academy → DB Mastery → Secure Dev Academy → System Design Studio.
-3. Alongside it, pick from **Beyond the path** as your work needs it. Suggested next: AI Product Engineering (with the `ai-starter` project as your 90-day project), Programming Fundamentals and the Maritime Domain Primer. Use the stack courses (Git, Angular, Node, Mobile) and Cloud & DevOps when a task calls for them.
+3. Alongside it, pick from **Beyond the path** as your work needs it. Suggested next: AI Product Engineering (with the `ai-starter` project as your 90-day project) and Programming Fundamentals. Use the stack courses (Git, Angular, Node, Mobile) and Cloud & DevOps when a task calls for them.
 4. Aim for about 30% learning and 70% visible work: build, measure, and log your wins in the progress report.
 
-## Run everything as one app (recommended)
+## Run locally (optional — needed for Fleet DB Lab & AI Starter)
 
 ```bash
-cd ~/workspacenodejs/upskill
+git clone https://github.com/singhvirat/upskill.git
+cd upskill
 npm install      # first time only
 npm start        # opens http://localhost:4321
 ```
