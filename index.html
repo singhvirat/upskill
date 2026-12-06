@@ -76,8 +76,21 @@ code { font-family: var(--mono); font-size: .88em; background: var(--soft); padd
 .cc { border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 7px; background: var(--surface); }
 .cc .kind { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--c); }
 .cc h3 { font-size: 15.5px; }
+.cc .cwhy { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .cc .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
 .empty { color: var(--muted); font-size: 14px; padding: 10px 2px; }
+
+/* Topic search */
+.searchrow { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.sinput { flex: 1; min-width: 0; font: inherit; font-size: 14.5px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.sinput:focus { border-color: var(--accent); outline: none; }
+.stags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+.sresults { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.srow { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-decoration: none; padding: 8px 10px; border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 9px; background: var(--bg); }
+.srow:hover { border-color: var(--c); background: var(--surface); }
+.srow b { font-size: 14px; display: block; }
+.srow small { font-size: 12.5px; color: var(--muted); display: block; }
+.scourse { font-size: 11.5px; font-weight: 600; color: var(--c); white-space: nowrap; }
 
 /* Sidebar */
 .streak { display: flex; align-items: baseline; gap: 8px; }
@@ -131,9 +144,19 @@ dialog::backdrop { background: rgba(10, 20, 30, .45); }
     <button type="button" class="btn" id="openset">Settings &amp; habits</button>
   </header>
   <div class="fileonly" id="fileonly"><b>Tip:</b> you opened this page as a file. The courses work, but the DB Lab needs the app: run <code>npm start</code> in the upskill folder (or double-click <code>start.command</code>), then use http://localhost:4321.</div>
+  <div class="fileonly" id="staticlab" style="background:var(--soft)"><b>Hosted edition:</b> all courses, quizzes, and in-browser SQL/Mongo playgrounds work right here (progress stays in your browser). To run the 1M-row <b>Fleet DB Lab</b> or <b>AI Starter</b>, clone <a href="https://github.com/singhvirat/upskill" target="_blank" rel="noopener">singhvirat/upskill</a> and run <code>npm install &amp;&amp; npm start</code> locally.</div>
   <div class="layout">
     <main class="main">
       <div id="today"></div>
+      <section class="card" id="searchcard" aria-labelledby="search-h">
+        <div class="ghead"><h2 id="search-h">Find any topic or lesson</h2><span class="muted" style="font-size:13px" id="searchCount"></span></div>
+        <div class="searchrow">
+          <input type="search" class="sinput" id="searchInput" placeholder="Search any topic across all courses (e.g. pgvector, JWT, RxJS, deadlock, Docker, RAG)…" aria-label="Search any topic or lesson">
+          <button type="button" class="btn small" id="searchClear" style="display:none">Clear</button>
+        </div>
+        <div class="stags" id="topicTags" aria-label="Popular topics"></div>
+        <div class="sresults" id="searchResults"></div>
+      </section>
       <section class="card" id="pathcard" aria-labelledby="path-h">
         <div class="ghead"><h2 id="path-h">The path</h2><span class="muted" style="font-size:13px">Four courses, in the order that pays off fastest</span></div>
         <div class="steps" id="steps"></div>
@@ -161,6 +184,13 @@ dialog::backdrop { background: rgba(10, 20, 30, .45); }
     <div><b style="font-size:14px">Daily reminder</b>
       <div class="formrow" style="margin-top:6px">Weekdays at <input type="time" id="remtime" value="08:30" aria-label="Reminder time"> for <select id="remlen" aria-label="Session length"><option value="30">30 min</option><option value="45" selected>45 min</option><option value="60">60 min</option></select></div>
       <div class="formrow" style="margin-top:8px"><button type="button" class="btn" id="remdl">Add to my calendar (.ics)</button><span class="muted" style="font-size:13px">Outlook, Google or Apple Calendar</span></div></div>
+    <div><b style="font-size:14px">Backup &amp; restore all courses</b>
+      <p class="muted" style="margin:4px 0 8px;font-size:13px">Export every course, streak, and report note into one file before switching devices or clearing browser storage.</p>
+      <div class="formrow">
+        <button type="button" class="btn" id="backupAll">Download full backup (.json)</button>
+        <label class="btn" style="cursor:pointer">Restore from file<input type="file" id="restoreAll" accept="application/json,.json" hidden></label>
+      </div>
+      <p class="muted" id="backupMsg" style="margin:6px 0 0;font-size:13px"></p></div>
     <div><b style="font-size:14px">Habits that make it stick</b>
       <ul>
         <li><b>45–60 minutes a day</b> beats a long weekend session. Do your review cards daily, even for 5 minutes.</li>
@@ -171,30 +201,31 @@ dialog::backdrop { background: rgba(10, 20, 30, .45); }
   </div>
 </dialog>
 
+<script src="search-index.js"></script>
 <script>
 (function () {
   "use strict";
   const PATH = [
-    { key: "cc-course", n: 21, dir: "claude-code-academy", first: "cc1", title: "Claude Code Academy", short: "Claude Code", color: "#b4532a", time: "about 3–4 weeks",
+    { key: "cc-course", n: 21, dir: "claude-code-academy", first: "cc1", title: "Claude Code Academy", short: "Claude Code", color: "#b4532a", time: "about 3–4 weeks", roles: ["ai", "lead"],
       why: "First, because it makes everything else faster: you'll use Claude to explain, practise and review while you learn the rest." },
-    { key: "db-course", n: 19, dir: "db-mastery", first: "db1", title: "DB Mastery", short: "Databases", color: "#1f62a3", time: "about 4–6 weeks", lab: true,
+    { key: "db-course", n: 19, dir: "db-mastery", first: "db1", title: "DB Mastery", short: "Databases", color: "#1f62a3", time: "about 4–6 weeks", lab: true, roles: ["backend", "ai"],
       why: "Databases sit under every feature you build. Use the Fleet DB Lab to see real speed-ups on 1M rows." },
-    { key: "sec-course", n: 18, dir: "secure-dev", first: "sec1", title: "Secure Dev Academy", short: "Security", color: "#7a3d9e", time: "about 3–4 weeks",
+    { key: "sec-course", n: 18, dir: "secure-dev", first: "sec1", title: "Secure Dev Academy", short: "Security", color: "#7a3d9e", time: "about 3–4 weeks", roles: ["backend", "frontend", "mobile"],
       why: "Now that you can build features and data access, learn how attackers break them, and how to stop them." },
-    { key: "sd-course", n: 19, dir: "system-design", first: "sd1", title: "System Design Studio", short: "System design", color: "#22735a", time: "about 3–4 weeks",
+    { key: "sd-course", n: 19, dir: "system-design", first: "sd1", title: "System Design Studio", short: "System design", color: "#22735a", time: "about 3–4 weeks", roles: ["backend", "lead"],
       why: "Ties everything together: offline sync, APIs, multi-tenancy and scaling draw on the three courses before it." }
   ];
   const STACK = [
-    { key: "git-course", n: 16, dir: "git-azure-devops", first: "git1", title: "Git + Azure DevOps", color: "#c2410c", kind: "Core stack", why: "Branching, undoing anything, great PRs, policies and pipelines." },
-    { key: "ai-course", n: 24, dir: "ai-product", first: "ai1", title: "AI Product Engineering", color: "#0f766e", kind: "AI age", why: "Build AI features: RAG, tools, evals, security, cost, UX." },
+    { key: "git-course", n: 16, dir: "git-azure-devops", first: "git1", title: "Git + Azure DevOps", color: "#c2410c", kind: "Core stack", roles: ["backend", "frontend", "mobile"], why: "Branching, undoing anything, great PRs, policies and pipelines." },
+    { key: "ai-course", n: 24, dir: "ai-product", first: "ai1", title: "AI Product Engineering", color: "#0f766e", kind: "AI age", roles: ["ai", "backend"], why: "Build AI features: RAG, tools, evals, security, cost, UX." },
     // Hidden for the time being:
-    // { key: "mar-course", n: 11, dir: "maritime-primer", first: "mar1", title: "Maritime Domain Primer", color: "#0e5a8a", kind: "Domain", why: "Ship management, rules, PMS, crewing, inspections, emissions." },
-    { key: "fund-course", n: 14, dir: "fundamentals", first: "fd1", title: "Programming Fundamentals", color: "#4338ca", kind: "Fundamentals", why: "Data structures, OOP and SOLID, patterns, clean code, debugging, concurrency." },
-    { key: "cloud-course", n: 14, dir: "cloud-azure", first: "cl1", title: "Cloud & DevOps on Azure", color: "#0369a1", kind: "Cloud", why: "Azure services, Docker, Kubernetes concepts, Container Apps, Bicep, monitoring, cost." },
-    { key: "ng-course", n: 16, dir: "angular-depth", first: "ng1", title: "Angular in Depth", color: "#b4235a", kind: "Core stack", why: "Signals, RxJS, change detection, performance and testing." },
-    { key: "node-course", n: 16, dir: "node-backend", first: "nd1", title: "Node.js Backend", color: "#3f7d20", kind: "Core stack", why: "API structure, errors, auth, testing, performance." },
-    { key: "mob-course", n: 16, dir: "mobile-advanced", first: "mob1", title: "Android + iOS Advanced", color: "#2457c5", kind: "Core stack", why: "Coroutines, Flow, Swift concurrency, offline sync, testing." },
-    { key: "lead-course", n: 14, dir: "tech-lead", first: "tl1", title: "Tech Lead Track", color: "#8a5a00", kind: "Lead skills", why: "Estimating, design docs, reviews, mentoring, stakeholders, incidents." }
+    // { key: "mar-course", n: 11, dir: "maritime-primer", first: "mar1", title: "Maritime Domain Primer", color: "#0e5a8a", kind: "Domain", roles: ["lead"], why: "Ship management, rules, PMS, crewing, inspections, emissions." },
+    { key: "fund-course", n: 14, dir: "fundamentals", first: "fd1", title: "Programming Fundamentals", color: "#4338ca", kind: "Fundamentals", roles: ["backend", "frontend", "mobile"], why: "Data structures, OOP and SOLID, patterns, clean code, debugging, concurrency." },
+    { key: "cloud-course", n: 14, dir: "cloud-azure", first: "cl1", title: "Cloud & DevOps on Azure", color: "#0369a1", kind: "Cloud", roles: ["ai", "backend"], why: "Azure services, Docker, Kubernetes concepts, Container Apps, Bicep, monitoring, cost." },
+    { key: "ng-course", n: 16, dir: "angular-depth", first: "ng1", title: "Angular in Depth", color: "#b4235a", kind: "Core stack", roles: ["frontend"], why: "Signals, RxJS, change detection, performance and testing." },
+    { key: "node-course", n: 16, dir: "node-backend", first: "nd1", title: "Node.js Backend", color: "#3f7d20", kind: "Core stack", roles: ["backend"], why: "API structure, errors, auth, testing, performance." },
+    { key: "mob-course", n: 16, dir: "mobile-advanced", first: "mob1", title: "Android + iOS Advanced", color: "#2457c5", kind: "Core stack", roles: ["mobile"], why: "Coroutines, Flow, Swift concurrency, offline sync, testing." },
+    { key: "lead-course", n: 14, dir: "tech-lead", first: "tl1", title: "Tech Lead Track", color: "#8a5a00", kind: "Lead skills", roles: ["lead"], why: "Estimating, design docs, reviews, mentoring, stakeholders, incidents." }
   ];
   const served = /^https?:/.test(location.protocol);
   const hasLab = served && !window.UPSKILL_STATIC;   // the team (static) build has no lab
@@ -261,22 +292,73 @@ dialog::backdrop { background: rgba(10, 20, 30, .45); }
   document.getElementById("steps").addEventListener("click", (ev) => { const b = ev.target.closest("[data-step]"); if (!b) return; open = Number(b.dataset.step); renderPath(); });
 
   // ---------- All courses: one grid with filters ----------
-  const FILTERS = [["all", "All"], ["path", "Path"], ["stack", "Beyond the path"], ["active", "In progress"], ["done", "Completed"]];
+  const META = window.UPSKILL_META || {};
+  const fmtHours = (key) => { const m = META[key] && META[key].mins; return m ? "~" + (Math.round((m / 60) * 10) / 10) + " h" : ""; };
+  const FILTERS = [["all", "All"], ["path", "Path"], ["backend", "Backend"], ["frontend", "Frontend"], ["mobile", "Mobile"], ["ai", "AI & Cloud"], ["lead", "Leadership"], ["active", "In progress"], ["done", "Completed"]];
   let filter = FILTERS.some((f) => f[0] === prefs.filter) ? prefs.filter : "all";
+  function matchesFilter(x) {
+    if (filter === "all") return true;
+    if (filter === "path") return !!x.step;
+    if (filter === "active") return x.started && !x.complete;
+    if (filter === "done") return x.complete;
+    return (x.c.roles || []).includes(filter);
+  }
   function renderGrid() {
     document.getElementById("chips").innerHTML = FILTERS.map((f) => '<button type="button" class="chip" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filter) + '">' + f[1] + "</button>").join("");
-    const list = all.filter((x) => filter === "all" || (filter === "path" && x.step) || (filter === "stack" && !x.step) || (filter === "active" && x.started && !x.complete) || (filter === "done" && x.complete));
-    document.getElementById("grid").innerHTML = list.length ? list.map((x) =>
-      '<div class="cc" style="--c:' + x.c.color + '"><span class="kind">' + (x.step ? "Path · Step " + x.step : x.c.kind) + "</span><h3>" + esc(x.c.title) + "</h3>" +
+    const list = all.filter(matchesFilter);
+    document.getElementById("grid").innerHTML = list.length ? list.map((x) => {
+      const hrs = fmtHours(x.c.key);
+      return '<div class="cc" style="--c:' + x.c.color + '"><span class="kind">' + (x.step ? "Path · Step " + x.step : x.c.kind) + "</span><h3>" + esc(x.c.title) + "</h3>" +
+      '<p class="cwhy">' + esc(x.c.why) + "</p>" +
       '<div class="bar" role="img" aria-label="' + x.pct + '% of lessons done"><i style="width:' + x.pct + '%"></i></div>' +
-      '<div class="meta"><span class="pill">' + x.done + "/" + x.lessons + "</span>" +
+      '<div class="meta"><span class="pill">' + x.done + "/" + x.lessons + (hrs ? " · " + hrs : "") + "</span>" +
       (x.s && x.s.exam !== undefined ? '<span class="pill ' + (x.passed ? "good" : "warn") + '">Exam ' + x.s.exam + "%" + (x.passed ? " ✓" : "") + "</span>" : "") +
       (x.due ? '<span class="pill warn">' + x.due + " review</span>" : "") + "</div>" +
-      '<div class="row"><span class="muted" style="font-size:12.5px">' + (x.complete ? "Complete" : x.started ? "In progress" : "Not started") + '</span><a class="btn small" href="' + x.next + '" aria-label="' + (x.started ? "Continue " : "Start ") + esc(x.c.title) + '">' + (x.complete ? "Open" : x.started ? "Continue" : "Start") + " →</a></div></div>"
-    ).join("") : '<p class="empty">Nothing here yet.</p>';
+      '<div class="row"><span class="muted" style="font-size:12.5px">' + (x.complete ? "Complete" : x.started ? "In progress" : "Not started") + '</span><a class="btn small" href="' + x.next + '" aria-label="' + (x.started ? "Continue " : "Start ") + esc(x.c.title) + '">' + (x.complete ? "Open" : x.started ? "Continue" : "Start") + " →</a></div></div>";
+    }).join("") : '<p class="empty">Nothing here yet.</p>';
   }
   renderGrid();
   document.getElementById("chips").addEventListener("click", (ev) => { const b = ev.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; prefs.filter = filter; set("upskill-path", prefs); renderGrid(); });
+
+  // ---------- Full-topic lesson search ----------
+  const courseByKey = Object.fromEntries(all.map((x) => [x.c.key, x.c]));
+  const INDEX = (window.UPSKILL_INDEX || []).filter((item) => courseByKey[item.k]);
+  const TOPICS = ["SQL", "RAG", "Docker", "JWT", "System design", "Git", "RxJS", "Agents", "OAuth", "Testing"];
+  const sIn = document.getElementById("searchInput"), sClr = document.getElementById("searchClear"), sRes = document.getElementById("searchResults"), sCnt = document.getElementById("searchCount"), sTags = document.getElementById("topicTags");
+  sCnt.textContent = INDEX.length ? INDEX.length + " searchable lessons" : "";
+  sTags.innerHTML = '<span class="muted" style="font-size:12.5px">Try:</span>' + TOPICS.map((t) => '<button type="button" class="chip" data-q="' + esc(t) + '">' + esc(t) + "</button>").join("");
+  function runSearch(raw) {
+    const q = String(raw || "").trim().toLowerCase();
+    sClr.style.display = q ? "" : "none";
+    if (!q) { sRes.innerHTML = ""; sCnt.textContent = INDEX.length ? INDEX.length + " searchable lessons" : ""; return; }
+    const words = q.split(/\s+/).filter(Boolean);
+    const hits = [];
+    for (const item of INDEX) {
+      const titleL = item.t.toLowerCase(), subL = item.s.toLowerCase(), goalL = item.g.toLowerCase(), kwL = item.kw.toLowerCase(), cTitle = courseByKey[item.k].title.toLowerCase();
+      const hay = titleL + " " + subL + " " + goalL + " " + item.u.toLowerCase() + " " + kwL + " " + cTitle;
+      if (!words.every((w) => hay.includes(w))) continue;
+      let score = 0;
+      for (const w of words) {
+        if (titleL.includes(w)) score += 6;
+        if (subL.includes(w)) score += 4;
+        if (goalL.includes(w)) score += 2;
+        if (kwL.includes(w)) score += 1;
+      }
+      hits.push({ item, score });
+    }
+    hits.sort((a, b) => b.score - a.score);
+    sCnt.textContent = hits.length + " lesson" + (hits.length === 1 ? "" : "s") + " found";
+    if (!hits.length) { sRes.innerHTML = '<p class="empty">No matching lessons. Try a shorter keyword like <code>SQL</code>, <code>JWT</code>, or <code>Docker</code>.</p>'; return; }
+    sRes.innerHTML = hits.slice(0, 12).map(({ item }) => {
+      const c = courseByKey[item.k];
+      return '<a class="srow" style="--c:' + c.color + '" href="' + href(c, "#lesson-" + item.id) + '">' +
+        '<div><b>' + esc(item.t) + '</b><small>' + esc(item.u) + (item.s ? " · " + esc(item.s) : "") + (item.m ? " · " + item.m + " min" : "") + "</small></div>" +
+        '<span class="scourse">' + esc(c.title) + " →</span></a>";
+    }).join("") + (hits.length > 12 ? '<p class="muted" style="font-size:12.5px;margin:2px 0 0">Showing top 12 of ' + hits.length + " matches — refine with another word.</p>" : "");
+  }
+  sIn.addEventListener("input", () => runSearch(sIn.value));
+  sClr.addEventListener("click", () => { sIn.value = ""; runSearch(""); sIn.focus(); });
+  sTags.addEventListener("click", (ev) => { const b = ev.target.closest("[data-q]"); if (!b) return; sIn.value = b.dataset.q; runSearch(sIn.value); sIn.focus(); });
 
   // ---------- Sidebar: streak ----------
   const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -356,7 +438,41 @@ dialog::backdrop { background: rgba(10, 20, 30, .45); }
     if (labCache) return show(labCache);
     fetch("/api/status").then((r) => r.json()).then((st) => { labCache = st; show(st); }).catch(() => {});
   }
+  // ---------- Full backup & restore ----------
+  const bMsg = document.getElementById("backupMsg");
+  document.getElementById("backupAll").addEventListener("click", () => {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (/^upskill-/.test(k) || /-course-(state|view)$/.test(k))) data[k] = localStorage.getItem(k);
+    }
+    const payload = JSON.stringify({ app: "upskill", exportedAt: new Date().toISOString(), keys: data }, null, 2);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+    a.download = "upskill-backup-" + ymd(dayOff(0)) + ".json";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    bMsg.textContent = "Exported " + Object.keys(data).length + " saved items.";
+  });
+  document.getElementById("restoreAll").addEventListener("change", (ev) => {
+    const file = ev.target.files && ev.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        if (!parsed || typeof parsed.keys !== "object") throw new Error("Invalid backup format");
+        let n = 0;
+        Object.keys(parsed.keys).forEach((k) => {
+          if (/^upskill-/.test(k) || /-course-(state|view)$/.test(k)) { localStorage.setItem(k, String(parsed.keys[k])); n++; }
+        });
+        bMsg.textContent = "Restored " + n + " items. Reloading…";
+        setTimeout(() => location.reload(), 600);
+      } catch (e) { bMsg.textContent = "Could not read backup file: " + e.message; }
+    };
+    reader.readAsText(file);
+  });
+
   if (!served) document.getElementById("fileonly").style.display = "block";
+  if (window.UPSKILL_STATIC) document.getElementById("staticlab").style.display = "block";
 })();
 </script>
 </body>

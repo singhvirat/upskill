@@ -18,6 +18,7 @@ for (const dir of COURSES.concat(["report"])) {
 }
 fs.mkdirSync(path.join(out, "vendor"));
 fs.copyFileSync(path.join(root, "vendor", "alasql.min.js"), path.join(out, "vendor", "alasql.min.js"));
+fs.copyFileSync(path.join(root, "search-index.js"), path.join(out, "search-index.js"));
 
 const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
 if (!home.includes("<head>")) throw new Error("index.html has no <head>");

@@ -28,6 +28,7 @@ const ROUTES = {
   "/cloud-azure/": "cloud-azure/index.html",
   "/report/": "report/index.html",
   "/lab/": "lab/public/index.html",
+  "/search-index.js": "search-index.js",
   "/vendor/alasql.min.js": "vendor/alasql.min.js"
 };
 

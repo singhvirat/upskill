@@ -4,6 +4,7 @@
 // Usage: node src/build.js   (run from the upskill folder)
 const fs = require("fs");
 const path = require("path");
+const vm = require("vm");
 const src = (f) => fs.readFileSync(path.join(__dirname, f), "utf8");
 
 const css = src("style.css"), engine = src("engine.js"), mongo = src("mongo.js");
@@ -35,4 +36,39 @@ out("ai-product", page(fonts("AI Product Engineering"), wrap(src("ai-content.js"
 out("maritime-primer", page(fonts("Maritime Domain Primer"), wrap(src("mar-content.js"), engine)));
 out("fundamentals", page(fonts("Programming Fundamentals"), wrap(src("fund-content.js"), engine)));
 out("cloud-azure", page(fonts("Cloud & DevOps on Azure"), wrap(src("cloud-content.js"), engine)));
-console.log("Built 13 courses (index.html in each folder)");
+
+// Build full-topic lesson search index + course durations for the home dashboard
+const CONTENT_FILES = [
+  "db-content.js", "claude-content.js", "sd-content.js", "sec-content.js",
+  "git-content.js", "ng-content.js", "node-content.js", "mob-content.js",
+  "lead-content.js", "ai-content.js", "mar-content.js", "fund-content.js", "cloud-content.js"
+];
+const stripHtml = (s) => String(s || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+const searchIndex = [], courseMeta = {};
+for (const f of CONTENT_FILES) {
+  const ctx = { window: {}, document: {}, console };
+  vm.runInNewContext(src(f) + "; this.__COURSE = COURSE;", ctx);
+  const c = ctx.__COURSE;
+  let mins = 0, lessons = 0;
+  for (const u of (c.units || [])) {
+    for (const l of (u.lessons || [])) {
+      lessons++;
+      mins += Number(l.minutes || 0);
+      const parts = [];
+      for (const b of (l.blocks || [])) {
+        if (b.title) parts.push(b.title);
+        if (b.t === "points" && Array.isArray(b.items)) parts.push(b.items.join(" "));
+        if (b.t === "quiz" && b.q) parts.push(b.q);
+        if (b.t === "table" && Array.isArray(b.rows)) parts.push(b.rows.map((r) => r[0]).join(" "));
+      }
+      const kw = stripHtml(parts.join(" · ")).slice(0, 420);
+      searchIndex.push({ k: c.key, u: u.name || "", id: l.id, t: l.title, s: l.sub || "", g: l.goal || "", m: l.minutes || 0, kw });
+    }
+  }
+  courseMeta[c.key] = { mins, lessons };
+}
+fs.writeFileSync(
+  path.join(__dirname, "..", "search-index.js"),
+  "window.UPSKILL_INDEX=" + JSON.stringify(searchIndex) + ";\nwindow.UPSKILL_META=" + JSON.stringify(courseMeta) + ";\n"
+);
+console.log("Built 13 courses (index.html in each folder) + search-index.js (" + searchIndex.length + " lessons)");
